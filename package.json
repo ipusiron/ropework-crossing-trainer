@@ -1,0 +1,9 @@
+{
+  "name": "ropework-crossing-trainer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Follow each crossing of a bowline and compare look-alike knots. Day131.",
+  "scripts": { "test": "node --test \"test/**/*.test.js\"" },
+  "engines": { "node": ">=22" },
+  "license": "MIT"
+}

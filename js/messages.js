@@ -1,0 +1,485 @@
+/* Ropework Crossing Trainer - MIT (c) 2026 ipusiron. */
+// Parallel Japanese and English messages, with sentence boundaries kept in arrays.
+(function (root, factory) {
+  'use strict';
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.KnotMessages = factory();
+}(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  const entries = {
+    title: ['Ropework Crossing Trainer', 'Ropework Crossing Trainer'],
+    subtitle: ['ロープが交わる所の上下を1手ずつ追い、よく似た別の結びを見分ける',
+      'Follow each crossing step by step, and tell look-alike knots apart'],
+    languageButton: ['EN', '日本語'],
+    languageToggle: ['EN：英語の表示にする', 'Switch to Japanese'],
+    themeDark: ['暗くする', 'Dark'],
+    themeLight: ['明るくする', 'Light'],
+    helpButton: ['ヘルプ', 'Help'],
+    close: ['閉じる', 'Close'],
+    introTitle: ['このページでできること', 'What you can do here'],
+    intro1: ['ロープが交わる所でどちらが上を通るかを確かめながら、もやい結びを1手ずつ学ぶページです。',
+      'Learn the bowline step by step while checking which rope passes over at each crossing.'],
+    intro2: ['もやい結びは、ロープの先に、引いても締まらないループ（輪）を作る結びです。',
+      'A bowline makes a fixed loop at the end of a rope.'],
+    intro3: ['図を回して別の形と見比べたり、自分で線を描いて交点の上下を入れ替えたりできます。',
+      'Rotate and compare the diagrams, or draw a line and swap its crossings.'],
+    convention1: ['ロープが交わる所を「交点」と呼び、番号を付けています。',
+      'The places where the rope crosses are numbered crossings.'],
+    convention2: ['線が途切れているほうが、下をくぐっています。', 'The rope with a gap passes under.'],
+    convention3: ['「上」は、見ている人に近い側です。', '“Over” means nearer to you.'],
+    tabsLabel: ['ツールのタブ', 'Tool tabs'],
+    tabSteps: ['手順で結ぶ', 'Steps'],
+    tabCompare: ['見比べる', 'Compare'],
+    tabFreehand: ['フリーハンド', 'Freehand'],
+    tabReference: ['座学', 'Reference'],
+    introNote: ['図の計算は、すべてこのページの中で行い、外部へ送りません。',
+      'Everything is calculated in this page; nothing is sent anywhere.'],
+    githubLink: ['GitHub（ipusiron/ropework-crossing-trainer）', 'GitHub (ipusiron/ropework-crossing-trainer)'],
+    knotLabel: ['結び', 'Knot'],
+    knotBowline: ['もやい結び', 'Bowline'],
+    knotStandard: ['標準のもやい結び', 'Standard bowline'],
+    shapeCowboy: ['カウボーイ・ボーライン', 'Cowboy bowline'],
+    shapeReversed: ['小さなループを逆にひねった形', 'Small loop twisted the other way'],
+    compareOther: ['別の形', 'Other form'],
+    compareTitle: ['別の形：{name}', 'Other form: {name}'],
+    compareChoice: ['比べる相手', 'Compare with'],
+    first: ['最初へ', 'Start'],
+    previous: ['前へ', 'Back'],
+    next: ['次へ', 'Next'],
+    play: ['続けて再生', 'Play through'],
+    stop: ['止める', 'Stop'],
+    guideInitial: ['初めは、もやい結びのできあがりの形を表示しています。', 'The completed open bowline is shown first.'],
+    guideStart: ['「最初へ」を押すと、結ぶ前の形から1手ずつ進められます。', 'Press “Start” to follow each step from the beginning.'],
+    ready: ['準備（手順は全部で5つ）', 'Preparation (5 steps follow)'],
+    stepNumber: ['手順{n}／5', 'Step {n} of 5'],
+    stepDone: ['「最初へ」で、もう一度はじめから見られます。', 'Press “Start” to begin again.'],
+    motionNotice: ['端末の「動きを減らす」設定に合わせて、動きを付けずに1手ずつ切り替えています。',
+      'Following your reduced-motion setting, each step changes without animation.'],
+    sequenceTitle: ['ロープをたどった順の上下', 'Over and under along the rope'],
+    sequenceHint: ['札を押すと、図のその交点が目立ちます。', 'Press a tile to highlight its crossing.'],
+    sequenceEmpty: ['交点はまだありません。', 'There are no crossings yet.'],
+    sequenceStarts: ['手順1から、ここに札が並びます。', 'Tiles appear here from step 1.'],
+    standingGroup: ['固定端の側', 'Standing part'],
+    workingGroup: ['動端の側', 'Working end'],
+    mainLoopDivider: ['〈大きなループ〉', 'Main loop'],
+    over: ['上', 'Over'],
+    under: ['下', 'Under'],
+    tileOver: ['交点{n}、上を通る', 'Crossing {n}, passes over'],
+    tileUnder: ['交点{n}、下をくぐる', 'Crossing {n}, passes under'],
+    crossingOver: ['交点{n}：{subject}が、{object}の上を通る', 'Crossing {n}: {subject} passes over {object}'],
+    crossingUnder: ['交点{n}：{subject}が、{object}の下をくぐる', 'Crossing {n}: {subject} passes under {object}'],
+    crossingSubject1: ['大きなループへ続く側', 'the side leading to the main loop'],
+    crossingSubject2: ['動端', 'the working end'],
+    crossingSubject3: ['動端', 'the working end'],
+    crossingSubject4: ['動端', 'the working end'],
+    crossingSubject5: ['動端', 'the working end'],
+    crossingSubject6: ['動端', 'the working end'],
+    crossingSubject7: ['動端', 'the working end'],
+    crossingObject1: ['引く側', 'the pulling side'],
+    crossingObject2: ['ループのふち', 'the rim of the loop'],
+    crossingObject3: ['ループのふち', 'the rim of the loop'],
+    crossingObject4: ['固定端', 'the standing part'],
+    crossingObject5: ['固定端', 'the standing part'],
+    crossingObject6: ['ループのふち', 'the rim of the loop'],
+    crossingObject7: ['ループのふち', 'the rim of the loop'],
+    pickedNotice: ['図の交点{n}を強調しています。', 'Crossing {n} is highlighted in the diagram.'],
+    sequenceRead1: ['画面の上側の端（固定端の先）から動端の先まで、ロープを指でたどったつもりで読みます。',
+      'Imagine following the rope from the standing part at the top of the screen to the working end.'],
+    sequenceRead2: ['交点に出会うたびに、上を通るか下をくぐるかを、出会った順に並べています。',
+      'The tiles list each over or under passage in the order you meet it.'],
+    sequenceRead3: ['1つの交点は2回通るので、同じ番号の札が2枚あります。', 'You meet each crossing twice, so each number appears on two tiles.'],
+    sequenceRead4: ['〈大きなループ〉は、交点のない大きなループを回っている所です。',
+      '“Main loop” marks the stretch around the loop, where there are no crossings.'],
+    safety1: ['このページは、結びの形を学ぶためのものです。', 'This page is for learning knot shapes.'],
+    safety2: ['人の体や荷物を支える場面での安全は保証しません。', 'It does not guarantee safety when supporting people or loads.'],
+    safety3: ['実際に使うときは、講習を受け、慣れた人に結びを見てもらってください。',
+      'Before practical use, take training and have an experienced person check your knot.'],
+    rotateTitle: ['回して見る', 'Rotate the view'],
+    stageLabel: ['{step}。{view}。{draw}。結びの図。矢印キーで回せます。Homeで正面、Endで裏。',
+      '{step}. {view}. {draw}. Knot diagram. Use arrow keys to rotate, Home for front, End for back.'],
+    hintMouse: ['押したまま動かすと回せます', 'Drag to rotate'],
+    hintTouch: ['横になぞると回せます', 'Swipe sideways to rotate'],
+    viewTitle: ['見る側', 'View'],
+    viewNow: ['いま：{view}', 'Now: {view}'],
+    viewFront: ['正面', 'Front'],
+    viewBack: ['裏', 'Back'],
+    viewRight: ['右', 'Right'],
+    viewLeft: ['左', 'Left'],
+    viewAbove: ['上', 'Above'],
+    viewBelow: ['下', 'Below'],
+    viewAngled: ['斜め', 'At an angle'],
+    viewFrontHint: ['同じ側から', 'Same side'],
+    viewBackHint: ['向かい合って', 'Facing you'],
+    viewRightHint: ['横から', 'From the side'],
+    viewAboveHint: ['見下ろす', 'Looking down'],
+    viewFrontLabel: ['正面に戻す', 'Front view'],
+    viewBackLabel: ['裏から見る', 'View from the back'],
+    viewRightLabel: ['右から見る', 'View from the right'],
+    viewAboveLabel: ['上から見る', 'View from above'],
+    turnTitle: ['少しずつ回す', 'Turn step by step'],
+    turnLeft: ['左へ回す', 'Turn left'],
+    turnRight: ['右へ回す', 'Turn right'],
+    tiltUp: ['上へ傾ける', 'Tilt up'],
+    tiltDown: ['下へ傾ける', 'Tilt down'],
+    turnLeftLabel: ['図を左へ回す', 'Turn the diagram left'],
+    turnRightLabel: ['図を右へ回す', 'Turn the diagram right'],
+    tiltUpLabel: ['図を上へ傾ける', 'Tilt the diagram up'],
+    tiltDownLabel: ['図を下へ傾ける', 'Tilt the diagram down'],
+    spread: ['重なりを離す', 'Separate overlaps'],
+    unspread: ['元に戻す', 'Undo'],
+    displayTitle: ['図の表示', 'Display'],
+    drawTitle: ['描き方', 'Style'],
+    drawIllust: ['イラスト風', 'Illustration'],
+    drawReal: ['実写風', 'Realistic'],
+    drawLabel: ['実写風で描く', 'Realistic style'],
+    postLabel: ['棒の表示', 'Show post'],
+    numbersLabel: ['交点の番号', 'Crossing numbers'],
+    sideView: ['この交点を横から見る', 'Side view of this crossing'],
+    clearHighlight: ['強調をやめる', 'Clear highlight'],
+    pickTitle: ['交点を選ぶ', 'Pick a crossing'],
+    pickLabel: ['交点{n}', 'Crossing {n}'],
+    partStanding: ['固定端', 'Standing part'],
+    partWorking: ['動端', 'Working end'],
+    partTail: ['余り', 'Tail'],
+    partSmallLoop: ['小さなループ', 'Small loop'],
+    partMainLoop: ['大きなループ', 'Main loop'],
+    partPulling: ['引く側', 'Pulling side'],
+    partToLoop: ['大きなループへ続く側', 'Side leading to the main loop'],
+    labelInside: ['内側', 'Inside'],
+    labelOutside: ['外側', 'Outside'],
+    labelPost: ['棒', 'Post'],
+    labelTip: ['動端の先', 'Working end tip'],
+    labelFrontViewer: ['正面から見る人は、こちら側', 'A viewer at the front is on this side'],
+    labelHold: ['持つ', 'Hold'],
+    labelPull: ['引く', 'Pull'],
+    labelTwist: ['ひねる', 'Twist'],
+    labelFutureLoop: ['あとで大きなループになる所', 'This becomes the main loop'],
+    differsLabel: ['上下が違う', 'Over and under differ'],
+    roleTail: ['余り', 'Tail'],
+    roleMainLoop: ['大きなループにつながる', 'Leads to the main loop'],
+    fallbackNote: ['図は、締める前のゆるい形のままです。', 'The diagram stays in the loose form before tightening.'],
+    freehandLabel: ['線を描く枠。交点は下の一覧から入れ替えられます。',
+      'Drawing area. Crossings can also be swapped from the list below.'],
+    freehandEmpty1: ['ここを指やマウスでなぞって、1本の線を描いてください。', 'Draw one line here with your finger or mouse.'],
+    freehandEmpty2: ['線が途中で自分自身と交わるように描きます。', 'Make the line cross itself along the way.'],
+    freehandUndo: ['1つ戻す', 'Undo'],
+    freehandUndoLabel: ['最後に描いた線、または最後の入れ替えを、1回ぶん取り消す',
+      'Undo the last stroke, crossing swap, or clear action'],
+    freehandClear: ['全部消す', 'Clear all'],
+    freehandStart: ['始め', 'Start'],
+    freehandEnd: ['終わり', 'End'],
+    freehandLegend: ['□ 始め　● 終わり（ここから続きを描けます）', 'Square: start; dot: end (continue drawing here).'],
+    freehandNumbers1: ['交点の番号は、線を始めからたどって、初めて出会う順に付けています。',
+      'Crossings are numbered in the order first met from the start of the line.'],
+    freehandNumbers2: ['黒い番号は、最後に押した交点です。', 'The filled number marks the last crossing you selected.'],
+    freehandDirection: ['小さな山形は、始めから終わりへ進む先を示します。', 'Small chevrons point from start toward end.'],
+    freehandCrossings: ['交点の一覧', 'Crossings'],
+    freehandNoCrossings: ['交点はありません。', 'There are no crossings.'],
+    freehandEarlier: ['交点{n}：はじめに描いた線が上', 'Crossing {n}: the earlier line is over'],
+    freehandLater: ['交点{n}：あとから描いた線が上', 'Crossing {n}: the later line is over'],
+    freehandSwap: ['上下を入れ替える', 'Swap over and under'],
+    freehandContinue: ['線の続きは、「終わり」の印から描いてください。', 'Continue the line from the “End” marker.'],
+    freehandNew: ['新しく描くときは「全部消す」を押してください。', 'Press “Clear all” to draw a new line.'],
+    freehandLimit: ['線が長くなったので、ここで止めました。', 'The line reached the length limit and stopped here.'],
+    freehandLimitHelp: ['「1つ戻す」か「全部消す」で描き直せます。', 'Use “Undo” or “Clear all” to draw again.'],
+    freehandTooMany: ['交点が60個を超えるので、いま描いた分は取り消しました。',
+      'This stroke would exceed 60 crossings, so it was canceled.'],
+    referenceIntro1: ['結びの用語、もやい結びの長所と弱点、結び目の調べ方などを、7つのジャンルに分けました。',
+      'Knot terms, bowline properties, and ways to study knots are grouped into seven sections.'],
+    referenceIntro2: ['ジャンルの見出しを押すと、開閉できます。', 'Press a section heading to open or close it.'],
+    referenceIntro3: ['カードも1枚ずつ開閉できます。', 'You can also open and close each card.'],
+    refOpenAll: ['すべて開く', 'Open all'],
+    refCloseAll: ['すべて閉じる', 'Close all'],
+    genreOpenAll: ['このジャンルをすべて開く', 'Open all in this section'],
+    genreCloseAll: ['このジャンルをすべて閉じる', 'Close all in this section'],
+    cardClose: ['「{title}」を閉じる', 'Close “{title}”'],
+    genreCount: ['{name}（{n}枚）', '{name} ({n} cards)'],
+    sourcesTitle: ['出典', 'Sources'],
+    termUsed: ['このツールの呼び名', 'Term used in this tool'],
+    helpTitle: ['図の読み方', 'Reading the diagrams']
+  };
+
+  const sentencePairs = {
+    statusFrontMouse: [[
+      '図を押したまま動かすと、結びを回して見られます。'
+    ], ['Drag the diagram to rotate the knot.']],
+    statusFrontTouch: [['図を横になぞると、結びを回して見られます。'], ['Swipe sideways on the diagram to rotate the knot.']],
+    statusAngled: [['斜めから見た図です。'], ['This is the knot seen at an angle.']],
+    statusNumbers: [['番号は、回しても同じ交点を指します。'], ['Each number stays with the same crossing as you rotate.']],
+    statusCompare: [['上下が違う交点の印は、正面の図に出ます。'], ['Marks for crossings that differ appear in the front view.']],
+    statusRight: [['右から見た図です。', '画面の左側が、正面で見ている人に近い側です。'],
+      ['This is the view from the right.', 'The left of the screen is the side nearer to a viewer at the front.']],
+    statusLeft: [['左から見た図です。', '画面の右側が、正面で見ている人に近い側です。'],
+      ['This is the view from the left.', 'The right of the screen is the side nearer to a viewer at the front.']],
+    statusAbove: [['斜め上から見下ろした図です。', '画面の下側が、正面で見ている人に近い側です。'],
+      ['This is the view from above, at a slant.', 'The bottom of the screen is the side nearer to a viewer at the front.']],
+    statusBelow: [['斜め下から見上げた図です。', '画面の上側が、正面で見ている人に近い側です。'],
+      ['This is the view from below, at a slant.', 'The top of the screen is the side nearer to a viewer at the front.']],
+    statusBack: [['裏から見た図です。', '左右も、交点の上下も、正面と逆に見えます。'],
+      ['This is the view from the back.', 'Left and right, and over and under, look reversed.']],
+    statusFrontWords: [['札と手順の文は、正面での上下です。'], ['The tiles and step text describe the front view.']],
+    statusTight: [['締め終えた形です。', 'ロープが重なるので、交点を1つずつは読めません。',
+      '「前へ」で開いた形に戻ると、交点を1つずつ確かめられます。', '形を見るための図です。', '実物の締まり具合や強さは表しません。'],
+    ['This is the tightened knot.', 'The ropes overlap, so the crossings cannot be read one by one.',
+      'Press “Back” to return to the open form and check each crossing.',
+      'This diagram shows the form only.', 'It does not show how tight or strong a real knot is.']],
+    statusSpread: [['重なりの間隔を広げた、説明のための形です。', '実物の結びは、ロープどうしが触れています。'],
+      ['The overlaps are spread apart for explanation.', 'In a real knot, the ropes touch each other.']],
+    statusSide: [['真横からは、ロープが重なって見えます。', '「重なりを離す」を押すと、どちらが上を通るかを横から確かめられます。'],
+      ['From the side, the ropes look stacked.', 'Press “Separate overlaps” to see which rope passes over.']],
+    statusPicked: [['交点{n}の2本を濃くしています。', '札の「上」「下」は、正面から見たときの上下です。'],
+      ['The two ropes at crossing {n} are shown darker.', '“Over” and “Under” on the tiles describe the front view.']],
+    statusCircled: [['交点{n}に丸を付けています。'], ['Crossing {n} is circled.']],
+    statusIllust: [['切れ目のあるロープが、下をくぐっています。'], ['The rope with a gap passes under.']],
+    statusReal: [['ロープを、丸みのある形で描いています。', '見ている人に近いロープが、遠いロープを隠します。'],
+      ['The ropes are drawn as rounded cords.', 'The rope nearer to you hides the one farther away.']],
+    statusPost: [['大きなループを棒にかけた例です。', '棒は、ループをかける物の一例です。'],
+      ['The main loop is placed over a post.', 'The post is one example of something to put the loop on.']],
+    statusHiddenSteps: [['図の番号を消しました。', '札を押すと、その交点に印が付きます。'],
+      ['The numbers on the diagram are hidden.', 'Press a tile to mark that crossing.']],
+    statusHiddenCompare: [['図の番号を消しました。', '「交点を選ぶ」の番号を押すと、その交点に印が付きます。'],
+      ['The numbers on the diagram are hidden.', 'Press a number under “Pick a crossing” to mark that crossing.']],
+    statusUnavailable: [['この端末では、実写風の図を出せません。', 'イラスト風の図で、回して見られます。'],
+      ['This device cannot show the realistic style.', 'You can still rotate the illustration.']],
+    step0Body: [[
+      'ロープを、図のように画面の下側へふくらませて置きます。',
+      '画面の上側へ長く伸びている側が「固定端」です。', '結ぶあいだは動かさず、最後にここを引きます。',
+      'もう一方の先が「動端」で、これを動かして結びます。', '図では、動端にしま模様を付けています。',
+      '画面の下側のふくらみは、結び終わると「大きなループ」になります。'
+    ], [
+      'Lay out the rope with a curve toward the bottom of the screen, as shown.',
+      'The long section extending toward the top is the standing part.',
+      'Keep it still while tying, and pull it at the end.', 'The other tip is the working end, which you move to tie the knot.',
+      'The working end has stripes in the diagram.', 'The curve at the bottom becomes the main loop.'
+    ]],
+    step1Body: [[
+      '固定端の途中をひねって、小さなループを作ります。', 'ひねると、ロープが自分自身と1か所で交わります（交点1）。',
+      '固定端のうち、最後に引くほうを「引く側」、画面の下側のふくらみへ続くほうを「大きなループへ続く側」と呼びます。',
+      'ここでは、大きなループへ続く側が、引く側の上を通るようにします。', '逆に重ねると、別の形になります。'
+    ], [
+      'Twist a section of the standing part to make a small loop.', 'The rope meets itself at crossing 1.',
+      'The long section you will pull is the pulling side; the other section leads to the main loop.',
+      'The side leading to the main loop passes over the pulling side.', 'Reversing this crossing makes a different form.'
+    ]],
+    step2Body: [[
+      '動端を、小さなループの中へ、裏（見ている人から遠い側）から表へ通します。',
+      'ループに入るときは、ループのふちの下をくぐります（交点2）。',
+      'ループから出るときは、ループのふちの上を通ります（交点3）。'
+    ], [
+      'Bring the working end through the small loop, from the side farther from you to the nearer side.',
+      'It passes under the rim as it enters the loop (crossing 2).',
+      'It passes over the rim as it leaves the loop (crossing 3).'
+    ]],
+    step3Body: [['小さなループから出た動端を、画面の右側へ出します。', 'このとき、動端は固定端の下をくぐります（交点4）。'],
+      ['Move the working end out of the small loop toward the right of the screen.',
+        'The working end passes under the standing part (crossing 4).']],
+    step4Body: [[
+      '動端を折り返して、固定端の上を通します（交点5）。', 'そのまま、さっきと同じ小さなループに、表から裏へ通して戻します。',
+      'ループに入るときはループのふちの上を通ります（交点6）。', 'ループから出るときはループのふちの下をくぐります（交点7）。',
+      'ループから出た先を「余り」と呼びます。', '余りは、大きなループの内側に来ます。'
+    ], [
+      'Turn the working end back so it passes over the standing part (crossing 5).',
+      'Return through the same small loop, from the nearer side to the farther side.',
+      'It passes over the rim as it enters (crossing 6).', 'It passes under the rim as it leaves (crossing 7).',
+      'The end left beyond the knot is the tail.', 'The tail lies inside the main loop.'
+    ]],
+    step5Body: [[
+      '片手で固定端を持ちます。', 'もう片方の手で、余りと、その隣のしま模様のロープを、いっしょに持ちます。',
+      'しま模様のロープは、大きなループの画面の左側につながっています。',
+      '両手を、互いに遠ざける方へ引いて、結び目を締めます。', '締めても、交点の重なり方は変わりません。'
+    ], [
+      'Hold the standing part with one hand.', 'With the other hand, hold the tail together with the striped rope beside it.',
+      'That striped rope leads to the left side of the main loop on the screen.',
+      'Pull your hands apart to tighten the knot.', 'The crossing order stays the same as the knot tightens.'
+    ]],
+    helpBody: [[
+      '無地のロープが「固定端」です。', '結ぶあいだ動かさない長い側で、最後にここを引きます。',
+      'しま模様で、先が矢じりの形のロープが「動端」です。', '結ぶときは、この端を動かします。',
+      '札は、固定端の先から動端の先まで、ロープをたどった順に並んでいます。',
+      'ループに通す動きは、「裏から表へ」「表から裏へ」と書いています。', '表は見ている人に近い側、裏は遠い側です。',
+      '「内側」「外側」は、大きなループの内側と外側のことです。', '図は、結びを片側から見た1つの置き方です。',
+      '同じ結びを裏から見ると、左右が入れ替わり、すべての交点の上下が逆に見えます。',
+      '教える人と向かい合って結ぶと、裏から見た図と同じ見え方になります。',
+      '左右を逆にして結んだ形（鏡写し）も、同じもやい結びです。',
+      '資料によっては、動端を「端」、固定端を「元」と呼ぶこともあります。', '図では、ロープの長さを実物どおりには描いていません。'
+    ], [
+      'The plain rope is the standing part.', 'It is the long side kept still while tying and pulled at the end.',
+      'The striped rope with an arrow-shaped tip is the working end.', 'Move that end while tying.',
+      'The tiles follow the rope from the standing part to the working end.',
+      'Passing through a loop is described from the farther side to the nearer side, or the reverse.',
+      '“Inside” and “outside” refer to the main loop.', 'Each diagram shows one arrangement seen from one side.',
+      'From the back, left and right swap and every over-and-under crossing looks reversed.',
+      'Facing someone who is teaching you gives the same view as looking from the back.',
+      'A bowline tied as a mirror image is still a bowline.',
+      'Japanese sources may also call the working end “hashi” and the standing part “moto”.',
+      'The diagram does not preserve the length of a real rope.'
+    ]]
+  };
+
+  const genres = Object.freeze([
+    { id: 'a', key: 'genreA' }, { id: 'b', key: 'genreB' }, { id: 'c', key: 'genreC' },
+    { id: 'd', key: 'genreD' }, { id: 'e', key: 'genreE' }, { id: 'f', key: 'genreF' }, { id: 'g', key: 'genreG' }
+  ]);
+  const cards = Object.freeze([
+    { number: 1, genre: 'a', sources: true }, { number: 5, genre: 'b', sources: false },
+    { number: 6, genre: 'b', sources: false }, { number: 7, genre: 'c', sources: true },
+    { number: 11, genre: 'd', sources: true }, { number: 13, genre: 'e', sources: false },
+    { number: 20, genre: 'f', sources: false }, { number: 29, genre: 'g', sources: false }
+  ].map((card) => Object.freeze({ ...card, key: `ref${card.number}` })));
+  Object.assign(entries, {
+    genreA: ['はじめに', 'Getting started'],
+    genreB: ['図の読み方と呼び名', 'Reading the diagrams'],
+    genreC: ['もやい結びを知る', 'About the bowline'],
+    genreD: ['判定のしくみ', 'How the check works'],
+    genreE: ['確かめることと備え', 'Checking and preparedness'],
+    genreF: ['錠前と封印', 'Locks and seals'],
+    genreG: ['ロープワークの雑学', 'Knot trivia'],
+    genreALine: ['ロープワークで使う言葉をまとめました。', 'Terms used in ropework.'],
+    genreBLine: ['このツールの図を読むための、呼び名と決まりです。', 'Names and conventions for reading these diagrams.'],
+    genreCLine: ['もやい結びの長所と弱点を説明します。', 'The strengths and limitations of the bowline.'],
+    genreDLine: ['結び目を調べる考え方の入口です。', 'An introduction to studying knots.'],
+    genreELine: ['結び目を確かめるときの考え方です。', 'A way to approach checking a knot.'],
+    genreFLine: ['錠は人を止め、封は開けられたことを知らせます。', 'Locks block access, while seals indicate opening.'],
+    genreGLine: ['結びの名前にまつわる話です。', 'Stories behind knot names.'],
+    ref1Title: ['ロープワークの基本用語1：ロープの部分と形', 'Ropework terms 1: parts and shapes'],
+    ref1Line: ['動端・固定端・余り・ループなど、ロープの部分と形の呼び名です。',
+      'Names for rope parts and shapes, including the working end, standing part, tail, and loop.'],
+    ref5Title: ['このツールの図での呼び名', 'Names used in these diagrams'],
+    ref5Line: ['図のどこを、固定端・動端・余り・ループと呼ぶかを示します。',
+      'Find the standing part, working end, tail, and loops in the diagrams.'],
+    ref6Title: ['交点の読み方', 'Reading crossings'],
+    ref6Line: ['上を通るロープと、下をくぐるロープの描き分けです。', 'How over and under are shown.'],
+    ref7Title: ['もやい結びの長所と弱点', 'Bowline strengths and limitations'],
+    ref7Line: ['大きなループが締まらず、ほどきやすいかわりに、ゆるむことがあります。',
+      'The main loop stays open and the knot is easy to untie, but it can loosen.'],
+    ref11Title: ['結び目理論の入口', 'An introduction to knot theory'],
+    ref11Line: ['両端をつないで閉じた線として、結び目を調べます。', 'Study a knot as a closed line with its ends joined.'],
+    ref13Title: ['見た目で済ませず、見る所を決めて確かめる', 'Decide what to check, then check it'],
+    ref13Line: ['それらしく見えても、交点の上下を1つずつ確かめます。', 'Check each crossing even when the knot looks right.'],
+    ref20Title: ['示す・わかる・止める：守り方は3つある', 'Mark, reveal, and block: three ways to protect'],
+    ref20Line: ['注連縄は示し、封は開けられたことを知らせ、錠は人を止めます。',
+      'Shimenawa mark a boundary, seals reveal opening, and locks block access.'],
+    ref29Title: ['bowlineという名前', 'The name “bowline”'],
+    ref29Line: ['bowlineは、もとは結びではなく、帆船の綱の名前でした。',
+      'Bowline originally named a line on a sailing ship.'],
+    sourceTerms: ['神奈川県の資料「ロープワーク」', 'Kanagawa Prefecture: Ropework (Japanese)'],
+    sourceAnimated: ['Animated Knots：もやい結び', 'Animated Knots: Bowline'],
+    sourcePortland: ['米国ポートランド市の防災ボランティア向け手引き', 'Portland neighborhood emergency team manual'],
+    sourceKnotInfo: ['KnotInfo：結び目の表', 'KnotInfo: table of knots']
+  });
+  const bodyPairs = {
+    ref1Body: [[
+      { type: 'p', sentences: ['★は、このツールで使う呼び名です。',
+        'このツールの図での場所は、「図の読み方と呼び名」のカード5で示します。'] },
+      { type: 'term', term: '★動端（working end）', sentences: ['結ぶときに動かす側の、ロープの先です。', '「端」と書く資料もあります。'] },
+      { type: 'term', term: '★固定端（standing part）', sentences: ['結ぶあいだ動かさない、長い側です。', '「元」と書く資料もあります。'] },
+      { type: 'term', term: '★余り（tail）', sentences: ['結び終わったあと、結び目から出ている動端の残りです。'] },
+      { type: 'term', term: 'バイト（bight）', sentences: ['ロープの途中を、交わらせずにU字に折り返した形です。'] },
+      { type: 'term', term: 'ループ（loop）', sentences: ['ロープが自分自身と交わってできる輪です。', 'どちらが上でも、ループです。'] },
+      { type: 'term', term: '★小さなループ', sentences: ['もやい結びで、はじめに固定端の途中に作る輪です。'] },
+      { type: 'term', term: '★大きなループ（eye）', sentences: ['結んでできた、大きさの変わらない輪です。'] },
+      { type: 'term', term: '★交点（crossing）', sentences: ['ロープが重なって交わる所です。', '「交点」は、このツールでの呼び名です。'] }
+    ], [
+      { type: 'p', sentences: ['A star marks a term used in this tool.', 'Card 5 shows where these names apply in the diagrams.'] },
+      { type: 'term', term: '★ Working end', sentences: ['The tip moved while tying.'] },
+      { type: 'term', term: '★ Standing part', sentences: ['The long section kept still while tying.'] },
+      { type: 'term', term: '★ Tail', sentences: ['The remaining working end beyond the finished knot.'] },
+      { type: 'term', term: 'Bight', sentences: ['A U-shaped bend that does not cross itself.'] },
+      { type: 'term', term: 'Loop', sentences: ['A curve in the rope that crosses itself.', 'Either strand can be on top.'] },
+      { type: 'term', term: '★ Small loop', sentences: ['The loop first made in the standing part when tying this bowline.'] },
+      { type: 'term', term: '★ Main loop (eye)', sentences: ['The fixed loop formed by the finished knot.'] },
+      { type: 'term', term: '★ Crossing', sentences: ['A place where the rope crosses itself.', 'This is the term used in this tool.'] }
+    ]],
+    ref5Body: [[{ type: 'p', sentences: [
+      '無地のロープが、固定端です。', 'しま模様で、先が矢じりの形のロープが、動端です。',
+      '結び終わったあと、結び目から出ている動端の残りが、余りです。',
+      '固定端の途中に作る輪が小さなループ、できあがりの輪が大きなループです。'
+    ] }], [{ type: 'p', sentences: [
+      'The plain rope is the standing part.', 'The striped rope with an arrow-shaped tip is the working end.',
+      'The end left beyond the finished knot is the tail.',
+      'The small loop is first made in the standing part; the main loop is the finished loop.'
+    ] }]],
+    ref6Body: [[{ type: 'p', sentences: [
+      '交点では、切れ目のあるロープが下をくぐっています。', '番号は、手順で交点ができる順に付けています。',
+      '回した図でも、番号は同じ交点を指します。', '裏から見ると、左右が入れ替わり、交点の上下も逆に見えます。',
+      '札と手順の文は、いつも正面での上下を示します。'
+    ] }], [{ type: 'p', sentences: [
+      'At a crossing, the rope with a gap passes under.', 'Numbers follow the order in which the crossings are made.',
+      'A number keeps identifying the same crossing as you rotate.',
+      'From the back, left and right swap and over and under look reversed.',
+      'The tiles and step text always describe the front view.'
+    ] }]],
+    ref7Body: [[{ type: 'p', sentences: [
+      '力がかかっても大きなループが締まらず、力を抜けばほどきやすい結びです。',
+      '力がかかっていないときや、力が繰り返しかかるときには、ゆるむことがあります。',
+      '米国ポートランド市の防災ボランティア向けの手引きは、強く引かれたあとでもほどきやすいと書いています。',
+      '使ってよいかどうかは、その分野の講習と決まりに従ってください。'
+    ] }], [{ type: 'p', sentences: [
+      'The main loop does not tighten under load, and the knot is easier to untie after the load is removed.',
+      'It can loosen when unloaded or repeatedly loaded.',
+      'Portland’s neighborhood emergency team manual describes it as easy to untie even after heavy strain.',
+      'Follow the training and rules for the activity in which it will be used.'
+    ] }]],
+    ref11Body: [[{ type: 'p', sentences: [
+      '結び目理論では、両端をつないだ閉じた線を調べます。',
+      '線を切ったり、ほかの部分を通り抜けさせたりせずに、どの形へ動かせるかを考えます。'
+    ] }], [{ type: 'p', sentences: [
+      'Knot theory studies closed lines whose ends are joined.',
+      'It asks how a line can change shape without being cut or passing through itself.'
+    ] }]],
+    ref13Body: [[{ type: 'p', sentences: [
+      'できあがりが似ていても、交点の上下が違うことがあります。',
+      '見る所をはじめに決め、1つずつ確かめます。', 'それらしく見えることだけを根拠にしません。'
+    ] }], [{ type: 'p', sentences: [
+      'Knots that look similar can have different crossings.',
+      'Decide which places to inspect, then check each one.', 'Appearance alone is not enough.'
+    ] }]],
+    ref20Body: [[], []],
+    ref29Body: [[], []]
+  };
+  const ja = {}, en = {};
+  Object.entries(entries).forEach(([key, pair]) => { ja[key] = pair[0]; en[key] = pair[1]; });
+  Object.entries(sentencePairs).forEach(([key, pair]) => { ja[key] = Object.freeze(pair[0]); en[key] = Object.freeze(pair[1]); });
+  Object.entries(bodyPairs).forEach(([key, pair]) => { ja[key] = Object.freeze(pair[0]); en[key] = Object.freeze(pair[1]); });
+  const LANGS = Object.freeze(['ja', 'en']);
+  const has = (key) => Object.hasOwn(ja, key) && Object.hasOwn(en, key);
+  function t(key, values = {}, lang = 'ja') {
+    const value = (lang === 'en' ? en : ja)[key];
+    if (value === undefined) return key;
+    if (Array.isArray(value)) return value.map((part) => typeof part === 'string' ? replace(part, values) : part);
+    return replace(value, values);
+  }
+  function replace(value, values) {
+    return value.replace(/\{([^}]+)\}/g, (match, name) => Object.hasOwn(values, name) ? String(values[name]) : match);
+  }
+  function crossingLine(pass, number, over, lang = 'ja') {
+    return t(over ? 'crossingOver' : 'crossingUnder', {
+      n: number, subject: t(pass.subjectKey, {}, lang), object: t(pass.objectKey, {}, lang)
+    }, lang);
+  }
+
+  function describeDisplay(state = {}, lang = 'ja') {
+    const view = ['front', 'back', 'right', 'left', 'above', 'below', 'angled'].includes(state.view) ? state.view : 'front';
+    const compare = state.tab === 'compare', keys = [];
+    if (view === 'front') keys.push(state.touch ? 'statusFrontTouch' : 'statusFrontMouse');
+    else if (view === 'back') keys.push('statusBack', compare ? 'statusCompare' : 'statusFrontWords');
+    else if (view === 'angled') {
+      keys.push('statusAngled');
+      if (compare) keys.push('statusCompare');
+      else if (state.numbers !== false && !state.tightened) keys.push('statusNumbers');
+    } else keys.push('status' + view[0].toUpperCase() + view.slice(1));
+    const picked = Number.isInteger(state.picked) && state.picked >= 1 && state.picked <= 7;
+    if (state.tightened) keys.push('statusTight');
+    else if (state.spread) keys.push('statusSpread');
+    else if (state.nearSide) keys.push('statusSide');
+    else if (picked) keys.push(state.draw !== 'real' && ['front', 'back'].includes(view) ? 'statusCircled' : 'statusPicked');
+    else if (state.notice === 'illust') keys.push('statusIllust');
+    else if (state.notice === 'real') keys.push('statusReal');
+    else if (state.notice === 'post') keys.push('statusPost');
+    else if (state.notice === 'hidden') keys.push(compare ? 'statusHiddenCompare' : 'statusHiddenSteps');
+    if (state.unavailable) keys.push('statusUnavailable');
+    return keys.flatMap(key => t(key, { n: state.picked }, lang));
+  }
+
+  return Object.freeze({ ja: Object.freeze(ja), en: Object.freeze(en), LANGS, has, t, cards, genres, crossingLine, describeDisplay });
+}));
