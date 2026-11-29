@@ -19,7 +19,7 @@
     parent.appendChild(node);
     return node;
   }
-  function show(node, visible) { attribute(node, 'visibility', visible ? 'visible' : 'hidden'); }
+  function show(node, visible) { attribute(node, 'display', visible ? 'inline' : 'none'); }
   function circle(node, x, y, radius) {
     attribute(node, 'cx', number(x));
     attribute(node, 'cy', number(y));
@@ -41,114 +41,44 @@
       { x: tip.x - x * size + y * size * .45, y: tip.y - y * size - x * size * .45 }];
   }
 
-  function ribbonNormals(lines) {
-    const values = new Map();
-    lines.forEach(line => {
+  function pointAt(points, length) {
+    let index = 0;
+    while (index < points.length - 2 && points[index + 1].len < length) index++;
+    const a = points[index], b = points[index + 1];
+    const mix = Math.max(0, Math.min(1, (length - a.len) / (b.len - a.len || 1)));
+    return { x: a.x + (b.x - a.x) * mix, y: a.y + (b.y - a.y) * mix,
+      len: length, role: mix < .5 ? a.role : b.role, dx: b.x - a.x, dy: b.y - a.y };
+  }
+  function flatRuns(frame, scale) {
+    const result = [];
+    frame.lines.forEach(line => {
       const points = line.points;
-      const normals = points.map((p, index) => {
-        const a = points[Math.max(0, index - 1)];
-        const b = points[Math.min(points.length - 1, index + 1)];
-        const unit = (x, y) => {
-          const length = Math.hypot(x, y) || 1;
-          return { x: -y / length, y: x / length };
-        };
-        const before = index ? unit(p.x - a.x, p.y - a.y) : unit(b.x - p.x, b.y - p.y);
-        const after = index < points.length - 1 ? unit(b.x - p.x, b.y - p.y) : before;
-        const denominator = Math.max(.5, 1 + before.x * after.x + before.y * after.y);
-        return { x: (before.x + after.x) / denominator, y: (before.y + after.y) / denominator, u: p.u };
+      const cuts = frame.crossings.flatMap(crossing => {
+        const under = crossing.a.depth < crossing.b.depth ? crossing.a : crossing.b;
+        if (under.rope !== line.id) return [];
+        const half = (frame.radius + 1.5 / scale) / Math.max(.2, crossing.sin);
+        return [[under.len - half, under.len + half]];
       });
-      values.set(line.id, normals);
-    });
-    return (rope, p) => {
-      const normals = values.get(rope);
-      let index = Math.max(0, Math.min(normals.length - 2, Math.floor(p.u * (normals.length - 1) / normals.at(-1).u)));
-      while (index > 0 && normals[index].u > p.u) index--;
-      while (index < normals.length - 2 && normals[index + 1].u < p.u) index++;
-      const a = normals[index], b = normals[index + 1];
-      const mix = Math.max(0, Math.min(1, (p.u - a.u) / (b.u - a.u || 1)));
-      return { x: a.x + (b.x - a.x) * mix, y: a.y + (b.y - a.y) * mix };
-    };
-  }
-
-  function paintLayers(ordered, width) {
-    const cells = new Map();
-    const size = width * 3;
-    const result = [];
-    ordered.forEach(segment => {
-      const pad = width * (segment.role === 'post' ? 1.3 : .8);
-      const box = [Math.min(segment.a.x, segment.b.x) - pad, Math.min(segment.a.y, segment.b.y) - pad,
-        Math.max(segment.a.x, segment.b.x) + pad, Math.max(segment.a.y, segment.b.y) + pad];
-      const keys = [];
-      for (let x = Math.floor(box[0] / size); x <= Math.floor(box[2] / size); x++) {
-        for (let y = Math.floor(box[1] / size); y <= Math.floor(box[3] / size); y++) keys.push(x + ':' + y);
+      const ends = [points[0].len, points.at(-1).len];
+      cuts.forEach(cut => ends.push(...cut));
+      for (let index = 1; index < points.length; index++) {
+        if (points[index].role !== points[index - 1].role) ends.push((points[index].len + points[index - 1].len) / 2);
       }
-      const seen = new Set();
-      let layer = 0;
-      keys.forEach(key => (cells.get(key) || []).forEach(prior => {
-        if (seen.has(prior)) return;
-        seen.add(prior);
-        if (segment.rope === prior.segment.rope && Math.abs(segment.a.len - prior.segment.a.len) < width * 3) return;
-        if (box[0] > prior.box[2] || box[2] < prior.box[0] || box[1] > prior.box[3] || box[3] < prior.box[1]) return;
-        layer = Math.max(layer, prior.layer + 1);
-      }));
-      const value = { segment, box, layer };
-      result.push(value);
-      keys.forEach(key => {
-        if (!cells.has(key)) cells.set(key, []);
-        cells.get(key).push(value);
-      });
-    });
-    return result;
-  }
-
-  function omittedSegments(segments, width) {
-    const cuts = segments.map(() => []);
-    for (let first = 0; first < segments.length; first++) {
-      const a = segments[first];
-      const ax = a.b.x - a.a.x;
-      const ay = a.b.y - a.a.y;
-      for (let second = first + 1; second < segments.length; second++) {
-        const b = segments[second];
-        if (a.rope === b.rope && Math.abs(a.a.len - b.a.len) < width * 3) continue;
-        if (Math.max(a.a.x, a.b.x) < Math.min(b.a.x, b.b.x) || Math.min(a.a.x, a.b.x) > Math.max(b.a.x, b.b.x)) continue;
-        if (Math.max(a.a.y, a.b.y) < Math.min(b.a.y, b.b.y) || Math.min(a.a.y, a.b.y) > Math.max(b.a.y, b.b.y)) continue;
-        const bx = b.b.x - b.a.x;
-        const by = b.b.y - b.a.y;
-        const determinant = ax * by - ay * bx;
-        if (Math.abs(determinant) < .001) continue;
-        const dx = b.a.x - a.a.x;
-        const dy = b.a.y - a.a.y;
-        const t = (dx * by - dy * bx) / determinant;
-        const u = (dx * ay - dy * ax) / determinant;
-        if (t < 0 || t > 1 || u < 0 || u > 1) continue;
-        const za = a.a.depth + t * (a.b.depth - a.a.depth);
-        const zb = b.a.depth + u * (b.b.depth - b.a.depth);
-        const far = za < zb ? a : b;
-        const at = za < zb ? t : u;
-        const sin = Math.abs(determinant) / (Math.hypot(ax, ay) * Math.hypot(bx, by) || 1);
-        const span = (width / 2 + 2) / Math.max(.2, sin);
-        const center = far.a.len + at * (far.b.len - far.a.len);
-        segments.forEach((segment, index) => {
-          if (segment.rope === far.rope && Math.abs(segment.a.len - center) < span + width * 2) cuts[index].push([center - span, center + span]);
-        });
+      const stops = Array.from(new Set(ends.filter(value => value >= points[0].len && value <= points.at(-1).len))).sort((a, b) => a - b);
+      for (let index = 1; index < stops.length; index++) {
+        const start = stops[index - 1], end = stops[index], mid = (start + end) / 2;
+        if (end - start < .01 || cuts.some(cut => mid > cut[0] && mid < cut[1])) continue;
+        const part = [pointAt(points, start), ...points.filter(p => p.len > start && p.len < end), pointAt(points, end)];
+        const role = pointAt(points, mid).role;
+        let stripes = '';
+        if (role === 'working') for (let at = Math.ceil(start / 20) * 20; at <= end; at += 20) {
+          const p = pointAt(points, at), length = Math.hypot(p.dx, p.dy) || 1;
+          const radius = Math.max(0, frame.radius - 1.5 / scale);
+          stripes += path([{ x: p.x - p.dy / length * radius, y: p.y + p.dx / length * radius },
+            { x: p.x + p.dy / length * radius, y: p.y - p.dx / length * radius }]);
+        }
+        result.push({ d: path(part), role, stripes });
       }
-    }
-    const result = [];
-    segments.forEach((segment, index) => {
-      let spans = [[segment.a.len, segment.b.len]];
-      cuts[index].forEach(cut => {
-        spans = spans.flatMap(([start, end]) => {
-          if (end <= cut[0] || start >= cut[1]) return [[start, end]];
-          return [[start, Math.min(end, cut[0])], [Math.max(start, cut[1]), end]].filter(pair => pair[1] - pair[0] > .1);
-        });
-      });
-      const at = length => {
-        const mix = (length - segment.a.len) / (segment.b.len - segment.a.len || 1);
-        const value = Object.assign({}, segment.a, { len: length });
-        ['x', 'y', 'depth', 'u'].forEach(key => { value[key] = segment.a[key] + mix * (segment.b[key] - segment.a[key]); });
-        return value;
-      };
-      spans.forEach(([start, end]) => result.push(Object.assign({}, segment, { a: at(start), b: at(end) })));
     });
     return result;
   }
@@ -166,9 +96,15 @@
     svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
     const scene = element('g', 'rope-scene', svg);
     const marks = element('g', 'figure-marks', svg);
+    const guides = element('g', 'stopped-guides', marks);
+    const guideNodes = [];
     const annotation = element('g', 'figure-annotations', svg);
+    const twistCue = element('g', 'twist-cue', annotation);
+    const twistLine = element('path', 'label-line', twistCue);
+    const twistArrow = element('polygon', 'view-arrow', twistCue);
     let tube = null;
-    let last = null;
+    let last = null, lastFrame = null, lastSettings = null, cachedFrame = null, cachedKey = '';
+    const posts = [];
     const segments = [];
     const badges = [];
     const rings = [];
@@ -186,8 +122,8 @@
       const halo = element('path', 'rope-halo', group);
       const edge = element('path', 'rope-edge', group);
       const color = element('path', 'rope-color', group);
-      const shine = element('path', 'rope-shine', group);
       const stripe = element('path', 'rope-stripe', group);
+      const shine = element('path', 'rope-shine', group);
       const value = { group, halo, edge, color, shine, stripe };
       segments.push(value);
       return value;
@@ -219,129 +155,110 @@
       return notes[index];
     }
 
+    function drawGuides(options, frame, plain, scale) {
+      show(guides, plain);
+      if (!plain) return;
+      const values = (options.guides || []).concat(options.arrows || []);
+      values.forEach((value, index) => {
+        if (!guideNodes[index]) {
+          const group = element('g', '', guides);
+          guideNodes.push({ group, line: element('path', 'guide-path', group),
+            ring: element('circle', 'picked-ring', group), arrow: element('polygon', 'view-arrow', group),
+            text: element('text', 'figure-label', group) });
+        }
+        const item = guideNodes[index];
+        show(item.group, true);
+        const project = p => Core.project(Array.isArray(p) ? { x: p[0], y: p[1], z: p[2] || 0 } : p, options);
+        show(item.ring, Number.isFinite(value.r));
+        const at = project(value);
+        if (Number.isFinite(value.r)) circle(item.ring, at.x, at.y, value.r);
+        let line = value.points ? path(value.points.map(project)) : '';
+        const arrow = value.from && value.to;
+        show(item.arrow, !!arrow);
+        if (arrow) {
+          const from = project(value.from), to = project(value.to);
+          const points = triangle(to, from, 8 / scale);
+          const base = { x: (points[1].x + points[2].x) / 2, y: (points[1].y + points[2].y) / 2 };
+          line = path([from, base]);
+          attribute(item.arrow, 'points', points.map(point).join(' '));
+          textAt(item.text, to.x, to.y - 14 / scale, value.text || options.texts[value.key] || '', 12 / scale);
+        }
+        show(item.text, !!arrow && !!(value.text || value.key));
+        attribute(item.line, 'class', arrow ? 'label-line' : 'guide-path');
+        attribute(item.line, 'd', line);
+      });
+      guideNodes.slice(values.length).forEach(item => show(item.group, false));
+    }
+
     function drawIllustration(frame, projected, options, scale) {
-      const ranges = options.picked && !['front', 'back'].includes(options.view) ? Core.highlightRanges(frame, options.picked) : [];
-      const width = frame.ropeWidth;
-      const stroke = 1.5 / scale;
-      const props = [];
-      if (options.post) (frame.props || []).forEach(prop => {
-        const half = prop.length / 2;
-        const samples = 24;
-        const points = [];
-        const ends = [-half, half].map(z => Core.project({ x: prop.at[0], y: prop.at[1], z }, options, projected.center));
-        if (Math.hypot(ends[0].x - ends[1].x, ends[0].y - ends[1].y) < .01) {
-          const cap = ends[0].depth > ends[1].depth ? ends[0] : ends[1];
-          const pair = [-1, 1].map((side, index) => Object.assign({}, cap,
-            { x: cap.x + side * prop.radius, role: 'post', len: index * prop.radius * 2, u: index }));
-          props.push({ id: prop.id, points: pair, width: prop.radius * 2, cap, radius: prop.radius });
-          return;
-        }
-        for (let index = 0; index <= samples; index++) {
-          points.push(Core.project({ x: prop.at[0], y: prop.at[1], z: -half + prop.length * index / samples,
-            role: 'post', len: prop.length * index / samples, u: index / samples }, options, projected.center));
-        }
-        props.push({ id: prop.id, points, width: prop.radius * 2 });
-      });
-      const sorted = Core.sortSegments(Object.assign({}, projected, { lines: projected.lines.concat(props) }));
-      const ordered = options.gapMethod === 'omit' ? omittedSegments(sorted, frame.ropeWidth) : sorted;
-      const normalAt = ribbonNormals(projected.lines.concat(props));
-      const groups = new Map();
-      paintLayers(ordered, width).forEach(({ segment, layer }) => {
-        const post = segment.role === 'post';
-        const active = !ranges.length || ranges.some(range => range.rope === segment.rope
-          && Math.max(segment.a.len, segment.b.len) >= range.from && Math.min(segment.a.len, segment.b.len) <= range.to);
-        const key = layer + ':' + segment.role + ':' + active;
-        if (!groups.has(key)) groups.set(key, { layer, role: segment.role, post, active, rails: '', fill: '', shine: '', stripes: '', segments: [] });
-        const group = groups.get(key);
-        group.segments.push(segment);
-        const prop = post ? props.find(value => value.id === segment.rope) : null;
-        if (prop && prop.cap) {
-          const x = prop.cap.x, y = prop.cap.y, r = prop.radius;
-          const circlePath = 'M' + number(x - r) + ' ' + number(y) + 'a' + number(r) + ' ' + number(r)
-            + ' 0 1 0 ' + number(r * 2) + ' 0a' + number(r) + ' ' + number(r) + ' 0 1 0 ' + number(-r * 2) + ' 0Z';
-          group.rails += circlePath;
-          group.fill += circlePath;
-          return;
-        }
-        const length2 = Math.hypot(segment.b.x - segment.a.x, segment.b.y - segment.a.y) || 1;
-        const extension = 1 / scale;
-        const ex = (segment.b.x - segment.a.x) / length2 * extension;
-        const ey = (segment.b.y - segment.a.y) / length2 * extension;
-        const diameter = post ? props.find(prop => prop.id === segment.rope).width : width;
-        const a = { x: segment.a.x - ex, y: segment.a.y - ey };
-        const b = { x: segment.b.x + ex, y: segment.b.y + ey };
-        const na = normalAt(segment.rope, segment.a), nb = normalAt(segment.rope, segment.b);
-        const offset = (p, n, direction) => ({ x: p.x + n.x * diameter * direction / 2, y: p.y + n.y * diameter * direction / 2 });
-        const left = [offset(a, na, 1), offset(b, nb, 1)];
-        const right = [offset(a, na, -1), offset(b, nb, -1)];
-        group.rails += path(left) + path(right);
-        group.fill += path([left[0], left[1], right[1], right[0]]) + 'Z';
-        group.shine += path([a, b]);
-        const dx = segment.b.x - segment.a.x;
-        const dy = segment.b.y - segment.a.y;
-        const length = Math.hypot(dx, dy) || 1;
-        let stripeData = '';
-        if (!post && segment.role === 'working') {
-          const start = Math.min(segment.a.len, segment.b.len);
-          const end = Math.max(segment.a.len, segment.b.len);
-          for (let at = Math.ceil(start / 20) * 20; at < end; at += 20) {
-            const mix = (at - segment.a.len) / (segment.b.len - segment.a.len || 1);
-            const x = segment.a.x + dx * mix;
-            const y = segment.a.y + dy * mix;
-            stripeData += path([{ x: x - dy / length * width * .44, y: y + dx / length * width * .44 },
-              { x: x + dy / length * width * .44, y: y - dx / length * width * .44 }]);
-          }
-        }
-        group.stripes += stripeData;
-      });
-      const painted = Array.from(groups.values()).sort((a, b) => a.layer - b.layer);
-      painted.forEach((group, index) => {
+      const key = [options.turn, options.post, scale].join(':');
+      if (cachedFrame === frame && cachedKey === key) return [];
+      const values = flatRuns(projected, scale);
+      values.forEach((value, index) => {
         const item = segmentAt(index);
         show(item.group, true);
-        attribute(item.group, 'class', 'rope-piece' + (group.active || group.post ? '' : ' rope-muted'));
-        attribute(item.group, 'data-rope', group.role);
-        attribute(item.halo, 'd', group.rails);
-        attribute(item.edge, 'd', group.rails);
-        attribute(item.color, 'd', group.fill);
-        attribute(item.shine, 'd', group.shine);
-        attribute(item.stripe, 'd', group.stripes);
-        attribute(item.halo, 'stroke-width', number(stroke * 4));
-        show(item.halo, !group.post && options.gapMethod !== 'omit');
-        attribute(item.edge, 'class', group.post ? 'post-edge' : 'rope-edge');
-        attribute(item.edge, 'stroke-width', number(stroke * 2));
-        attribute(item.color, 'class', group.post ? 'post-color' : 'rope-color ' + group.role);
-        attribute(item.color, 'stroke-width', '0');
-        attribute(item.shine, 'stroke-width', number(group.post ? 0 : Math.max(1 / scale, width * .12)));
+        show(item.halo, false);
+        [item.edge, item.color, item.shine].forEach(node => attribute(node, 'd', value.d));
+        attribute(item.edge, 'class', 'flat-edge');
+        attribute(item.color, 'class', 'flat-color ' + value.role);
+        attribute(item.edge, 'stroke-width', number(frame.ropeWidth));
+        attribute(item.color, 'stroke-width', number(Math.max(1, frame.ropeWidth - 3 / scale)));
+        attribute(item.shine, 'stroke-width', number(Math.max(1 / scale, frame.ropeWidth * .12)));
+        attribute(item.stripe, 'd', value.stripes);
         attribute(item.stripe, 'stroke-width', number(1.3 / scale));
       });
-      segments.slice(painted.length).forEach(item => show(item.group, false));
-      ordered.groups = painted;
-      return ordered;
+      segments.slice(values.length).forEach(item => show(item.group, false));
+      const props = options.post ? frame.props || [] : [];
+      props.forEach((prop, index) => {
+        if (!posts[index]) posts.push(element('circle', 'flat-post', scene));
+        const at = Core.project({ x: prop.at[0], y: prop.at[1], z: 0 }, options, projected.center);
+        circle(posts[index], at.x, at.y, prop.radius);
+        attribute(posts[index], 'stroke-width', number(1.5 / scale));
+        show(posts[index], true);
+      });
+      posts.slice(props.length).forEach(node => show(node, false));
+      cachedFrame = frame;
+      cachedKey = key;
+      return [];
     }
 
     function render(frame, settings) {
+      lastFrame = frame;
+      lastSettings = settings;
       const options = Object.assign({ turn: 0, tilt: 0, draw: 'illust', numbers: true, post: false, texts: {} }, settings);
+      const requestedDraw = options.draw;
+      const available = tube.available;
+      if (!available) {
+        const turn = ((options.turn % 360) + 360) % 360;
+        options.turn = turn > 90 && turn < 270 ? 180 : 0;
+        options.tilt = 0;
+        options.draw = 'illust';
+        options.dragging = false;
+      }
       const rect = host.getBoundingClientRect();
-      if (!rect.width || !rect.height) return null;
+      if (!rect.width || !rect.height) return { available, webgl: false, draw: options.draw, skipped: true, labels: [] };
       const box = options.viewBox || frame.viewBox;
       attribute(svg, 'viewBox', box.join(' '));
       const scale = Math.min(rect.width / box[2], rect.height / box[3]);
       const projected = Core.projectFrame(frame, options);
       const view = Core.classifyView(options, options.dragging);
       options.view = typeof view === 'string' ? view : view.view || view.name;
-      let realistic = options.draw === 'real';
-      if (realistic && !tube) tube = root.KnotTube.create(canvas, { onUnavailable: callbacks.onUnavailable });
-      if (realistic && !tube.available) realistic = false;
-      canvas.hidden = !realistic;
-      show(scene, !realistic);
-      const ordered = realistic ? tube.render(frame, options) : drawIllustration(frame, projected, options, scale);
-      const plain = options.view === 'front' || options.view === 'back';
+      const turn = ((options.turn % 360) + 360) % 360;
+      const exactPlane = (turn < .00001 || Math.abs(turn - 180) < .00001) && Math.abs(options.tilt) < .00001;
+      const plain = exactPlane && !options.dragging;
+      const webgl = available && (options.draw === 'real' || !plain);
+      const realistic = webgl && options.draw === 'real';
+      canvas.hidden = !webgl;
+      show(scene, !webgl);
+      const ordered = webgl ? tube.render(frame, options) : drawIllustration(frame, projected, options, scale);
+      drawGuides(options, frame, plain && !frame.tightened, scale);
       const font = 12 / scale;
-      const badgeFont = frame.ropeWidth * .85;
+      const flatNumbers = plain && !webgl;
+      const badgeFont = flatNumbers ? Math.max(10 / scale, frame.ropeWidth * .85) : frame.ropeWidth * .85;
       const radius = frame.ropeWidth * .8;
       const labels = frame.tightened ? [] : Core.labelPositions(projected, { radius, post: options.post });
-      const visibleLabels = labels.filter(label => (options.numbers && badgeFont * scale >= 10)
-        || String(options.picked) === String(label.id) || options.picked === label.number);
+      const visibleLabels = labels.filter(label => (options.numbers && (flatNumbers || badgeFont * scale >= 10))
+        || (!flatNumbers && (String(options.picked) === String(label.id) || options.picked === label.number)));
       visibleLabels.forEach((label, index) => {
         const item = badgeAt(index);
         const crossing = projected.crossings.find(value => value.id === label.id || value.number === label.number);
@@ -361,7 +278,7 @@
       if (!frame.tightened && plain) projected.crossings.forEach(crossing => {
         const picked = String(options.picked) === String(crossing.id) || options.picked === crossing.number;
         const differs = options.view === 'front' && (options.differences || []).includes(crossing.id);
-        if ((!picked || realistic) && !differs) return;
+        if ((!picked || webgl) && !differs) return;
         const ring = ringAt(ringCount++);
         show(ring.group, true);
         attribute(ring.outer, 'class', differs ? 'difference-ring' : 'picked-ring');
@@ -411,17 +328,42 @@
       if (plain && options.post) (projected.props || []).forEach(prop => {
         const source = frame.props.find(value => value.id === prop.id);
         const anchor = Core.project({ x: source.at[0], y: source.at[1], z: 0 }, options);
-        displayNotes.push({ x: anchor.x, y: anchor.y + source.radius + font, text: options.texts.labelPost || '' });
+        displayNotes.push({ x: anchor.x + source.radius + font * 1.5, y: anchor.y, anchor, text: options.texts.labelPost || '' });
       });
+      let twist = null;
       displayNotes.forEach((note, index) => {
         const item = noteAt(index);
         show(item.group, true);
         const at = note.world ? Core.project(note, options) : note;
         textAt(item.text, at.x, at.y, note.text || options.texts[note.key] || '', font);
-        attribute(item.line, 'd', note.anchor ? path([at, note.anchor]) : '');
+        const halfWidth = item.text.getComputedTextLength() / 2;
+        const margin = 4 / scale;
+        const placed = {
+          x: Math.max(box[0] + halfWidth + margin, Math.min(box[0] + box[2] - halfWidth - margin, at.x)),
+          y: Math.max(box[1] + font, Math.min(box[1] + box[3] - font, at.y))
+        };
+        attribute(item.text, 'x', number(placed.x));
+        attribute(item.text, 'y', number(placed.y));
+        if (note.key === 'labelTwist') twist = placed;
+        const anchor = note.anchor && note.world ? Core.project(note.anchor, options) : note.anchor;
+        attribute(item.line, 'd', anchor ? path([placed, anchor]) : '');
       });
       notes.slice(displayNotes.length).forEach(item => show(item.group, false));
-      last = { projected, labels: visibleLabels, scale, view: options.view, realistic, ordered };
+      const showTwist = !!twist && flatNumbers && turn < .00001 && frame.position === 1;
+      show(twistCue, showTwist);
+      if (showTwist) {
+        const radius = 14 / scale, head = 7 / scale;
+        const center = { x: twist.x, y: twist.y - 25 / scale };
+        const angle = Math.PI - 2 * Math.asin(head / (2 * radius));
+        const start = { x: center.x, y: center.y - radius };
+        const base = { x: center.x + radius * Math.cos(angle), y: center.y + radius * Math.sin(angle) };
+        const tip = { x: center.x - radius, y: center.y };
+        attribute(twistLine, 'd', 'M' + point(start) + 'A' + number(radius) + ' ' + number(radius)
+          + ' 0 1 1 ' + point(base));
+        attribute(twistArrow, 'points', triangle(tip, base, head).map(point).join(' '));
+      }
+      last = { projected, labels: visibleLabels, scale, view: options.view, realistic, ordered,
+        available, webgl, draw: options.draw, requestedDraw, turn: options.turn, tilt: options.tilt };
       return last;
     }
     function destroy() {
@@ -429,7 +371,11 @@
       canvas.remove();
       svg.remove();
     }
-    return Object.freeze({ render, destroy, get available() { return !tube || tube.available; } });
+    tube = root.KnotTube.create(canvas, { onUnavailable(error) {
+      if (lastFrame) render(lastFrame, lastSettings);
+      if (callbacks.onUnavailable) callbacks.onUnavailable(error);
+    } });
+    return Object.freeze({ render, destroy, get available() { return tube.available; } });
   }
   return Object.freeze({ create });
 }));

@@ -1,0 +1,73 @@
+<!doctype html>
+<!-- Ropework Crossing Trainer - MIT (c) 2026 ipusiron. -->
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; connect-src 'none'">
+  <meta name="description" content="ロープが交わる所の上下を1手ずつ追い、よく似た別の結びを見分ける。Follow each crossing step by step, and tell look-alike knots apart.">
+  <title>Ropework Crossing Trainer</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="theme-init.js"></script>
+  <script src="js/knot-core.js" defer></script>
+  <script src="js/freehand-core.js" defer></script>
+  <script src="js/knots.js" defer></script>
+  <script src="js/messages.js" defer></script>
+  <script src="js/i18n.js" defer></script>
+  <script src="js/diagram.js" defer></script>
+  <script src="js/tube.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header wrap">
+    <div class="brand">
+      <h1 data-i18n="title"></h1>
+      <p class="subtitle" data-i18n="subtitle"></p>
+    </div>
+    <div class="header-actions">
+      <button id="language" type="button" data-i18n="languageButton" data-i18n-attr="aria-label:languageToggle"></button>
+      <button id="theme" type="button"></button>
+      <button id="help" type="button" data-i18n="helpButton"></button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="introduction">
+      <details id="intro">
+        <summary data-i18n="introTitle"></summary>
+        <div class="intro-copy">
+          <p data-i18n="intro1"></p>
+          <p data-i18n="intro2"></p>
+          <p data-i18n="intro3"></p>
+        </div>
+      </details>
+      <div class="conventions">
+        <p data-i18n="convention1"></p>
+        <p data-i18n="convention2"></p>
+        <p data-i18n="convention3"></p>
+      </div>
+    </section>
+    <div id="tabs" role="tablist" data-i18n-attr="aria-label:tabsLabel">
+      <button type="button" id="steps" role="tab" aria-controls="panel-steps" aria-selected="true" data-i18n="tabSteps"></button>
+      <button type="button" id="compare" role="tab" aria-controls="panel-compare" aria-selected="false" tabindex="-1" data-i18n="tabCompare"></button>
+      <button type="button" id="freehand" role="tab" aria-controls="panel-freehand" aria-selected="false" tabindex="-1" data-i18n="tabFreehand"></button>
+      <button type="button" id="reference" role="tab" aria-controls="panel-reference" aria-selected="false" tabindex="-1" data-i18n="tabReference"></button>
+    </div>
+    <div class="panels">
+      <section id="panel-steps" role="tabpanel" aria-labelledby="steps"></section>
+      <section id="panel-compare" role="tabpanel" aria-labelledby="compare" hidden></section>
+      <section id="panel-freehand" role="tabpanel" aria-labelledby="freehand" hidden></section>
+      <section id="panel-reference" role="tabpanel" aria-labelledby="reference" hidden></section>
+    </div>
+  </main>
+  <footer class="site-footer wrap">
+    <p data-i18n="introNote"></p>
+    <a href="https://github.com/ipusiron/ropework-crossing-trainer" target="_blank" rel="noopener noreferrer" data-i18n="githubLink"></a>
+  </footer>
+  <dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+  <noscript>
+    <p>このページを使うにはJavaScriptを有効にしてください。</p>
+    <p>Please enable JavaScript to use this page.</p>
+  </noscript>
+</body>
+</html>

@@ -1,0 +1,90 @@
+# Ropework Crossing Trainer - MIT (c) 2026 ipusiron.
+import argparse
+import hashlib
+import json
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def run(args):
+    args.output.mkdir(parents=True,exist_ok=False)
+    report = {'engines':[],'cases':[], 'hashes':{name:hashlib.sha256((ROOT/name).read_bytes()).hexdigest()
+                                               for name in ['index.html','app.js','style.css']}}
+    with sync_playwright() as p:
+        for engine in args.browsers.split(','):
+            browser = None
+            try:
+                browser = getattr(p,engine).launch(channel='chrome') if engine=='chromium' else getattr(p,engine).launch()
+                probe = browser.new_page()
+                probe.close()
+            except Exception as error:
+                report['engines'].append({'name':engine,'unavailable':str(error)})
+                if browser: browser.close()
+                continue
+            report['engines'].append({'name':engine,'version':browser.version})
+            cases = [
+                {'name':'device Japanese','locale':'ja-JP','query':'','lang':'ja','theme':'light'},
+                {'name':'device English','locale':'en-US','query':'','lang':'en','theme':'dark'},
+                {'name':'query overrides device','locale':'en-US','query':'?lang=ja','lang':'ja','theme':'light'},
+                {'name':'invalid query ignored','locale':'ja-JP','query':'?lang=invalid','lang':'ja','theme':'dark'},
+                {'name':'storage unavailable','locale':'en-US','query':'?lang=ja','lang':'ja','theme':'light','blocked':True},
+            ]
+            for width,height in [(320,568),(390,844),(1280,1000)]:
+                for case in cases:
+                    context = browser.new_context(viewport={'width':width,'height':height},locale=case['locale'],
+                                                  color_scheme=case['theme'],reduced_motion='reduce')
+                    if case.get('blocked'):
+                        context.add_init_script("""Storage.prototype.getItem=function(){throw new Error('Unavailable');};
+                          Storage.prototype.setItem=function(){throw new Error('Unavailable');};""")
+                    page = context.new_page()
+                    errors,external = [],[]
+                    page.on('pageerror',lambda error:errors.append({'type':'pageerror','text':str(error)}))
+                    page.on('console',lambda msg:errors.append({'type':msg.type,'text':msg.text})
+                            if msg.type in ['error','warning'] else None)
+                    page.route('**/*',lambda route:(external.append(route.request.url),route.abort())
+                               if route.request.url.startswith(('http:','https:')) else route.continue_())
+                    page.goto((ROOT/'index.html').as_uri()+case['query'])
+                    page.wait_for_timeout(120)
+                    actual = page.evaluate("""() => ({lang:document.documentElement.lang,
+                      theme:document.documentElement.dataset.theme,scroll:scrollY,
+                      overflow:document.documentElement.scrollWidth>innerWidth,
+                      active:document.querySelector('[role=tab][aria-selected=true]').id,
+                      intro:document.querySelector('#intro').open,
+                      genres:document.querySelectorAll('.genre[open]').length,
+                      cards:document.querySelectorAll('.study-card[open]').length,
+                      undo:document.querySelector('#freehand-undo').getAttribute('aria-disabled'),
+                      step:document.querySelector('#panel-steps .knot-stage').dataset.step})""")
+                    expected={'lang':case['lang'],'theme':case['theme'],'scroll':0,'overflow':False,'active':'steps',
+                              'intro':width>=600,'genres':1,'cards':0,'undo':'true','step':'4'}
+                    report['cases'].append({'engine':engine,'width':width,'case':case['name'],'actual':actual,
+                                            'expected':expected,'errors':list(errors),'external':list(external),
+                                            'pass':actual==expected and not errors and not external})
+                    if not case['query'] and not case.get('blocked'):
+                        page.locator('#language').click()
+                        page.locator('#theme').click()
+                        page.reload()
+                        page.wait_for_timeout(100)
+                        saved=page.evaluate("[document.documentElement.lang,document.documentElement.dataset.theme]")
+                        wanted=['en' if case['lang']=='ja' else 'ja','dark' if case['theme']=='light' else 'light']
+                        report['cases'].append({'engine':engine,'width':width,'case':case['name']+'/save and reload',
+                                                'actual':saved,'expected':wanted,'errors':list(errors),'external':list(external),
+                                                'pass':saved==wanted and not errors and not external})
+                    context.close()
+            browser.close()
+    report['passed']=sum(case['pass'] for case in report['cases'])
+    report['total']=len(report['cases'])
+    (args.output/'results.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+    print(json.dumps({'passed':report['passed'],'total':report['total'],
+                      'unavailable':[item for item in report['engines'] if 'unavailable' in item],
+                      'failures':[case for case in report['cases'] if not case['pass']]},ensure_ascii=False))
+    return int(report['passed']!=report['total'])
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--browsers',default='chromium,webkit')
+    raise SystemExit(run(parser.parse_args()))

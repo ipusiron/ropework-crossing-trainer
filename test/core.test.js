@@ -319,3 +319,125 @@ test('URL fields validate independently and use the first occurrence', () => {
   assert.equal(Core.readUrl('?knot=missing&step=1').step, 1);
   assert.equal(Core.readUrl('?step=1&vs=reversed-loop').vs, 'reversed-loop');
 });
+
+function exactClosest(a, b, c, d) {
+  const sub = (p, q) => [p.x - q.x, p.y - q.y, p.z - q.z];
+  const dot = (p, q) => p.reduce((sum, value, i) => sum + value * q[i], 0);
+  const bound = value => Math.max(0, Math.min(1, value));
+  const u = sub(b, a), v = sub(d, c), w = sub(a, c);
+  const aa = dot(u, u), bb = dot(u, v), cc = dot(v, v), dd = dot(u, w), ee = dot(v, w), det = aa * cc - bb * bb;
+  const pairs = [[0, bound(ee / cc)], [1, bound((ee + bb) / cc)], [bound(-dd / aa), 0], [bound((bb - dd) / aa), 1]];
+  if (det > 1e-12) {
+    const s = (bb * ee - cc * dd) / det, t = (aa * ee - bb * dd) / det;
+    if (s >= 0 && s <= 1 && t >= 0 && t <= 1) pairs.push([s, t]);
+  }
+  let best = { distance: Infinity };
+  pairs.forEach(([s, t]) => {
+    const distance = Math.hypot(...w.map((value, i) => value + s * u[i] - t * v[i]));
+    if (distance < best.distance) best = { distance, s, t };
+  });
+  return best;
+}
+
+function knotBounds(frame) {
+  const first = frame.crossings.find(c => c.number === 4), last = frame.crossings.find(c => c.number === 1);
+  const ranges = [[first.a.u, last.a.u], [4, 14], [22, 35]];
+  const points = frame.points.filter(p => ranges.some(([a, b]) => p.u >= a && p.u <= b))
+    .concat(ranges.flatMap(range => range.map(u => Core.atU(frame.points, u))));
+  const minX = Math.min(...points.map(p => p.x)) - frame.radius, minY = Math.min(...points.map(p => p.y)) - frame.radius;
+  const maxX = Math.max(...points.map(p => p.x)) + frame.radius, maxY = Math.max(...points.map(p => p.y)) + frame.radius;
+  return { minX, minY, maxX, maxY, width: maxX - minX, height: maxY - minY };
+}
+
+test('The tightened knot boundary is at most sixty percent in both dimensions', () => {
+  const tight = Core.build(knot, { position: 5 }), looseBox = knotBounds(standard), tightBox = knotBounds(tight);
+  for (const frame of [standard, tight]) {
+    const box = knotBounds(frame);
+    frame.crossings.forEach(c => {
+      assert.ok(c.x >= box.minX && c.x <= box.maxX && c.y >= box.minY && c.y <= box.maxY);
+    });
+  }
+  assert.ok(tightBox.width <= looseBox.width * 0.6, `width ${tightBox.width} / ${looseBox.width}`);
+  assert.ok(tightBox.height <= looseBox.height * 0.6, `height ${tightBox.height} / ${looseBox.height}`);
+});
+
+test('The small loop leaves no empty interval wider than one rope width', () => {
+  const frame = Core.build(knot, { position: 5 }), byNumber = number => frame.crossings.find(c => c.number === number);
+  const upper = Math.max(byNumber(3).y, byNumber(6).y), lower = Math.min(byNumber(2).y, byNumber(7).y);
+  const loop = byNumber(1);
+  const cut = (from, to, y) => {
+    const points = frame.points.filter(p => p.u >= from && p.u <= to), hits = [];
+    points.slice(0, -1).forEach((p, i) => {
+      const q = points[i + 1];
+      if ((p.y < y) === (q.y < y) || p.y === q.y) return;
+      hits.push(p.x + (q.x - p.x) * (y - p.y) / (q.y - p.y));
+    });
+    return hits;
+  };
+  for (const fraction of [0.25, 0.5, 0.75]) {
+    const y = upper + (lower - upper) * fraction;
+    const rim = cut(loop.a.u, loop.b.u, y).sort((a, b) => a - b);
+    const inner = cut(22, 25, y).concat(cut(32, 35, y)).sort((a, b) => a - b);
+    assert.equal(rim.length, 2); assert.equal(inner.length, 2);
+    assert.ok(inner[0] > rim[0] && inner[1] < rim[1]);
+    const xs = [rim[0], ...inner, rim[1]];
+    xs.slice(1).forEach((x, i) => {
+      const empty = Math.max(0, x - xs[i] - frame.ropeWidth);
+      assert.ok(empty <= frame.ropeWidth, `empty interval ${empty} at fraction ${fraction}`);
+    });
+  }
+});
+
+test('The small loop has at least six separate contacts within one to one point two widths', () => {
+  const frame = Core.build(knot, { position: 5 }), p = frame.points, width = frame.ropeWidth, candidates = [];
+  const inLoop = u => (u >= 3.5 && u <= 13) || (u >= 22 && u <= 25) || (u >= 32 && u <= 35);
+  for (let i = 0; i < p.length - 1; i++) for (let j = i + 2; j < p.length - 1; j++) {
+    if (p[j].len - p[i + 1].len < 2 * width) continue;
+    if (!inLoop(p[i].u) || !inLoop(p[j].u)) continue;
+    const q = exactClosest(p[i], p[i + 1], p[j], p[j + 1]);
+    if (q.distance < width || q.distance > width * 1.2) continue;
+    const a = p[i].len + q.s * (p[i + 1].len - p[i].len), b = p[j].len + q.t * (p[j + 1].len - p[j].len);
+    candidates.push({ distance: q.distance, a, b });
+  }
+  const separate = [];
+  candidates.sort((a, b) => a.distance - b.distance).forEach(c => {
+    if (!separate.some(d => Math.abs(c.a - d.a) < width && Math.abs(c.b - d.b) < width)) separate.push(c);
+  });
+  assert.ok(separate.length >= 6, `${separate.length} contacts`);
+});
+
+test('Both sides of the collar remain within one to one point two widths of the standing line', () => {
+  const frame = Core.build(knot, { position: 5 }), standing = frame.points.filter(p => p.u <= 5);
+  for (const u of [26, 29]) {
+    const p = Core.atU(frame.points, u), q = { ...p, z: p.z + 1e-9 };
+    const distance = Math.min(...standing.slice(0, -1).map((a, i) => exactClosest(p, q, a, standing[i + 1]).distance));
+    assert.ok(distance >= frame.ropeWidth && distance <= frame.ropeWidth * 1.2, `collar ${u}: ${distance}`);
+  }
+});
+
+test('Twenty one tightening frames preserve crossing identity and exact segment clearance', () => {
+  const visits = standard.sequences.main.map(p => p.number);
+  for (let i = 0; i <= 20; i++) {
+    const position = 4 + i / 20, frame = Core.build(knot, { position }), p = frame.points;
+    assert.equal(frame.crossings.length, 7); assert.equal(frame.sequence, expected);
+    assert.deepEqual(frame.sequences.main.map(v => v.number), visits);
+    let minimum = Infinity;
+    for (let a = 0; a < p.length - 1; a++) for (let b = a + 2; b < p.length - 1; b++) {
+      if (p[b].len - p[a + 1].len < 2 * frame.ropeWidth) continue;
+      minimum = Math.min(minimum, exactClosest(p[a], p[a + 1], p[b], p[b + 1]).distance);
+    }
+    assert.ok(minimum >= frame.ropeWidth * 0.95, `minimum ${minimum} at ${position}`);
+  }
+});
+
+test('The tightened centerline keeps at least one radius of bend with forty eight subdivisions', () => {
+  const frame = Core.build(knot, { position: 5, subdivisions: 48 }), points = frame.points;
+  let minimum = Infinity;
+  for (let i = 1; i < points.length - 1; i++) {
+    const a = Core.distance(points[i - 1], points[i]), b = Core.distance(points[i], points[i + 1]);
+    const c = Core.distance(points[i - 1], points[i + 1]), s = (a + b + c) / 2;
+    const area = Math.sqrt(Math.max(0, s * (s - a) * (s - b) * (s - c)));
+    if (area) minimum = Math.min(minimum, a * b * c / (4 * area));
+  }
+  assert.ok(minimum >= frame.radius, `bend radius ${minimum}`);
+});

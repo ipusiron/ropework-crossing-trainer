@@ -1,0 +1,1100 @@
+/* Ropework Crossing Trainer - MIT (c) 2026 ipusiron. */
+// Controls share display choices while keeping independent viewing state per tab.
+(function () {
+  'use strict';
+  const C = KnotCore, D = KnotData, M = KnotMessages, I = KnotI18n, F = FreehandCore;
+  const knot = D.get('bowline'), url = C.readUrl(location.search), params = new URLSearchParams(location.search);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const touch = matchMedia('(pointer: coarse)').matches;
+  const ids = ['steps', 'compare', 'freehand', 'reference'];
+  const bindings = new Map(), stages = [], frameCache = new Map();
+  let lang, active = 'steps', position = url.step, pristine = url.step === 4, playing = false, stopped = false;
+  let draw = 'illust', post = false, numbers = true, available = true, variant = url.vs, localFigure = 0;
+  let hintSeen = false, animation = null, frameRequest = 0, turnAnimation = 0, playRequest = 0, through = false;
+  const strands = params.get('strand') !== '0', looseEnd = params.get('tight') === 'loose';
+  const states = { steps: freshView(), compare: freshView() };
+  const viewGroups = {};
+  const text = (node, value) => {
+    if (node.textContent !== String(value)) I.setText(node, value);
+  };
+  function words(node, key, values = {}) {
+    bindings.set(node, { key, values });
+    text(node, M.t(key, values, lang));
+    return node;
+  }
+  function el(tag, className, parent) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (parent) parent.append(node);
+    return node;
+  }
+  function svg(tag, attrs = {}, parent) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+    if (parent) parent.append(node);
+    return node;
+  }
+  function button(parent, key, onClick, values = {}) {
+    const node = el('button', '', parent);
+    node.type = 'button';
+    words(node, key, values);
+    node.addEventListener('click', event => {
+      if (node.getAttribute('aria-disabled') !== 'true') onClick(event);
+    });
+    return node;
+  }
+  function paragraphs(host, sentences) {
+    host.replaceChildren();
+    sentences.forEach(sentence => text(el('p', '', host), sentence));
+  }
+  function disable(node, value) { node.setAttribute('aria-disabled', String(Boolean(value))); }
+  function freshView() { return { turn: 0, tilt: 0, spread: false, picked: null, notice: '', dragging: false }; }
+  function frameAt(at, shape = 'standard', spread = false) {
+    const key = `${at}:${shape}:${spread}`;
+    if (!frameCache.has(key)) {
+      if (frameCache.size > 30) frameCache.clear();
+      frameCache.set(key, C.build(knot, { position: at, shape, spread, subdivisions: 12 }));
+    }
+    return frameCache.get(key);
+  }
+  function requestRender() {
+    if (!frameRequest) frameRequest = requestAnimationFrame(() => { frameRequest = 0; render(); });
+  }
+  function viewKey(view) { return `view${view[0].toUpperCase()}${view.slice(1)}`; }
+  function currentStep() { return Math.min(5, Math.ceil(position - 1e-8)); }
+  function tight() { return active === 'steps' && position >= 5; }
+  function setAngles(tab, angles, dragged = false) {
+    Object.assign(states[tab], C.normalizeAngles(angles), { dragging: dragged });
+    hintSeen = true;
+    if (['front', 'back'].includes(C.classifyView(states[tab], dragged))) states[tab].spread = false;
+    requestRender();
+  }
+  function turnTo(tab, target, separate = false) {
+    cancelAnimationFrame(turnAnimation);
+    const state = states[tab], start = { turn: state.turn, tilt: state.tilt };
+    const end = C.normalizeAngles(target);
+    if (!available && ![0, 180].includes(end.turn)) return;
+    if (separate && !tight()) state.spread = true;
+    if (reduced.matches || !available) { setAngles(tab, end); return; }
+    const delta = ((end.turn - start.turn + 540) % 360) - 180, began = performance.now();
+    const tick = now => {
+      if (!available) { turnAnimation = 0; return; }
+      const fraction = Math.min(1, (now - began) / 450), ease = fraction * fraction * (3 - 2 * fraction);
+      setAngles(tab, { turn: start.turn + delta * ease, tilt: start.tilt + (end.tilt - start.tilt) * ease }, fraction < 1);
+      if (fraction < 1) turnAnimation = requestAnimationFrame(tick);
+      else { turnAnimation = 0; setAngles(tab, end); }
+    };
+    turnAnimation = requestAnimationFrame(tick);
+  }
+  function clearPick(tab) { states[tab].picked = null; requestRender(); }
+  function pick(tab, n) {
+    if (tight()) return;
+    if (tab === 'steps') pause();
+    states[tab].picked = states[tab].picked === n ? null : n;
+    requestRender();
+  }
+  function stage(parent, tab, shapeIndex) {
+    const shell = el('div', 'stage-shell', parent), host = el('div', 'knot-stage', shell);
+    host.tabIndex = 0;
+    host.setAttribute('role', 'img');
+    const hint = el('span', 'rotate-hint', shell);
+    const renderer = KnotDiagram.create(host, {
+      words: (key, values) => M.t(key, values || {}, lang),
+      onUnavailable: () => {
+        available = false;
+        cancelAnimationFrame(turnAnimation);
+        turnAnimation = 0;
+        stages.forEach(item => item.cancel());
+        Object.values(states).forEach(state => Object.assign(state, {
+          turn: state.turn > 90 && state.turn < 270 ? 180 : 0, tilt: 0, spread: false, dragging: false
+        }));
+        requestRender();
+      }
+    });
+    const item = { host, hint, renderer, tab, shapeIndex };
+    stages.push(item);
+    wireStage(item);
+    return item;
+  }
+  function wireStage(item) {
+    const { host, tab } = item;
+    let pointer = null, blocked = new Set();
+    const finish = (rollback, snap) => {
+      if (!pointer) return;
+      const old = pointer;
+      pointer = null;
+      if (host.hasPointerCapture(old.id)) host.releasePointerCapture(old.id);
+      const state = states[tab];
+      if (rollback) Object.assign(state, old.angles);
+      if (snap) Object.assign(state, C.snapAngles(state, true));
+      state.dragging = false;
+      host.classList.remove('is-dragging');
+      requestRender();
+    };
+    host.addEventListener('pointerdown', event => {
+      blocked.add(event.pointerId);
+      if (pointer && event.pointerId !== pointer.id) { finish(true, false); return; }
+      if (!available || blocked.size > 1 || !event.isPrimary || event.button !== 0) return;
+      cancelAnimationFrame(turnAnimation);
+      turnAnimation = 0;
+      pointer = { id: event.pointerId, x: event.clientX, y: event.clientY,
+        angles: { turn: states[tab].turn, tilt: states[tab].tilt }, started: false, type: event.pointerType };
+      if (event.pointerType === 'mouse') {
+        event.preventDefault();
+        host.focus({ preventScroll: true });
+        host.setPointerCapture(event.pointerId);
+      }
+    });
+    host.addEventListener('pointermove', event => {
+      if (!pointer || pointer.id !== event.pointerId) return;
+      const dx = event.clientX - pointer.x, dy = event.clientY - pointer.y;
+      if (!pointer.started) {
+        const threshold = pointer.type === 'mouse' ? 4 : 10;
+        if (Math.hypot(dx, dy) < threshold) return;
+        if (pointer.type !== 'mouse' && Math.abs(dy) > Math.abs(dx)) { finish(true, false); return; }
+        pointer.started = true;
+        host.setPointerCapture(event.pointerId);
+        host.classList.add('is-dragging');
+      }
+      if (event.cancelable) event.preventDefault();
+      setAngles(tab, { turn: pointer.angles.turn - dx * .55, tilt: pointer.angles.tilt + dy * .4 }, true);
+    });
+    host.addEventListener('pointerup', event => { blocked.delete(event.pointerId); finish(false, true); });
+    host.addEventListener('pointercancel', event => { blocked.delete(event.pointerId); finish(true, false); });
+    host.addEventListener('lostpointercapture', () => { if (pointer) finish(true, false); });
+    host.addEventListener('keydown', event => {
+      const state = states[tab], distance = event.shiftKey ? 5 : 15;
+      if (event.key === 'Escape') { event.preventDefault(); clearPick(tab); return; }
+      if (event.key === 'Home' || event.key === 'End') {
+        event.preventDefault(); turnTo(tab, { turn: event.key === 'Home' ? 0 : 180, tilt: 0 }); return;
+      }
+      if (!available || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+      event.preventDefault();
+      cancelAnimationFrame(turnAnimation);
+      const next = { turn: state.turn, tilt: state.tilt };
+      if (event.key === 'ArrowLeft') next.turn += distance;
+      if (event.key === 'ArrowRight') next.turn -= distance;
+      if (event.key === 'ArrowUp') next.tilt -= distance;
+      if (event.key === 'ArrowDown') next.tilt += distance;
+      setAngles(tab, next);
+    });
+    item.cancel = () => { blocked.clear(); finish(true, false); };
+  }
+  function icon(parent, type) {
+    const root = svg('svg', { viewBox: '0 0 40 28', 'aria-hidden': 'true', class: 'preset-icon' }, parent);
+    svg('ellipse', { cx: 20, cy: 13, rx: type === 'right' ? 4 : 11, ry: type === 'above' ? 4 : 8,
+      fill: 'none', stroke: 'currentColor', 'stroke-width': 2 }, root);
+    const points = type === 'back' ? '17,1 23,1 20,6' : type === 'right' ? '39,10 39,16 34,13'
+      : type === 'above' ? '16,25 22,25 19,20' : '17,27 23,27 20,22';
+    svg('polygon', { points, fill: 'currentColor' }, root);
+  }
+  function controls(parent, tab) {
+    const root = el('section', 'view-controls', parent), heading = el('div', 'view-head', root);
+    words(el('strong', '', heading), 'viewTitle');
+    const badge = el('span', 'view-badge', heading), presets = el('div', 'presets', root);
+    const specs = [
+      ['front', 0, 0, 'viewFrontLabel', 'viewFrontHint'], ['back', 180, 0, 'viewBackLabel', 'viewBackHint'],
+      ['right', 90, 0, 'viewRightLabel', 'viewRightHint'], ['above', 0, 60, 'viewAboveLabel', 'viewAboveHint']
+    ];
+    const buttons = specs.map(([view, turn, tilt, key, hint]) => {
+      const node = button(presets, key, () => turnTo(tab, { turn, tilt }));
+      bindings.delete(node);
+      node.replaceChildren();
+      node.className = 'preset';
+      node.dataset.preset = view;
+      icon(node, view);
+      words(el('span', 'preset-title', node), viewKey(view));
+      words(el('span', 'preset-hint', node), hint);
+      return { node, view, key, turn, tilt };
+    });
+    words(el('h3', 'turn-title', root), 'turnTitle');
+    const turnRow = el('div', 'turn-row', root), turnButtons = el('div', 'turn-buttons', turnRow);
+    const arrows = [['←', 'turnLeft', 15, 0], ['→', 'turnRight', -15, 0],
+      ['↑', 'tiltUp', 0, -15], ['↓', 'tiltDown', 0, 15]].map(([symbol, key, turn, tilt]) => {
+      const node = button(turnButtons, key, () => {
+        const state = states[tab];
+        cancelAnimationFrame(turnAnimation);
+        setAngles(tab, { turn: state.turn + turn, tilt: state.tilt + tilt });
+      });
+      bindings.delete(node);
+      node.replaceChildren();
+      el('span', 'turn-symbol', node).textContent = symbol;
+      words(el('span', 'turn-label', node), key);
+      node.dataset.turn = key;
+      return { node, key, tilt };
+    });
+    const spread = button(turnRow, 'spread', () => { states[tab].spread = !states[tab].spread; requestRender(); });
+    spread.className = 'spread-button';
+    spread.dataset.action = 'spread';
+    const display = el('div', 'display-box', root);
+    words(el('h3', 'display-title', display), 'displayTitle');
+    const switches = el('div', 'switches', display);
+    const toggles = ['draw', 'post', 'numbers'].map(name => {
+      const key = name === 'draw' ? 'drawLabel' : `${name}Label`;
+      const node = button(switches, key, () => {
+        if (name === 'draw') { draw = draw === 'illust' ? 'real' : 'illust'; states[tab].notice = draw; }
+        if (name === 'post') { post = !post; states[tab].notice = post ? 'post' : ''; }
+        if (name === 'numbers') { numbers = !numbers; states[tab].notice = numbers ? '' : 'hidden'; }
+        requestRender();
+      });
+      bindings.delete(node);
+      node.replaceChildren();
+      node.className = 'switch';
+      node.setAttribute('role', 'switch');
+      node.dataset.switch = name;
+      const label = el('span', '', node);
+      words(label, name === 'draw' ? 'drawTitle' : key);
+      if (name === 'draw') words(el('span', '', node), 'drawIllust');
+      el('span', 'switch-track', node).setAttribute('aria-hidden', 'true');
+      if (name === 'draw') words(el('span', '', node), 'drawReal');
+      return { node, name, label };
+    });
+    const status = el('div', 'view-status', root);
+    status.setAttribute('aria-live', 'polite');
+    status.setAttribute('aria-atomic', 'true');
+    const picked = el('div', 'highlight-tools is-empty', root);
+    const side = button(picked, 'sideView', () => {
+      const crossing = frameAt(tab === 'steps' ? position : 4).crossings.find(c => c.number === states[tab].picked);
+      if (crossing) turnTo(tab, crossing.sideView, true);
+    });
+    side.dataset.action = 'side';
+    button(picked, 'clearHighlight', () => clearPick(tab)).dataset.action = 'clear';
+    const group = { root, badge, buttons, arrows, spread, toggles, status, picked, side, statusText: '' };
+    viewGroups[tab] = group;
+    return group;
+  }
+  const stepsPanel = document.getElementById('panel-steps'), choice = el('div', 'knot-choice', stepsPanel);
+  words(el('span', 'small-label', choice), 'knotLabel');
+  button(choice, 'knotBowline', () => {}).setAttribute('aria-pressed', 'true');
+  const tools = el('div', 'step-tools', stepsPanel);
+  const first = button(tools, 'first', () => changeStep(0));
+  first.id = 'step-first';
+  const previous = button(tools, 'previous', () => changeStep(Math.max(0, Math.ceil(position - 1e-8) - 1)));
+  previous.id = 'step-previous';
+  const next = button(tools, 'next', () => nextStep());
+  next.id = 'step-next';
+  const play = button(tools, 'play', () => playing ? pause() : startPlaying());
+  play.id = 'step-play';
+  const guide = el('div', 'start-guide', stepsPanel), initialGuide = el('p', '', guide);
+  words(initialGuide, 'guideInitial');
+  words(el('p', '', guide), 'guideStart');
+  const stepLayout = el('div', 'step-layout', stepsPanel), info = el('div', 'step-info', stepLayout);
+  info.setAttribute('aria-live', 'polite');
+  info.setAttribute('aria-atomic', 'true');
+  const stepTitle = el('h2', '', info), crossingCopy = el('div', 'crossing-copy', info);
+  const column = el('div', 'figure-column', stepLayout);
+  const stepStage = stage(column, 'steps', 0);
+  controls(column, 'steps');
+  const sequence = el('section', 'sequence', stepLayout);
+  words(el('h2', '', sequence), 'sequenceTitle');
+  words(el('p', 'sequence-hint', sequence), 'sequenceHint');
+  const emptySequence = el('div', 'sequence-empty', sequence);
+  words(el('p', '', emptySequence), 'sequenceEmpty');
+  words(el('p', '', emptySequence), 'sequenceStarts');
+  const groups = el('div', 'sequence-groups', sequence), tileButtons = [];
+  ['standingGroup', 'workingGroup'].forEach((key, groupIndex) => {
+    if (groupIndex) words(el('p', 'loop-divider', groups), 'mainLoopDivider');
+    words(el('p', 'sequence-label', groups), key);
+    const holder = el('ol', 'sequence-tiles', groups);
+    for (let index = 0; index < (groupIndex ? 6 : 8); index++) {
+      const item = el('li', '', holder);
+      const node = button(item, 'over', () => pick('steps', Number(node.dataset.crossing)));
+      bindings.delete(node);
+      node.replaceChildren();
+      node.className = 'sequence-tile';
+      const number = el('span', 'tile-number', node), word = el('span', 'tile-word', node);
+      node.addEventListener('keydown', event => {
+        if (event.key === 'Escape') { clearPick('steps'); event.preventDefault(); }
+      });
+      tileButtons.push({ node, item, number, word, group: groupIndex, index });
+    }
+  });
+  const reading = el('div', 'sequence-reading', sequence);
+  [1, 2, 3, 4].forEach(n => words(el('p', '', reading), `sequenceRead${n}`));
+  const stepBody = el('div', 'step-body', stepLayout), safety = el('div', 'safety', stepsPanel);
+  stepBody.setAttribute('aria-live', 'polite');
+  [1, 2, 3].forEach(n => words(el('p', '', safety), `safety${n}`));
+  const comparePanel = document.getElementById('panel-compare'), compareChoice = el('div', 'compare-choice', comparePanel);
+  words(el('p', 'small-label', compareChoice), 'compareChoice');
+  const compareChoices = el('div', 'choices', compareChoice);
+  const variantButtons = ['cowboy', 'reversed-loop'].map(shape => {
+    const node = button(compareChoices, shape === 'cowboy' ? 'shapeCowboy' : 'shapeReversed', () => {
+      variant = shape; requestRender();
+    });
+    node.dataset.variant = shape;
+    return node;
+  });
+  const localTabs = el('div', 'compare-local-tabs', comparePanel);
+  const localButtons = ['knotStandard', 'compareOther'].map((key, index) => {
+    const node = button(localTabs, key, () => { localFigure = index; requestRender(); });
+    node.dataset.figure = index;
+    return node;
+  });
+  const figures = el('div', 'compare-figures', comparePanel);
+  const compareFigures = [0, 1].map(index => {
+    const parent = el('div', 'compare-figure', figures), title = el('h2', 'figure-title', parent);
+    return { parent, title, stage: stage(parent, 'compare', index) };
+  });
+  const pickRow = el('div', 'pick-row', comparePanel);
+  words(el('span', 'small-label', pickRow), 'pickTitle');
+  const pickButtons = Array.from({ length: 7 }, (_, i) => {
+    const node = button(pickRow, 'pickLabel', () => pick('compare', i + 1), { n: i + 1 });
+    bindings.delete(node);
+    node.textContent = String(i + 1);
+    node.dataset.crossing = i + 1;
+    node.addEventListener('keydown', event => {
+      if (event.key === 'Escape') { clearPick('compare'); event.preventDefault(); }
+    });
+    return node;
+  });
+  controls(comparePanel, 'compare');
+  function pause() {
+    playing = false;
+    animation = null;
+    cancelAnimationFrame(playRequest);
+    playRequest = 0;
+    requestRender();
+  }
+  function changeStep(value) {
+    pause();
+    position = value;
+    pristine = false;
+    stopped = true;
+    states.steps.picked = null;
+    states.steps.spread = false;
+    requestRender();
+  }
+  function startPlaying() {
+    if (pristine || position >= 5) position = 0;
+    pristine = false;
+    stopped = false;
+    playing = true;
+    through = true;
+    states.steps.picked = null;
+    states.steps.spread = false;
+    animation = { from: position, to: Math.min(5, Math.floor(position) + 1), began: performance.now() + 800 };
+    requestRender();
+    playRequest = requestAnimationFrame(playTick);
+  }
+  function nextStep() {
+    pause();
+    pristine = false;
+    states.steps.picked = null;
+    states.steps.spread = false;
+    const to = Math.min(5, Math.floor(position + 1e-8) + 1);
+    if (reduced.matches) { changeStep(to); return; }
+    stopped = false;
+    playing = true;
+    through = false;
+    animation = { from: position, to, began: performance.now() };
+    playRequest = requestAnimationFrame(playTick);
+    requestRender();
+  }
+  function playTick(now) {
+    if (!playing || !animation) return;
+    const a = animation, end = frameAt(a.to), start = frameAt(a.from);
+    const growth = Math.abs(end.points[end.points.length - 1].len - start.points[start.points.length - 1].len);
+    const duration = Math.max(1200, Math.min(2400, 1200 + growth * 2));
+    if (now >= a.began) {
+      if (reduced.matches) position = a.to;
+      else position = a.from + (a.to - a.from) * Math.min(1, (now - a.began) / duration);
+      requestRender();
+      if (position >= a.to) {
+        if (a.to === 5 || !through) { playing = false; animation = null; stopped = true; requestRender(); return; }
+        animation = { from: a.to, to: a.to + 1, began: now + (reduced.matches ? 2500 : 800) };
+      }
+    }
+    playRequest = requestAnimationFrame(playTick);
+  }
+  function annotations(frame, compare, shape) {
+    if (compare && shape === 'cowboy') return [
+      { x: 260, y: 315, key: 'roleMainLoop' }, { x: 112, y: 315, key: 'roleTail' }
+    ];
+    if (compare && variant === 'cowboy') return [
+      { x: 112, y: 315, key: 'roleMainLoop' }, { x: 260, y: 315, key: 'roleTail' }
+    ];
+    if (compare) return [{ x: 115, y: 310, key: 'partToLoop' }, { x: 220, y: 65, key: 'partPulling' }];
+    const step = currentStep();
+    const names = [{ x: 293, y: 58, key: 'partStanding', anchor: { x: 226, y: 58, z: 0 } }];
+    if (step < 5) names.push({ x: 64, y: 337, key: 'partWorking' });
+    if (step === 0) return names.concat({ x: 175, y: 390, key: 'labelFutureLoop' });
+    if (step === 1) return names.concat({ x: 110, y: 185, key: 'labelTwist' },
+      { x: 260, y: 333, key: 'partToLoop' }, { x: 260, y: 100, key: 'partPulling' });
+    if (step === 4) return names.concat({ x: 185, y: 360, key: 'labelInside' }, { x: 318, y: 360, key: 'labelOutside' });
+    if (step === 5) {
+      if (position >= 5 && !looseEnd) return [];
+      const [upper, lower] = holdPoints(frame);
+      return [{ x: upper.x + 48, y: upper.y, key: 'labelHold', anchor: upper },
+        { x: lower.x - 48, y: lower.y + 30, key: 'labelHold', anchor: lower },
+        { x: upper.x + 42, y: upper.y - 70, key: 'labelPull' }];
+    }
+    return names;
+  }
+  function holdPoints(frame) {
+    const at = u => frame.points.find(p => p.u >= u);
+    const upper = at(2), loop = at(22), tail = at(35.7);
+    return [upper, { x: (loop.x + tail.x) / 2, y: (loop.y + tail.y) / 2, z: 0,
+      r: Math.max(20, Math.hypot(loop.x - tail.x, loop.y - tail.y) / 2 + 10) }];
+  }
+  function renderStage(item, frame) {
+    const state = states[item.tab], compare = item.tab === 'compare', shape = frame.shape;
+    const view = C.classifyView(state, state.dragging), actualDraw = available ? draw : 'illust';
+    const ended = !compare && position >= 5;
+    const guides = !compare && stopped && !playing && !ended && !pristine
+      ? frame.crossings.filter(c => knot.steps[currentStep()].passes.some(p => p.crossing === c.id))
+        .map(c => ({ x: c.x, y: c.y, r: 18 })) : [];
+    if (guides.length) {
+      const ranges = [null, [4, 14], [22, 25], [25, 29], [29, 36]];
+      const range = ranges[currentStep()];
+      let points = [];
+      frame.points.filter(p => p.u >= range[0] && p.u <= range[1]).forEach(p => {
+        const gap = frame.crossings.some(c => Math.abs(c.under.len - p.len) < c.gap / 2);
+        if (gap) { if (points.length > 1) guides.push({ points }); points = []; }
+        else points.push(p);
+      });
+      if (points.length > 1) guides.push({ points });
+    }
+    const arrows = [];
+    if (!compare && currentStep() === 5 && (!ended || looseEnd)) {
+      const [upper, lower] = holdPoints(frame);
+      guides.push({ ...upper, r: 15 }, lower);
+      arrows.push({ from: [upper.x, upper.y - 20], to: [upper.x, upper.y - 75] });
+    }
+    if (compare && variant === 'cowboy') {
+      const tail = frame.points[frame.points.length - 1], loop = frame.points.find(p => p.u >= 21);
+      arrows.push({ from: [shape === 'cowboy' ? 112 : 260, 300], to: [tail.x, tail.y] });
+      arrows.push({ from: [shape === 'cowboy' ? 260 : 112, 300], to: [loop.x, loop.y] });
+    }
+    const opts = { ...state, draw: actualDraw, post, numbers: numbers && !ended, compare, strands,
+      differences: compare && variant === 'reversed-loop' ? frame.crossings.filter(c => c.number === 1).map(c => c.id) : [],
+      annotations: annotations(frame, compare, shape).map(note => ({ ...note, text: M.t(note.key, {}, lang), world: true })), guides,
+      arrows,
+      texts: Object.fromEntries(['labelTip', 'labelPost', 'labelFrontViewer', 'differsLabel'].map(key => [key, M.t(key, {}, lang)])) };
+    if (item.host.getBoundingClientRect().width > 0) item.renderer.render(frame, opts);
+    Object.assign(item.host.dataset, {
+      step: compare ? '4' : String(currentStep()), position: String(position), shape, view, draw: actualDraw,
+      post: post ? 'on' : 'off', numbers: numbers && !ended ? 'on' : 'off', turn: state.turn, tilt: state.tilt,
+      crossingCount: frame.crossings.length, crossings: frame.crossings.length, sequence: frame.sequence,
+      available: String(available), strands: String(strands), picked: state.picked || '',
+      differs: compare && variant === 'reversed-loop' ? '1' : '0', spread: state.spread ? 'on' : 'off'
+    });
+    const stepName = compare ? M.t('knotBowline', {}, lang)
+      : M.t(currentStep() ? 'stepNumber' : 'ready', { n: currentStep() }, lang);
+    item.host.setAttribute('aria-label', M.t(available ? 'stageLabel' : 'stageStaticLabel', {
+      step: stepName, view: M.t(viewKey(view), {}, lang), draw: M.t(actualDraw === 'real' ? 'drawReal' : 'drawIllust', {}, lang)
+    }, lang));
+    item.hint.hidden = hintSeen || !available || (compare && item.shapeIndex === 1);
+    words(item.hint, touch ? 'hintTouch' : 'hintMouse');
+  }
+  function renderControls(tab) {
+    const group = viewGroups[tab], state = states[tab], view = C.classifyView(state, state.dragging);
+    const ended = tab === 'steps' && position >= 5, actualDraw = available ? draw : 'illust';
+    words(group.badge, 'viewNow', { view: M.t(viewKey(view), {}, lang) });
+    group.buttons.forEach(({ node, view: name, key, turn, tilt }) => {
+      node.setAttribute('aria-label', M.t(key, {}, lang));
+      node.setAttribute('aria-pressed', String(state.turn === turn && state.tilt === tilt && !state.dragging));
+      disable(node, !available && !['front', 'back'].includes(name));
+    });
+    group.arrows.forEach(({ node, key, tilt }) => {
+      node.setAttribute('aria-label', M.t(`${key}Label`, {}, lang));
+      node.title = M.t(key, {}, lang);
+      disable(node, !available || (tilt < 0 && state.tilt <= -60) || (tilt > 0 && state.tilt >= 60));
+    });
+    words(group.spread, state.spread ? 'unspread' : 'spread');
+    disable(group.spread, !available || ended || ['front', 'back'].includes(view));
+    group.toggles.forEach(({ node, name }) => {
+      node.setAttribute('aria-label', M.t(name === 'draw' ? 'drawLabel' : `${name}Label`, {}, lang));
+      node.setAttribute('aria-checked', String(name === 'draw' ? actualDraw === 'real' : name === 'post' ? post : numbers));
+      disable(node, name === 'draw' ? !available : name === 'numbers' && ended);
+    });
+    group.picked.classList.toggle('is-empty', !state.picked || ended);
+    disable(group.side, !available || ended || !state.picked);
+    let sentences = M.describeDisplay({ ...state, view, tab, draw: actualDraw, touch, numbers,
+      tightened: ended, nearSide: C.nearSide(state), unavailable: !available }, lang);
+    if (!available) {
+      sentences = M.t('statusUnavailable', {}, lang);
+      if (view === 'back') sentences.push(...M.t('statusBack', {}, lang));
+      if (ended) sentences.push(...M.t('statusTight', {}, lang));
+    }
+    if (ended && looseEnd) sentences.unshift(M.t('fallbackNote', {}, lang));
+    const signature = sentences.join('\n');
+    if (signature !== group.statusText) { paragraphs(group.status, sentences); group.statusText = signature; }
+  }
+  function renderSteps() {
+    const step = currentStep(), ended = position >= 5;
+    const frame = frameAt(ended && looseEnd ? 4 : position, 'standard', states.steps.spread);
+    renderStage(stepStage, frame);
+    renderControls('steps');
+    words(play, playing ? 'stop' : 'play');
+    disable(first, position <= 0 && !playing);
+    disable(previous, position <= 0);
+    disable(next, position >= 5);
+    disable(play, position >= 5);
+    initialGuide.classList.toggle('is-quiet', !pristine);
+    initialGuide.setAttribute('aria-hidden', String(!pristine));
+    words(stepTitle, step ? 'stepNumber' : 'ready', { n: step });
+    const full = frameAt(4), passes = knot.steps[step].passes;
+    const copy = passes.map(pass => {
+      const crossing = full.crossings.find(c => c.id === pass.crossing);
+      return M.crossingLine(pass, crossing.number, [1, 3, 5, 6].includes(crossing.number), lang);
+    });
+    if (step === 5) copy.push(M.t('stepDone', {}, lang));
+    const infoKey = `${step}:${lang}`;
+    if (crossingCopy.dataset.content !== infoKey) { paragraphs(crossingCopy, copy); crossingCopy.dataset.content = infoKey; }
+    const passing = passes.findIndex(pass => !frame.crossings.some(c => c.id === pass.crossing));
+    Array.from(crossingCopy.children).forEach((node, index) => {
+      node.classList.toggle('is-current', playing && index === (passing < 0 ? passes.length - 1 : passing));
+    });
+    emptySequence.hidden = frame.crossings.length > 0;
+    groups.hidden = !emptySequence.hidden;
+    const visited = frame.sequences.main || [], groupEntries = [visited.filter(p => p.u < 22), visited.filter(p => p.u >= 22)];
+    tileButtons.forEach(({ node, item, number, word, group, index }) => {
+      const pass = groupEntries[group][index];
+      item.hidden = !pass;
+      if (!pass) return;
+      node.dataset.crossing = pass.number;
+      node.dataset.over = String(pass.over);
+      text(number, pass.number);
+      words(word, pass.over ? 'over' : 'under');
+      node.setAttribute('aria-label', M.t(pass.over ? 'tileOver' : 'tileUnder', { n: pass.number }, lang));
+      node.setAttribute('aria-pressed', String(states.steps.picked === pass.number));
+      disable(node, ended);
+    });
+    if (stepBody.dataset.content !== infoKey) {
+      const sentences = M.t(`step${step}Body`, {}, lang).slice();
+      if (reduced.matches) sentences.push(M.t('motionNotice', {}, lang));
+      paragraphs(stepBody, sentences);
+      stepBody.dataset.content = infoKey;
+    }
+  }
+  function renderCompare() {
+    variantButtons.forEach(node => node.setAttribute('aria-pressed', String(node.dataset.variant === variant)));
+    localButtons.forEach((node, index) => node.setAttribute('aria-pressed', String(index === localFigure)));
+    compareFigures.forEach(({ parent, title, stage: item }, index) => {
+      parent.classList.toggle('is-small-hidden', index !== localFigure);
+      words(title, index ? 'compareTitle' : 'knotStandard', { name: M.t(variant === 'cowboy' ? 'shapeCowboy' : 'shapeReversed', {}, lang) });
+      const shape = index ? variant : 'standard';
+      parent.dataset.shape = shape;
+      parent.dataset.differs = variant === 'reversed-loop' ? '1' : '0';
+      renderStage(item, frameAt(4, shape, states.compare.spread));
+    });
+    pickButtons.forEach((node, index) => {
+      node.setAttribute('aria-label', M.t('pickLabel', { n: index + 1 }, lang));
+      node.setAttribute('aria-pressed', String(states.compare.picked === index + 1));
+    });
+    renderControls('compare');
+  }
+  function render() {
+    if (!lang) return;
+    if (active === 'steps') renderSteps();
+    if (active === 'compare') renderCompare();
+  }
+  function selectTab(name) {
+    if (name === active) return;
+    cancelAnimationFrame(turnAnimation);
+    turnAnimation = 0;
+    stages.forEach(item => item.cancel());
+    extraPanels.cancel();
+    if (active === 'steps') { pause(); position = Math.floor(position); }
+    if (states[active]) states[active] = freshView();
+    active = name;
+    ids.forEach(id => {
+      const node = document.getElementById(id), selected = id === name;
+      node.setAttribute('aria-selected', String(selected));
+      node.tabIndex = selected ? 0 : -1;
+      document.getElementById(`panel-${id}`).hidden = !selected;
+    });
+    render();
+    extraPanels.render();
+  }
+  ids.forEach((id, index) => {
+    const node = document.getElementById(id);
+    node.addEventListener('click', () => selectTab(id));
+    node.addEventListener('keydown', event => {
+      let nextIndex;
+      if (event.key === 'ArrowRight') nextIndex = (index + 1) % ids.length;
+      if (event.key === 'ArrowLeft') nextIndex = (index + ids.length - 1) % ids.length;
+      if (event.key === 'Home') nextIndex = 0;
+      if (event.key === 'End') nextIndex = ids.length - 1;
+      if (nextIndex === undefined) return;
+      event.preventDefault();
+      selectTab(ids[nextIndex]);
+      document.getElementById(ids[nextIndex]).focus({ preventScroll: true });
+    });
+  });
+  function renderLanguage() {
+    lang = I.lang;
+    bindings.forEach(({ key, values }, node) => text(node, M.t(key, values, lang)));
+    words(document.getElementById('theme'), document.documentElement.dataset.theme === 'dark' ? 'themeLight' : 'themeDark');
+    render();
+    extraPanels.render();
+  }
+  document.getElementById('language').addEventListener('click', () => {
+    I.set(document, lang === 'ja' ? 'en' : 'ja');
+    renderLanguage();
+  });
+  document.getElementById('theme').addEventListener('click', () => {
+    const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem('ropework-crossing-trainer.theme', theme); } catch (_) { /* Optional preference. */ }
+    words(document.getElementById('theme'), theme === 'dark' ? 'themeLight' : 'themeDark');
+    render();
+    extraPanels.render();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      pause();
+      position = Math.floor(position);
+      stages.forEach(item => item.cancel());
+      extraPanels.cancel();
+    }
+  });
+  window.addEventListener('resize', requestRender);
+  I.init(document);
+  lang = I.lang;
+  document.getElementById('intro').open = matchMedia('(min-width: 600px)').matches;
+  const extraPanels = setupPanels({ words, text, paragraphs, el, button, svg, M, I, F, getLang: () => lang });
+  renderLanguage();
+
+function setupPanels(ctx) {
+  'use strict';
+  const { el, svg, M, F, getLang } = ctx;
+  const bindings = [];
+  const tr = (key, values) => M.t(key, values || {}, getLang());
+  const bind = (node, key, params, attribute) => {
+    const apply = () => {
+      const values = typeof params === 'function' ? params() : params;
+      if (attribute) node.setAttribute(attribute, tr(key, values));
+      else ctx.words(node, key, values);
+    };
+    bindings.push(apply);
+    apply();
+    return node;
+  };
+  const label = (tag, className, parent, key, params) => bind(el(tag, className, parent), key, params);
+  const control = (parent, key, action, className, params) => {
+    const node = ctx.button(parent, key, action, params);
+    if (className) node.classList.add(...className.split(' '));
+    bind(node, key, params);
+    return node;
+  };
+  const sentenceBlock = (parent, getter, className = 'panel-prose') => {
+    const host = el('div', className, parent);
+    const count = Math.max(...M.LANGS.map(lang => getter(lang).length));
+    const lines = Array.from({ length: count }, () => el('span', 'sentence', host));
+    bindings.push(() => {
+      const values = getter(getLang());
+      lines.forEach((line, index) => {
+        line.hidden = index >= values.length;
+        if (!line.hidden) ctx.text(line, values[index]);
+      });
+    });
+    return host;
+  };
+  const returnTo = (node) => {
+    node.focus({ preventScroll: true });
+    const rect = node.getBoundingClientRect();
+    const margin = Number.parseFloat(getComputedStyle(node).scrollMarginTop) || 0;
+    if (rect.top < margin || rect.bottom > innerHeight) {
+      node.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
+  };
+
+  const freehand = document.getElementById('panel-freehand');
+  label('h2', 'panel-heading', freehand, 'tabFreehand');
+  const tools = el('div', 'panel-actions freehand-tools', freehand);
+  let state = F.createState();
+  let selected = null;
+  let gesture = null;
+  let frame = 0;
+  let notice = [];
+  const undo = control(tools, 'freehandUndo', () => {
+    if (!state.history.length) return;
+    cancel();
+    state = F.undo(state);
+    notice = [];
+    update();
+  });
+  undo.id = 'freehand-undo';
+  bind(undo, 'freehandUndoLabel', null, 'aria-label');
+  bind(undo, 'freehandUndoLabel', null, 'title');
+  const clear = control(tools, 'freehandClear', () => {
+    cancel();
+    state = F.clear(state);
+    notice = [];
+    selected = null;
+    update();
+  });
+  clear.id = 'freehand-clear';
+  const noticeHost = el('div', 'freehand-notice panel-prose', freehand);
+  noticeHost.id = 'freehand-notice';
+  noticeHost.setAttribute('role', 'status');
+  const noticeLines = [el('span', 'sentence', noticeHost), el('span', 'sentence', noticeHost)];
+  const stageWrap = el('div', 'freehand-frame', freehand);
+  const stage = svg('svg', { id: 'freehand-stage', viewBox: '0 0 800 600', role: 'group' }, stageWrap);
+  bind(stage, 'freehandLabel', null, 'aria-label');
+  const drawing = svg('g', { class: 'freehand-drawing', 'aria-hidden': 'true' }, stage);
+  const empty = el('div', 'freehand-empty panel-prose', stageWrap);
+  label('span', 'sentence', empty, 'freehandEmpty1');
+  label('span', 'sentence', empty, 'freehandEmpty2');
+  label('p', 'freehand-legend', freehand, 'freehandLegend');
+  const numberHelp = el('div', 'panel-prose freehand-number-help', freehand);
+  label('span', 'sentence', numberHelp, 'freehandNumbers1');
+  label('span', 'sentence', numberHelp, 'freehandNumbers2');
+  label('span', 'sentence', numberHelp, 'freehandDirection');
+  label('h3', '', freehand, 'freehandCrossings');
+  const noCrossings = label('p', '', freehand, 'freehandNoCrossings');
+  const list = el('ol', 'freehand-crossings', freehand);
+  list.id = 'freehand-crossings';
+  const rows = [];
+
+  function updateNotice() {
+    noticeLines.forEach((line, index) => {
+      line.hidden = !notice[index];
+      if (notice[index]) ctx.words(line, notice[index]);
+    });
+  }
+
+  function swap(id) {
+    cancel();
+    state = F.flipCrossing(state, id);
+    selected = id;
+    notice = [];
+    update();
+  }
+
+  function updateList() {
+    while (rows.length > state.crossings.length) rows.pop().item.remove();
+    while (rows.length < state.crossings.length) {
+      const item = el('li', 'freehand-crossing-row', list);
+      const description = el('span', 'freehand-crossing-description', item);
+      const row = { item, description, crossing: null, button: null };
+      // The row and button survive swaps and language changes.
+      row.button = ctx.button(item, 'freehandSwap', () => swap(row.crossing.id));
+      row.button.classList.add('freehand-swap');
+      rows.push(row);
+    }
+    rows.forEach((row, index) => {
+      const crossing = state.crossings[index];
+      row.crossing = crossing;
+      row.item.dataset.crossing = crossing.id;
+      row.item.dataset.over = crossing.over;
+      row.item.classList.toggle('is-picked', crossing.id === selected);
+      row.description.id = 'freehand-crossing-' + crossing.number;
+      ctx.words(row.description, crossing.over === 'a' ? 'freehandEarlier' : 'freehandLater', { n: crossing.number });
+      ctx.words(row.button, 'freehandSwap');
+      row.button.setAttribute('aria-describedby', row.description.id);
+    });
+    noCrossings.hidden = state.crossings.length !== 0;
+    list.hidden = !state.crossings.length;
+  }
+
+  function update() {
+    if (!state.crossings.some(crossing => crossing.id === selected)) selected = null;
+    stage.dataset.points = String(state.points.length);
+    stage.dataset.crossings = String(state.crossings.length);
+    undo.setAttribute('aria-disabled', String(!state.history.length));
+    clear.setAttribute('aria-disabled', String(!state.points.length));
+    empty.hidden = state.points.length > 0;
+    numberHelp.hidden = !state.points.length;
+    updateNotice();
+    updateList();
+    queuePaint();
+  }
+
+  function queuePaint() {
+    if (!frame) frame = requestAnimationFrame(() => {
+      frame = 0;
+      paint();
+    });
+  }
+
+  function paint() {
+    const rect = stage.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const scale = rect.width / 800;
+    const unit = px => F.pxToUnit(px, scale);
+    const active = gesture && gesture.drawing;
+    const points = (active ? F.normalizePoints(state.points.concat(gesture.points)) : state.points)
+      .map(point => ({ x: point[0], y: point[1] }));
+    const crossings = active ? F.findCrossings(points, state.flips) : state.crossings;
+    drawing.replaceChildren();
+    empty.hidden = points.length > 0;
+    if (points.length < 2) return;
+    const lengths = [0];
+    for (let i = 1; i < points.length; i++) {
+      lengths.push(lengths[i - 1] + Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y));
+    }
+    const total = lengths[lengths.length - 1];
+    const along = distance => {
+      let i = 1;
+      while (i < lengths.length - 1 && lengths[i] < distance) i++;
+      const span = lengths[i] - lengths[i - 1];
+      const t = span ? Math.max(0, Math.min(1, (distance - lengths[i - 1]) / span)) : 0;
+      return { x: points[i - 1].x + t * (points[i].x - points[i - 1].x),
+        y: points[i - 1].y + t * (points[i].y - points[i - 1].y),
+        dx: points[i].x - points[i - 1].x, dy: points[i].y - points[i - 1].y };
+    };
+    const encounters = crossings.flatMap(crossing => [crossing.a.length, crossing.b.length]).sort((a, b) => a - b);
+    const cuts = crossings.map(crossing => {
+      const at = crossing[crossing.under].length;
+      const av = points[crossing.a.segment + 1], aa = points[crossing.a.segment];
+      const bv = points[crossing.b.segment + 1], ba = points[crossing.b.segment];
+      const ax = av.x - aa.x, ay = av.y - aa.y, bx = bv.x - ba.x, by = bv.y - ba.y;
+      const sine = Math.abs(ax * by - ay * bx) / (Math.hypot(ax, ay) * Math.hypot(bx, by));
+      let length = unit(17) / Math.max(0.15, sine);
+      if (crossings.length >= 9) {
+        const nearby = encounters.filter(value => Math.abs(value - at) > 1e-7);
+        if (nearby.length) length = Math.min(length, Math.min(...nearby.map(value => Math.abs(value - at))) / 3);
+      }
+      return [Math.max(0, at - length / 2), Math.min(total, at + length / 2)];
+    }).sort((a, b) => a[0] - b[0]);
+    const merged = [];
+    cuts.forEach(cut => {
+      const previous = merged[merged.length - 1];
+      if (previous && previous[1] >= cut[0]) previous[1] = Math.max(previous[1], cut[1]);
+      else merged.push(cut.slice());
+    });
+    const segments = [];
+    let cursor = 0;
+    merged.concat([[total, total]]).forEach(cut => {
+      if (cut[0] > cursor) {
+        const a = along(cursor), b = along(cut[0]);
+        let d = `M${a.x},${a.y}`;
+        points.forEach((point, index) => {
+          if (lengths[index] > cursor && lengths[index] < cut[0]) d += `L${point.x},${point.y}`;
+        });
+        segments.push(d + `L${b.x},${b.y}`);
+      }
+      cursor = Math.max(cursor, cut[1]);
+    });
+    svg('path', { d: segments.join(''), class: 'freehand-rope', 'stroke-width': unit(12) }, drawing);
+    for (let distance = unit(36); distance < total - unit(24); distance += unit(72)) {
+      if (cuts.some(cut => distance >= cut[0] - unit(5) && distance <= cut[1] + unit(5))) continue;
+      const p = along(distance), length = Math.hypot(p.dx, p.dy);
+      if (!length) continue;
+      const dx = p.dx / length, dy = p.dy / length, back = unit(4), wing = unit(3);
+      const a = `${p.x - dx * back - dy * wing},${p.y - dy * back + dx * wing}`;
+      const b = `${p.x - dx * back + dy * wing},${p.y - dy * back - dx * wing}`;
+      svg('path', { d: `M${a}L${p.x},${p.y}L${b}`,
+        class: 'freehand-chevron', 'stroke-width': unit(1.5) }, drawing);
+    }
+    crossings.forEach(crossing => {
+      svg('circle', { cx: crossing.x, cy: crossing.y, r: unit(22), class: 'freehand-hit' }, drawing);
+      if (active) {
+        svg('circle', { cx: crossing.x, cy: crossing.y, r: unit(9), class: 'freehand-preview-crossing', 'stroke-width': unit(1.5) }, drawing);
+      } else {
+        const x = Math.min(800 - unit(11), crossing.x + unit(12));
+        const y = Math.max(unit(11), crossing.y - unit(12));
+        const group = svg('g', { class: 'freehand-number' + (crossing.id === selected ? ' is-picked' : '') }, drawing);
+        svg('path', { d: `M${crossing.x},${crossing.y}L${x},${y}`, class: 'freehand-number-leader', 'stroke-width': unit(1) }, group);
+        svg('circle', { cx: x, cy: y, r: unit(10), 'stroke-width': unit(1.5) }, group);
+        const number = svg('text', { x, y, 'font-size': unit(12), 'text-anchor': 'middle', 'dominant-baseline': 'central' }, group);
+        number.textContent = String(crossing.number);
+      }
+    });
+    const start = points[0], end = points[points.length - 1];
+    svg('rect', { x: start.x - unit(5), y: start.y - unit(5), width: unit(10), height: unit(10), class: 'freehand-start', 'stroke-width': unit(1.5) }, drawing);
+    svg('circle', { cx: end.x, cy: end.y, r: unit(22), class: 'freehand-end-ring',
+      'stroke-width': unit(1), 'stroke-dasharray': `${unit(2)} ${unit(3)}` }, drawing);
+    svg('circle', { cx: end.x, cy: end.y, r: unit(5), class: 'freehand-end' }, drawing);
+    if (!active) {
+      const x = Math.max(unit(24), Math.min(800 - unit(24), end.x));
+      const y = end.y < unit(36) ? end.y + unit(35) : end.y - unit(28);
+      const endLabel = svg('text', { x, y, 'font-size': unit(12), 'text-anchor': 'middle', class: 'freehand-end-label' }, drawing);
+      endLabel.textContent = tr('freehandEnd');
+    }
+  }
+
+  function pointAt(event, rect) {
+    return { x: Math.max(0, Math.min(800, (event.clientX - rect.left) * 800 / rect.width)),
+      y: Math.max(0, Math.min(600, (event.clientY - rect.top) * 600 / rect.height)) };
+  }
+
+  stage.addEventListener('pointerdown', event => {
+    if (gesture || event.button !== 0 || !event.isPrimary) return;
+    const rect = stage.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const scale = rect.width / 800, point = pointAt(event, rect);
+    const end = state.points[state.points.length - 1];
+    const append = !end || Math.hypot(point.x - end[0], point.y - end[1]) <= F.pxToUnit(22, scale);
+    const crossing = F.nearestCrossing(state.crossings, [point.x, point.y], F.pxToUnit(22, scale));
+    gesture = { id: event.pointerId, rect, scale, points: [point], append, crossing,
+      startX: event.clientX, startY: event.clientY, moved: false, drawing: false,
+      threshold: event.pointerType === 'touch' ? 10 : 4 };
+    if (!append && !crossing) {
+      notice = ['freehandContinue', 'freehandNew'];
+      updateNotice();
+    }
+    stage.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+
+  stage.addEventListener('pointermove', event => {
+    if (!gesture || gesture.id !== event.pointerId) return;
+    const distance = Math.hypot(event.clientX - gesture.startX, event.clientY - gesture.startY);
+    if (distance >= gesture.threshold) gesture.moved = true;
+    if (!gesture.append) return;
+    if (gesture.moved) gesture.drawing = true;
+    if (!gesture.drawing) return;
+    const samples = typeof event.getCoalescedEvents === 'function' ? event.getCoalescedEvents() : [];
+    (samples.length ? samples : [event]).forEach(sample => {
+      const point = pointAt(sample, gesture.rect), last = gesture.points[gesture.points.length - 1];
+      if (gesture.points.length + state.points.length <= F.POINT_LIMIT && (point.x !== last.x || point.y !== last.y)) gesture.points.push(point);
+    });
+    queuePaint();
+  });
+
+  function finish(event) {
+    if (!gesture || gesture.id !== event.pointerId) return;
+    const ended = gesture;
+    gesture = null;
+    if (stage.hasPointerCapture(event.pointerId)) stage.releasePointerCapture(event.pointerId);
+    if (ended.drawing) {
+      state = F.appendStroke(state, ended.points, { scale: ended.scale, minStrokePx: 15 });
+      notice = state.notice === 'point-limit' ? ['freehandLimit', 'freehandLimitHelp']
+        : state.notice === 'crossing-limit' ? ['freehandTooMany'] : [];
+    } else if (!ended.moved && ended.crossing) {
+      state = F.flipCrossing(state, ended.crossing.id);
+      selected = ended.crossing.id;
+      notice = [];
+    }
+    update();
+  }
+  stage.addEventListener('pointerup', finish);
+  stage.addEventListener('pointercancel', finish);
+  function cancel() {
+    if (!gesture) return;
+    const id = gesture.id;
+    gesture = null;
+    if (stage.hasPointerCapture(id)) stage.releasePointerCapture(id);
+    empty.hidden = state.points.length > 0;
+    queuePaint();
+  }
+  window.addEventListener('blur', cancel);
+  if (typeof ResizeObserver === 'function') new ResizeObserver(queuePaint).observe(stage);
+  else window.addEventListener('resize', queuePaint);
+
+  const reference = document.getElementById('panel-reference');
+  label('h2', 'panel-heading', reference, 'tabReference');
+  const intro = el('div', 'panel-prose', reference);
+  ['referenceIntro1', 'referenceIntro2', 'referenceIntro3'].forEach(key => label('span', 'sentence', intro, key));
+  const referenceTools = el('div', 'panel-actions reference-tools', reference);
+  const genres = [], cards = [];
+  const allOpen = control(referenceTools, 'refOpenAll', () => {
+    genres.forEach(item => { item.node.open = true; });
+    cards.forEach(item => { item.node.open = true; });
+  });
+  allOpen.id = 'ref-open-all';
+  const allClose = control(referenceTools, 'refCloseAll', () => {
+    cards.forEach(item => { item.node.open = false; });
+    genres.forEach(item => { item.node.open = false; });
+  });
+  allClose.id = 'ref-close-all';
+  const sourceLinks = {
+    1: [['sourceTerms', 'https://www.pref.kanagawa.jp/documents/96847/ropework.pdf']],
+    7: [['sourceAnimated', 'https://www.animatedknots.com/bowline-knot']],
+    11: [['sourceKnotInfo', 'https://knotinfo.math.indiana.edu/']]
+  };
+  M.genres.forEach(genre => {
+    const node = el('details', 'genre', reference);
+    node.id = 'genre-' + genre.id;
+    node.open = genre.id === 'a';
+    const summary = el('summary', 'genre-summary', node);
+    const heading = el('h3', '', summary);
+    const count = M.cards.filter(card => card.genre === genre.id).length;
+    bind(el('span', '', heading), count === 1 ? 'genreCountOne' : 'genreCount', () => ({ name: tr(genre.key), n: count }));
+    const content = el('div', 'genre-content', node);
+    label('p', 'genre-description', content, genre.key + 'Line');
+    const actions = el('div', 'panel-actions genre-actions', content);
+    const group = { node, summary, cards: [] };
+    const setCards = open => group.cards.forEach(card => { card.node.open = open; });
+    control(actions, 'genreOpenAll', () => setCards(true), 'genre-open-all');
+    control(actions, 'genreCloseAll', () => setCards(false), 'genre-close-all');
+    genres.push(group);
+    M.cards.filter(card => card.genre === genre.id).forEach(card => {
+      const cardNode = el('details', 'study-card', content);
+      cardNode.id = 'card-' + card.number;
+      const cardSummary = el('summary', 'card-summary', cardNode);
+      const no = el('span', 'no', cardSummary);
+      no.textContent = String(card.number);
+      label('h4', '', cardSummary, card.key + 'Title');
+      label('p', 'card-line', cardSummary, card.key + 'Line');
+      const body = el('div', 'card-body', cardNode);
+      const bodyData = M.ja[card.key + 'Body'];
+      bodyData.forEach((block, index) => {
+        if (block.type === 'term') {
+          const term = el('dl', 'card-term', body);
+          const name = el('dt', '', term);
+          const star = el('span', '', name);
+          star.setAttribute('aria-hidden', 'true');
+          const accessible = el('span', 'sr-only', name);
+          bind(accessible, 'termUsed');
+          const nameText = el('span', '', name);
+          bindings.push(() => {
+            const value = M.t(card.key + 'Body', {}, getLang())[index].term;
+            star.textContent = value.startsWith('★') ? '★' : '';
+            accessible.hidden = !value.startsWith('★');
+            ctx.text(nameText, value.replace(/^★\s*/, ''));
+          });
+          const description = el('dd', '', term);
+          sentenceBlock(description, lang => M.t(card.key + 'Body', {}, lang)[index].sentences);
+        } else {
+          sentenceBlock(body, lang => M.t(card.key + 'Body', {}, lang)[index].sentences, 'panel-prose card-paragraph');
+        }
+      });
+      if (card.sources) {
+        const sources = el('div', 'card-sources', body);
+        label('h5', '', sources, 'sourcesTitle');
+        (sourceLinks[card.number] || []).forEach(([key, href]) => {
+          const link = label('a', '', sources, key);
+          link.href = href;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+        });
+      }
+      const close = control(body, 'close', () => {
+        cardNode.open = false;
+        returnTo(cardSummary);
+      }, 'card-close');
+      bind(close, 'cardClose', () => ({ title: tr(card.key + 'Title') }), 'aria-label');
+      const entry = { node: cardNode, summary: cardSummary };
+      cards.push(entry);
+      group.cards.push(entry);
+    });
+    control(content, 'genreCloseAll', () => {
+      setCards(false);
+      returnTo(summary);
+    }, 'genre-close-all genre-close-bottom');
+  });
+
+  const help = document.getElementById('help-dialog');
+  const helpButton = document.getElementById('help');
+  const helpHeading = label('h2', '', help, 'helpTitle');
+  helpHeading.id = 'help-heading';
+  help.setAttribute('aria-labelledby', helpHeading.id);
+  const helpProse = sentenceBlock(help, lang => M.t('helpBody', {}, lang), 'panel-prose help-prose');
+  helpProse.tabIndex = 0;
+  helpProse.setAttribute('role', 'region');
+  helpProse.setAttribute('aria-labelledby', helpHeading.id);
+  const helpClose = control(help, 'close', () => help.close(), 'help-close');
+  helpClose.id = 'help-close';
+  helpButton.addEventListener('click', () => {
+    if (!help.open) {
+      help.showModal();
+      help.scrollTop = 0;
+      helpProse.scrollTop = 0;
+      helpClose.focus({ preventScroll: true });
+    }
+  });
+  help.addEventListener('close', () => helpButton.focus({ preventScroll: true }));
+
+  function render() {
+    bindings.forEach(apply => apply());
+    update();
+  }
+  render();
+  return { render, cancel };
+}
+
+}());

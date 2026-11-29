@@ -97,6 +97,8 @@
     rotateTitle: ['回して見る', 'Rotate the view'],
     stageLabel: ['{step}。{view}。{draw}。結びの図。矢印キーで回せます。Homeで正面、Endで裏。',
       '{step}. {view}. {draw}. Knot diagram. Use arrow keys to rotate, Home for front, End for back.'],
+    stageStaticLabel: ['{step}・{view}・{draw}の結びの図（Homeで正面、Endで裏）。',
+      '{step}, {view}, {draw}; knot diagram (Home for front, End for back).'],
     hintMouse: ['押したまま動かすと回せます', 'Drag to rotate'],
     hintTouch: ['横になぞると回せます', 'Swipe sideways to rotate'],
     viewTitle: ['見る側', 'View'],
@@ -194,6 +196,7 @@
     genreCloseAll: ['このジャンルをすべて閉じる', 'Close all in this section'],
     cardClose: ['「{title}」を閉じる', 'Close “{title}”'],
     genreCount: ['{name}（{n}枚）', '{name} ({n} cards)'],
+    genreCountOne: ['{name}（{n}枚）', '{name} ({n} card)'],
     sourcesTitle: ['出典', 'Sources'],
     termUsed: ['このツールの呼び名', 'Term used in this tool'],
     helpTitle: ['図の読み方', 'Reading the diagrams']
@@ -239,8 +242,8 @@
       ['The numbers on the diagram are hidden.', 'Press a tile to mark that crossing.']],
     statusHiddenCompare: [['図の番号を消しました。', '「交点を選ぶ」の番号を押すと、その交点に印が付きます。'],
       ['The numbers on the diagram are hidden.', 'Press a number under “Pick a crossing” to mark that crossing.']],
-    statusUnavailable: [['この端末では、実写風の図を出せません。', 'イラスト風の図で、回して見られます。'],
-      ['This device cannot show the realistic style.', 'You can still rotate the illustration.']],
+    statusUnavailable: [['この端末では、図を回して表示できません。', '正面と裏のイラスト風の図で確かめられます。'],
+      ['This device cannot rotate the diagram.', 'You can use the front and back illustrations.']],
     step0Body: [[
       'ロープを、図のように画面の下側へふくらませて置きます。',
       '画面の上側へ長く伸びている側が「固定端」です。', '結ぶあいだは動かさず、最後にここを引きます。',

@@ -29,7 +29,7 @@ test('Classic scripts expose only the seven agreed namespaces', () => {
 test('Runtime scripts avoid HTML interpretation, inline styling, network and unsafe evaluation', () => {
   const forbidden = /innerHTML|outerHTML|insertAdjacentHTML|document\.write|\b\w+\.style\b|\bfetch\s*\(|Math\.random/;
   const execution = /\beval\s*\(|new\s+Function|sessionStorage|indexedDB|document\.cookie/;
-  for (const file of ['theme-init.js', ...scripts]) {
+  for (const file of ['theme-init.js', ...scripts, 'app.js']) {
     assert.doesNotMatch(read(file), forbidden, file);
     assert.doesNotMatch(read(file), execution, file);
     assert.match(read(file), /Ropework Crossing Trainer - MIT/);
@@ -55,4 +55,21 @@ test('The package is dependency-free and executes the local Node test runner', (
   assert.equal(pkg.devDependencies, undefined);
   assert.match(read('.github/workflows/test.yml'), /node-version: '22'/);
   assert.match(read('.github/workflows/test.yml'), /npm test/);
+});
+
+test('The document uses local classic scripts in order and the strict policy', () => {
+  const html = read('index.html');
+  const loaded = Array.from(html.matchAll(/<script src="([^"]+)"([^>]*)><\/script>/g));
+  assert.deepEqual(loaded.map(match => match[1]), ['theme-init.js', ...scripts, 'app.js']);
+  assert.ok(loaded.slice(1).every(match => /\bdefer\b/.test(match[2])));
+  assert.ok(loaded.every(match => !/type="module"/.test(match[2])));
+  const policy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+    + "base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; connect-src 'none'";
+  assert.ok(html.includes(`content="${policy}"`));
+  assert.doesNotMatch(html, /\sstyle=|\son\w+=|<script[^>]*>[^<]+<\/script>/);
+  for (const tab of ['steps', 'compare', 'freehand', 'reference']) {
+    assert.ok(html.includes(`id="${tab}" role="tab" aria-controls="panel-${tab}"`));
+    assert.ok(html.includes(`id="panel-${tab}" role="tabpanel" aria-labelledby="${tab}"`));
+  }
+  assert.match(html, /target="_blank" rel="noopener noreferrer"/);
 });
