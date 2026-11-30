@@ -672,14 +672,15 @@ noscript { display: block; padding: 24px; }
   .tally-table { font-size: .85rem; }
   .tally-table th, .tally-table td { padding: .25rem .15rem; }
   }
-.ref-combinations { padding: .5rem; max-width: none; display: none; }
+.ref-combinations { padding: .5rem; max-width: 100%; display: none; overflow-x: auto; min-width: 0; }
 .ref-combinations-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: .85rem;
+  font-size: .8rem;
   margin-block-start: .5rem;
   text-align: center;
   }
+.ref-combinations-table td, .ref-combinations-table th { white-space: normal; word-break: keep-all; }
 .ref-combinations-table th, .ref-combinations-table td {
   padding: .25rem .2rem;
   border: 1px solid var(--line);

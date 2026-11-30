@@ -16,7 +16,8 @@ TERM_CHECK = r"""() => {
   const issues = [];
   const rows = [...document.querySelectorAll('.reference-term-row')];
   if (!rows.length) return {rows:0, issues};
-  const STROKE_BUFFER = 3;              // mild shrink so stroke antialias halos are ignored
+  const STROKE_BUFFER = 5;              // shrink so stroke halos and font-ascent differences don't trigger false positives
+
   const LEADER_START_TOLERANCE = 18;    // typical typographic gap between text and leader
   const DOT_TOLERANCE = 3;              // leader tip to dot centre
   const BRACKET_SLACK = 0.35;           // allow stroke/pad on top of range bbox

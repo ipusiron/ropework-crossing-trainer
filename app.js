@@ -2060,11 +2060,8 @@ function setupReferenceFigures(ctx) {
     const descEn = 'Five source columns and three knot rows show which source mentions each knot.';
     const table = el('table', 'tally-table', figureNode);
     table.setAttribute('aria-labelledby', id + '-caption');
-    table.setAttribute('aria-describedby', id + '-desc');
     const caption = el('caption', '', table);
     caption.id = id + '-caption';
-    const described = el('p', 'tally-desc sr-only', figureNode);
-    described.id = id + '-desc';
     // Column headers use digits only so the table fits a 320 px viewport.
     // The source names appear in the caption / description instead.
     const columns = [
@@ -2113,7 +2110,6 @@ function setupReferenceFigures(ctx) {
     bindings.push(() => {
       const english = getLang() === 'en';
       text(caption, english ? captionEn : captionJa);
-      text(described, english ? descEn : descJa);
     });
   }
   function tailRuler(parent) {
