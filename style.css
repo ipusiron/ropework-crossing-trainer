@@ -10,6 +10,8 @@
   --focus: #b04600;
   --warning: #9f2734;
   --soft: #e6eff6;
+  --tab-idle: #d3dee9;
+  --tab-hover: #c3d2e0;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -22,6 +24,8 @@
   --focus: #ffb76b;
   --warning: #ff9eaa;
   --soft: #273e50;
+  --tab-idle: #22364a;
+  --tab-hover: #2d4660;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 system-ui, Meiryo, sans-serif; }
@@ -133,9 +137,24 @@ summary { min-height: 44px; cursor: pointer; font-weight: 600; }
 .intro-copy { padding: 4px 12px 12px; }
 .intro-copy p { margin-top: 5px; }
 .conventions { padding: 4px 8px; border-left: 3px solid var(--accent); font-size: 13px; line-height: 1.45; background: var(--panel); }
-#tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; margin-bottom: 8px; background: var(--panel); }
-#tabs button { padding: 8px 3px; font-size: 14px; border: 0; border-radius: 0; white-space: nowrap; background: transparent; font-weight: 400; }
-#tabs button[aria-selected="true"] { background: var(--soft); color: var(--accent); font-weight: 750; box-shadow: inset 0 -3px var(--accent); }
+/* Folder tabs: the unselected tabs sit back on a deeper fill; the selected tab
+   takes the page colour, an outline and a thick accent top edge, and covers
+   the strip's bottom rule so it joins the content below. */
+#tabs {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-bottom: 12px;
+  border-bottom: 2px solid var(--line);
+}
+#tabs button {
+  margin-bottom: 0; padding: 9px 3px 8px; font-size: 14px; white-space: nowrap; word-break: keep-all;
+  border: 1px solid transparent; border-bottom: 0; border-radius: 8px 8px 0 0;
+  background: var(--tab-idle); color: var(--muted); font-weight: 600; box-shadow: none;
+}
+#tabs button:hover { background: var(--tab-hover); border-color: var(--line); color: var(--ink); }
+#tabs button:focus-visible { outline: 3px solid var(--focus); outline-offset: -4px; background: var(--tab-hover); color: var(--ink); }
+#tabs button[aria-selected="true"] {
+  margin-bottom: -2px; padding-bottom: 10px; border-color: var(--line); background: var(--bg);
+  color: var(--accent); font-weight: 800; box-shadow: inset 0 4px var(--accent);
+}
 .panels { display: grid; align-items: start; overflow-anchor: none; }
 .panels > section { grid-area: 1 / 1; min-width: 0; }
 .panels > section[hidden] {
@@ -325,8 +344,8 @@ noscript { display: block; padding: 24px; }
 @media (max-width: 359px) {
   .wrap { padding-inline: 12px; }
   h1 { font-size: 24px; }
-  #tabs button { font-size: 12px; }
-  #tabs { grid-template-columns: 1fr 1fr 1.2fr .8fr; }
+  #tabs button { font-size: 12px; padding-inline: 2px; }
+  #tabs { grid-template-columns: repeat(4, minmax(max-content, 1fr)); gap: 3px; }
   .step-tools { gap: 4px; }
   .preset { min-height: 56px; }
   .preset-hint { display: none; }

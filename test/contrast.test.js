@@ -34,6 +34,15 @@ for (const theme of ['light', 'dark']) test(`${theme}: text, controls and crossi
   for (const foreground of ['--line', '--focus']) {
     assert.ok(ratio(values[foreground], values['--panel']) >= 3, foreground);
   }
+  // Tabs: text on the unselected fills, and the selected tab's outline and
+  // accent edge against the page.
+  for (const foreground of ['--ink', '--muted']) {
+    for (const background of ['--tab-idle', '--tab-hover']) {
+      assert.ok(ratio(values[foreground], values[background]) >= 4.5, `${foreground}/${background}`);
+    }
+  }
+  for (const edge of ['--line', '--accent']) assert.ok(ratio(values[edge], values['--bg']) >= 3, `${edge}/--bg`);
+  assert.ok(ratio(values['--accent'], values['--tab-idle']) >= 3, '--accent/--tab-idle');
   for (const rope of ['--rope-standing', '--rope-working']) {
     assert.ok(ratio(values['--rope-outline'], values[rope]) >= 3, `outline/${rope}`);
   }
