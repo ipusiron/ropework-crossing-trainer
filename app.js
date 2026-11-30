@@ -2157,7 +2157,12 @@ function setupReferenceFigures(ctx) {
     const captionEn = 'Five sources and knots';
     const descJa = '横に5つの資料、縦に3つの結び、丸印でどの資料がどの結びを載せているかを示します。';
     const descEn = 'Five source columns and three knot rows show which source mentions each knot.';
+    // Where the table is wider than the card, only this frame scrolls sideways;
+    // it takes keyboard focus so it can be scrolled without a pointer.
     const scroller = el('div', 'tally-scroller', figureNode);
+    scroller.tabIndex = 0;
+    scroller.setAttribute('role', 'region');
+    scroller.setAttribute('aria-labelledby', id + '-caption');
     const table = el('table', 'tally-table', scroller);
     table.setAttribute('aria-labelledby', id + '-caption');
     const caption = el('caption', '', table);
@@ -2181,8 +2186,6 @@ function setupReferenceFigures(ctx) {
     columns.forEach(pair => {
       const th = el('th', '', headRow);
       th.setAttribute('scope', 'col');
-      // Wrap the label in a span so max-width / word-break can force a soft
-      // break for long names like "ポートランド" at narrow viewports.
       bind(el('span', 'tally-col', th), pair[0], pair[1]);
     });
     const tbody = el('tbody', '', table);

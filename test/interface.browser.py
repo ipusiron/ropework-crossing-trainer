@@ -250,6 +250,45 @@ STEPS_CLEAR = r"""(scope) => {
   return out;
 }"""
 
+TABLE_FIT = r"""() => {
+  // FIGURE_FIT only looks at SVG figures, so it never saw an HTML table cut
+  // off by its frame. Here: headings stay on one line, and a table may be
+  // wider than its frame only when the card itself is too narrow for it; then
+  // the frame must scroll sideways and take keyboard focus.
+  const issues = [];
+  const tables = [...document.querySelectorAll('#panel-reference table')].filter(table => table.checkVisibility());
+  for (const table of tables) {
+    for (const cell of table.querySelectorAll('th')) {
+      // Measure the text itself: an inline box around it can span two lines.
+      const texts = [], walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const range = document.createRange(); range.selectNodeContents(node); texts.push(...range.getClientRects());
+      }
+      // A line runs across in horizontal text and down in vertical text.
+      const vertical = getComputedStyle(cell).writingMode.startsWith('vertical');
+      // Boxes on one line share a centre across the line; a wrapped line's
+      // centre sits at least half a line away.
+      const spans = texts.filter(r => r.width > .1)
+        .map(r => vertical ? [(r.left + r.right) / 2, r.width] : [(r.top + r.bottom) / 2, r.height]).sort((x, y) => x[0] - y[0]);
+      const lines = spans.reduce((count, span, index) => count
+        + (index && span[0] - spans[index - 1][0] > Math.min(span[1], spans[index - 1][1]) / 2 ? 1 : 0), 1);
+      if (spans.length && lines > 1) issues.push({type: 'heading-wraps', text: cell.textContent});
+    }
+    const frame = table.parentElement, card = table.closest('.card-body');
+    const box = table.getBoundingClientRect(), inner = frame.getBoundingClientRect();
+    if (table.scrollWidth > frame.clientWidth + 1 || box.right > inner.right + 1) {
+      const style = getComputedStyle(frame);
+      if (!/auto|scroll/.test(style.overflowX) || frame.tabIndex < 0) {
+        issues.push({type: 'clipped-without-scroll', table: Math.round(box.width), frame: Math.round(inner.width)});
+      }
+      const room = card.getBoundingClientRect().width - parseFloat(getComputedStyle(card).paddingLeft)
+        - parseFloat(getComputedStyle(card).paddingRight);
+      if (box.width + 24 <= room) issues.push({type: 'clipped-but-fits-card', table: Math.round(box.width), card: Math.round(room)});
+    }
+  }
+  return {tables: tables.length, issues};
+}"""
+
 FIGURE_FIT = r"""() => {
   // Verify that the content of each reference figure SVG fits inside its viewBox.
   // Any element whose bbox extends beyond the viewBox by more than 1 px would
@@ -421,6 +460,11 @@ def run(args):
                             issues = page.evaluate(MEASURE)
                             report['layouts'].append({'case':key+'/'+tab,'issues':issues})
                             check(key+'/'+tab+'/layout',all(not value for value in issues.values()))
+                            if tab == 'reference':
+                                tables = page.evaluate(TABLE_FIT)
+                                report['layouts'].append({'case':key+'/table-fit','issues':tables})
+                                check(key+'/table-fit/tables',tables['tables']>=1)
+                                check(key+'/table-fit/issues',tables['issues'],[])
                             if tab == 'reference' and width in (390, 1280):
                                 # Card 1 is already open via ref-open-all; measure its term tiles.
                                 term = page.evaluate(TERM_CHECK)
