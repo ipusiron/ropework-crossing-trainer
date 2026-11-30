@@ -1505,7 +1505,7 @@ function setupReferenceFigures(ctx) {
       label: ['ヒッチ', 'Hitch'],
       alt: ['白い背景で、木の丸棒に青いロープを巻き結び（クローブ・ヒッチ）で結んだ写真です。',
         'A blue rope tied around a wooden rod with a clove hitch, on a white background.'],
-      detail: ['木の丸棒に、ロープを巻き結びで結び付けた写真です。', 'A rope tied around a wooden rod with a clove hitch.'],
+      detail: ['木の丸棒に、ロープを巻き結びで結んだ写真です。', 'A rope tied around a wooden rod with a clove hitch.'],
       author: 'USCG PTC Developer', page: 'https://commons.wikimedia.org/wiki/File:Clove_Hitch_-_ABoK_11_-_USCG.jpg',
       licence: CC0, resized: false },
     bend: { src: 'img/card2-bend.jpg', width: 800, height: 600,
@@ -2069,23 +2069,7 @@ function setupReferenceFigures(ctx) {
   }
 
   function knotTypes(parent) {
-    const hitch = figure(parent, 'ヒッチ：物に結び付ける', 'Hitch: attach to an object',
-      '縦の棒にロープを巻き付けて留めた形です。', 'A rope is wrapped around a vertical post.');
-    path(hitch, 'M130 50V190', 'ref-shape');
-    rope(hitch, 'M50 100C100 100 155 110 155 130C155 150 100 160 50 160');
-    label(hitch, 130, 30, 'ヒッチ', 'Hitch');
-    const bend = figure(parent, 'ベンド：ロープをつなぐ', 'Bend: joining ropes',
-      '2本のロープを結び目でつないだ形です。', 'Two ropes are joined at a central knot.');
-    rope(bend, 'M30 120C80 120 110 120 130 120');
-    rope(bend, 'M130 120C150 120 180 120 230 120', true);
-    svg('circle', { cx: 130, cy: 120, r: 16, class: 'ref-block' }, bend);
-    label(bend, 130, 30, 'ベンド', 'Bend');
-    const loopKnot = figure(parent, 'ループノット：輪を作る', 'Loop knot: form a fixed loop',
-      'ロープの先に、大きさの変わらない輪を作った形です。', 'A rope has a fixed loop at its end.');
-    rope(loopKnot, 'M40 120C40 60 180 60 180 120C180 180 40 180 40 120');
-    rope(loopKnot, 'M180 120C210 120 230 120 230 120');
-    svg('circle', { cx: 180, cy: 120, r: 14, class: 'ref-block' }, loopKnot);
-    label(loopKnot, 130, 30, 'ループノット', 'Loop knot');
+    [photos.hitch, photos.bend, photos.loopKnot].forEach(photo => photoFigure(parent, photo));
   }
   function states(parent) {
     const loose = figure(parent, 'ゆるい形', 'Loose form',
