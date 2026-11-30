@@ -1714,7 +1714,8 @@ function setupReferenceFigures(ctx) {
     // weather leech (the sail's windward edge) forward toward the bow.
     const drawing = figure(parent, '帆船の綱としてのbowline', 'Bowline as a ship’s rope',
       '横帆の船を横から描いた図です。帆の風上側のふちから、船首の方へ伸びる1本の綱を、色を変えて示します。この綱がbowlineです。結びそのものは描いていません。',
-      'A side view of a square-rigged ship. A single rope — the bowline — runs from the sail’s windward edge toward the bow; the knot itself is not drawn.', 240);
+      'A side view of a square-rigged ship. A single rope — the bowline — runs from the sail’s windward edge toward the bow;'
+        + ' the knot itself is not drawn.', 240);
     drawing.setAttribute('viewBox', '0 0 300 240');
     // Hull along the bottom.
     path(drawing, 'M40 190H260L230 215H70Z', 'ref-block');
