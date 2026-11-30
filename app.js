@@ -2391,7 +2391,7 @@ function setupReferenceFigures(ctx) {
     rope(drawing, 'M62 44H248');
     rows.forEach((y, index) => {
       // The dotted line stops short of each cord so that it never meets one.
-      let from = 56;
+      let from = 66;
       cords.forEach(x => { path(drawing, `M${from} ${y}H${x - 13}`, 'ref-guide'); from = x + 13; });
       path(drawing, `M${from} ${y}H252`, 'ref-guide');
       label(drawing, 30, y + 6, ['百', '十', '一'][index], ['100s', '10s', '1s'][index]);
