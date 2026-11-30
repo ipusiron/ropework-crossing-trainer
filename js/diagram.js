@@ -41,6 +41,31 @@
       { x: tip.x - x * size + y * size * .45, y: tip.y - y * size - x * size * .45 }];
   }
 
+  function overlaps(a, b) {
+    return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+  }
+  function segmentHits(a, b, rect, padding) {
+    const left = rect.x - padding, right = rect.x + rect.width + padding;
+    const top = rect.y - padding, bottom = rect.y + rect.height + padding;
+    if (Math.max(a.x, b.x) < left || Math.min(a.x, b.x) > right
+      || Math.max(a.y, b.y) < top || Math.min(a.y, b.y) > bottom) return false;
+    let low = 0, high = 1;
+    const dx = b.x - a.x, dy = b.y - a.y;
+    for (const [p, q] of [[-dx, a.x - left], [dx, right - a.x], [-dy, a.y - top], [dy, bottom - a.y]]) {
+      if (Math.abs(p) < 1e-10) { if (q < 0) return false; }
+      else if (p < 0) low = Math.max(low, q / p);
+      else high = Math.min(high, q / p);
+      if (low > high) return false;
+    }
+    return true;
+  }
+  function rectangleEdge(rect, target) {
+    const center = { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+    const dx = target.x - center.x, dy = target.y - center.y;
+    const ratio = Math.min(rect.width / 2 / (Math.abs(dx) || 1e-10), rect.height / 2 / (Math.abs(dy) || 1e-10));
+    return { x: center.x + dx * Math.min(1, ratio), y: center.y + dy * Math.min(1, ratio) };
+  }
+
   function pointAt(points, length) {
     let index = 0;
     while (index < points.length - 2 && points[index + 1].len < length) index++;
@@ -109,6 +134,8 @@
     const badges = [];
     const rings = [];
     const notes = [];
+    const textWidths = new Map();
+    let cachedNotes = null;
     const tipArrow = element('polygon', 'tip-arrow', marks);
     const tipLine = element('path', 'label-line', annotation);
     const tipText = element('text', 'figure-label', annotation);
@@ -143,7 +170,8 @@
       const outer = element('circle', 'picked-ring', group);
       const inner = element('circle', 'difference-ring', group);
       const text = element('text', 'figure-label difference-label', group);
-      rings.push({ group, outer, inner, text });
+      const line = element('path', 'label-line', group);
+      rings.push({ group, outer, inner, text, line });
       return rings[index];
     }
     function noteAt(index) {
@@ -153,6 +181,112 @@
       const text = element('text', 'figure-label', group);
       notes.push({ group, line, text });
       return notes[index];
+    }
+
+    function layoutText(node, text, font, maximum) {
+      const measure = value => {
+        const key = font + ':' + value;
+        if (!textWidths.has(key)) {
+          textAt(node, 0, 0, value, font);
+          textWidths.set(key, node.getComputedTextLength());
+          if (textWidths.size > 1000) textWidths.delete(textWidths.keys().next().value);
+        }
+        return textWidths.get(key);
+      };
+      const japanese = /[\u3000-\u9fff]/.test(text);
+      const chunks = japanese && root.KnotI18n ? root.KnotI18n.phrases(text).flatMap(phrase => {
+        const word = root.KnotI18n.WHOLE_WORDS.findLast(value => phrase.startsWith(value) && value.length < phrase.length);
+        return word && word.length < phrase.length ? [word, phrase.slice(word.length)] : [phrase];
+      }) : text.split(/\s+/);
+      const lines = [];
+      let current = '';
+      chunks.forEach(chunk => {
+        const joined = current + (current && !japanese ? ' ' : '') + chunk;
+        if (current && measure(joined) > maximum) { lines.push(current); current = chunk; }
+        else current = joined;
+      });
+      if (current) lines.push(current);
+      return { lines, width: Math.max(...lines.map(measure), 0), height: font * (1 + (lines.length - 1) * 1.3) };
+    }
+
+    function placeNotes(jobs, projected, visibleLabels, options, box, scale) {
+      const hint = host.parentElement.querySelector('.rotate-hint');
+      const hintVisible = !!hint && !hint.hidden;
+      const key = JSON.stringify([box, scale, options.turn, options.tilt, options.post, hintVisible,
+        visibleLabels.map(label => [label.x, label.y, label.r]),
+        jobs.map(job => [job.key, job.text, job.at, job.anchor])]);
+      if (cachedNotes && cachedNotes.frame === lastFrame && cachedNotes.key === key) {
+        jobs.forEach((job, index) => { job.placed = cachedNotes.positions[index]; });
+        return;
+      }
+      const font = 12 / scale, margin = 4 / scale, clearance = 3 / scale;
+      const obstacles = visibleLabels.map(label => ({ x: label.x - label.r - clearance,
+        y: label.y - label.r - clearance, width: 2 * (label.r + clearance), height: 2 * (label.r + clearance) }));
+      const rope = projected.lines.flatMap(line => line.points.slice(1).map((b, index) => [line.points[index], b]));
+      if (options.post) (projected.props || []).forEach(prop => {
+        const source = lastFrame.props.find(value => value.id === prop.id);
+        const at = Core.project({ x: source.at[0], y: source.at[1], z: 0 }, options);
+        obstacles.push({ x: at.x - source.radius - clearance, y: at.y - source.radius - clearance,
+          width: 2 * (source.radius + clearance), height: 2 * (source.radius + clearance) });
+      });
+      const bounds = { left: box[0] + margin, top: box[1] + margin,
+        right: box[0] + box[2] - margin, bottom: box[1] + box[3] - margin };
+      if (hintVisible) bounds.top += 25 / scale;
+      jobs.forEach(job => {
+        const text = String(job.text || '');
+        attribute(job.node, 'data-label-key', job.key || '');
+        if (job.line) attribute(job.line, 'data-label-key', job.key || '');
+        let best = null;
+        const layouts = new Set();
+        const distance = at => Math.hypot(at.x - job.at.x, at.y - job.at.y) * .35
+          + Math.hypot(at.x - (job.anchor || job.at).x, at.y - (job.anchor || job.at).y) * .65;
+        for (const maxPixels of [150, 108, 78]) {
+          const layout = layoutText(job.node, text, font, maxPixels / scale);
+          const layoutKey = JSON.stringify(layout);
+          if (layouts.has(layoutKey)) continue;
+          layouts.add(layoutKey);
+          const width = layout.width + 2 * margin, height = layout.height + 2 * margin;
+          const above = job.key === 'labelTwist' ? 43 / scale : 0;
+          const clamp = at => ({ x: Math.max(bounds.left + width / 2, Math.min(bounds.right - width / 2, at.x)),
+            y: Math.max(bounds.top + height / 2 + above, Math.min(bounds.bottom - height / 2, at.y)) });
+          const candidates = [clamp(job.at)];
+          for (let y = bounds.top + height / 2 + above; y <= bounds.bottom - height / 2; y += 18 / scale) {
+            for (let x = bounds.left + width / 2; x <= bounds.right - width / 2; x += 24 / scale) candidates.push({ x, y });
+            candidates.push({ x: bounds.right - width / 2, y });
+          }
+          for (let x = bounds.left + width / 2; x <= bounds.right - width / 2; x += 24 / scale) {
+            candidates.push({ x, y: bounds.bottom - height / 2 });
+          }
+          candidates.forEach(at => { at.distance = distance(at); });
+          candidates.sort((a, b) => a.distance - b.distance);
+          for (const at of candidates) {
+            const rect = { x: at.x - width / 2, y: at.y - height / 2 - above, width, height: height + above };
+            let collisions = obstacles.reduce((n, obstacle) => n + Number(overlaps(rect, obstacle)), 0);
+            for (const [a, b] of rope) if (segmentHits(a, b, rect, projected.radius + clearance)) { collisions++; break; }
+            const score = collisions * 100000 + at.distance + (layout.lines.length - 1) * 10 / scale;
+            if (!best || score < best.score) best = { at, rect, layout, score, collisions };
+            if (!collisions) break;
+          }
+        }
+        if (!best) return;
+        const { at, rect, layout } = best;
+        job.node.replaceChildren(...layout.lines.map((line, index) => {
+          const span = job.node.ownerDocument.createElementNS(NS, 'tspan');
+          span.textContent = line;
+          span.setAttribute('x', number(at.x));
+          span.setAttribute('y', number(at.y + (index - (layout.lines.length - 1) / 2) * font * 1.3));
+          return span;
+        }));
+        attribute(job.node, 'font-size', number(font));
+        attribute(job.node, 'data-label-collisions', best.collisions);
+        attribute(job.node, 'data-label-lines', layout.lines.length);
+        attribute(job.node, 'x', number(at.x));
+        attribute(job.node, 'y', number(at.y));
+        if (job.line) attribute(job.line, 'd', job.anchor ? path([rectangleEdge(rect, job.anchor), job.anchor]) : '');
+        job.placed = at;
+        obstacles.push(rect);
+      });
+      cachedNotes = { frame: lastFrame, key, positions: jobs.map(job => job.placed) };
     }
 
     function drawGuides(options, frame, plain, scale) {
@@ -274,6 +408,7 @@
         attribute(item.leaders, 'd', path([label, a]) + path([label, b]));
       });
       badges.slice(visibleLabels.length).forEach(item => show(item.group, false));
+      const labelJobs = [];
       let ringCount = 0;
       if (!frame.tightened && plain) projected.crossings.forEach(crossing => {
         const picked = String(options.picked) === String(crossing.id) || options.picked === crossing.number;
@@ -286,7 +421,10 @@
         circle(ring.inner, crossing.x, crossing.y, frame.ropeWidth * 1.55);
         show(ring.inner, differs);
         show(ring.text, differs);
-        textAt(ring.text, crossing.x, crossing.y - frame.ropeWidth * 2.1, options.texts.differsLabel || '', font);
+        show(ring.line, differs);
+        if (differs) labelJobs.push({ node: ring.text, line: ring.line, key: 'differsLabel',
+          at: { x: crossing.x, y: crossing.y - frame.ropeWidth * 2.1 }, anchor: crossing,
+          text: options.texts.differsLabel || '' });
       });
       rings.slice(ringCount).forEach(item => show(item.group, false));
       const points = projected.points;
@@ -296,21 +434,11 @@
       const arrowTip = { x: tip.x + (tip.x - previous.x) / tipLength * frame.ropeWidth * 1.2,
         y: tip.y + (tip.y - previous.y) / tipLength * frame.ropeWidth * 1.2 };
       attribute(tipArrow, 'points', triangle(arrowTip, tip, frame.ropeWidth * 1.2).map(point).join(' '));
-      const maxWidth = Math.max(font * 5, (options.texts.labelTip || '').length * font * .62);
-      const candidates = [[1, 1], [-1, 1], [1, -1], [-1, -1]].map(([x, y]) => ({
-        x: Math.max(box[0] + maxWidth / 2 + 4, Math.min(box[0] + box[2] - maxWidth / 2 - 4, tip.x + x * (maxWidth / 2 + 20))),
-        y: Math.max(box[1] + font, Math.min(box[1] + box[3] - font, tip.y + y * (font * 1.8)))
-      }));
-      candidates.sort((a, b) => {
-        const clearance = candidate => Math.min(...visibleLabels.map(label => Math.hypot(candidate.x - label.x, candidate.y - label.y)), 1000);
-        return clearance(b) - clearance(a);
-      });
-      const location = candidates[0];
       const showTip = !plain;
       show(tipLine, showTip);
       show(tipText, showTip);
-      attribute(tipLine, 'd', path([tip, location]));
-      textAt(tipText, location.x, location.y, options.texts.labelTip || '', font);
+      if (showTip) labelJobs.push({ node: tipText, line: tipLine, key: 'labelTip',
+        at: { x: tip.x + 60 / scale, y: tip.y + 22 / scale }, anchor: tip, text: options.texts.labelTip || '' });
       const side = options.view === 'right' || options.view === 'left';
       [viewerLine, viewerArrow, viewerText].forEach(node => show(node, side));
       if (side) {
@@ -321,34 +449,30 @@
         const base = { x: (trianglePoints[1].x + trianglePoints[2].x) / 2, y: target.y };
         attribute(viewerLine, 'd', path([start, base]));
         attribute(viewerArrow, 'points', trianglePoints.map(point).join(' '));
-        textAt(viewerText, box[0] + box[2] / 2, box[1] + box[3] - font, options.texts.labelFrontViewer || '', font);
+        labelJobs.push({ node: viewerText, key: 'labelFrontViewer',
+          at: { x: box[0] + box[2] / 2, y: box[1] + box[3] - font }, text: options.texts.labelFrontViewer || '' });
       }
       const displayNotes = [];
       if (plain) (options.annotations || []).forEach(note => displayNotes.push(note));
       if (plain && options.post) (projected.props || []).forEach(prop => {
         const source = frame.props.find(value => value.id === prop.id);
         const anchor = Core.project({ x: source.at[0], y: source.at[1], z: 0 }, options);
-        displayNotes.push({ x: anchor.x + source.radius + font * 1.5, y: anchor.y, anchor, text: options.texts.labelPost || '' });
+        displayNotes.push({ x: anchor.x + source.radius + font * 1.5, y: anchor.y, anchor,
+          key: 'labelPost', text: options.texts.labelPost || '' });
       });
       let twist = null;
       displayNotes.forEach((note, index) => {
         const item = noteAt(index);
         show(item.group, true);
         const at = note.world ? Core.project(note, options) : note;
-        textAt(item.text, at.x, at.y, note.text || options.texts[note.key] || '', font);
-        const halfWidth = item.text.getComputedTextLength() / 2;
-        const margin = 4 / scale;
-        const placed = {
-          x: Math.max(box[0] + halfWidth + margin, Math.min(box[0] + box[2] - halfWidth - margin, at.x)),
-          y: Math.max(box[1] + font, Math.min(box[1] + box[3] - font, at.y))
-        };
-        attribute(item.text, 'x', number(placed.x));
-        attribute(item.text, 'y', number(placed.y));
-        if (note.key === 'labelTwist') twist = placed;
         const anchor = note.anchor && note.world ? Core.project(note.anchor, options) : note.anchor;
-        attribute(item.line, 'd', anchor ? path([placed, anchor]) : '');
+        attribute(item.group, 'data-label-key', note.key || '');
+        labelJobs.push({ node: item.text, line: item.line, key: note.key, at, anchor,
+          text: note.text || options.texts[note.key] || '' });
       });
       notes.slice(displayNotes.length).forEach(item => show(item.group, false));
+      placeNotes(labelJobs, projected, visibleLabels, options, box, scale);
+      twist = labelJobs.find(job => job.key === 'labelTwist')?.placed;
       const showTwist = !!twist && flatNumbers && turn < .00001 && frame.position === 1;
       show(twistCue, showTwist);
       if (showTwist) {

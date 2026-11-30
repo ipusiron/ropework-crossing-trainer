@@ -44,11 +44,49 @@
     return node;
   }
   function paragraphs(host, sentences) {
+    const signature = sentences.join('\n');
+    if (host.dataset.sentences === signature) return;
+    host.dataset.sentences = signature;
     host.replaceChildren();
     sentences.forEach(sentence => text(el('p', '', host), sentence));
   }
   function disable(node, value) { node.setAttribute('aria-disabled', String(Boolean(value))); }
+  function actionIcon(node, kind, key, after = false) {
+    bindings.delete(node);
+    node.replaceChildren();
+    node.classList.add('action-button');
+    const label = words(el('span', 'action-label', node), key);
+    const mark = svg('svg', { viewBox: '0 0 24 24', class: 'action-icon', 'aria-hidden': 'true' }, node);
+    const paths = { first: 'M4 5h3v14H4z M19 5L8 12l11 7z', previous: 'M18 4L6 12l12 8z',
+      next: 'M6 4l12 8-12 8z', play: 'M6 4l12 8-12 8z', stop: 'M5 4h5v16H5z M14 4h5v16h-5z' };
+    svg('path', { d: paths[kind], fill: 'currentColor' }, mark);
+    if (!after) node.prepend(mark);
+    return { label, mark };
+  }
   function freshView() { return { turn: 0, tilt: 0, spread: false, picked: null, notice: '', dragging: false }; }
+  const disclosureSpace = el('div', 'disclosure-space', document.body);
+  disclosureSpace.setAttribute('aria-hidden', 'true');
+  disclosureSpace.hidden = true;
+  let changingDisclosure = false;
+  function releaseDisclosureSpace() {
+    if (changingDisclosure || disclosureSpace.hidden) return;
+    const contentEnd = disclosureSpace.getBoundingClientRect().top + scrollY;
+    if (scrollY + innerHeight <= contentEnd + 1) disclosureSpace.hidden = true;
+  }
+  function keepDisclosurePosition(change) {
+    const top = scrollY, left = scrollX;
+    changingDisclosure = true;
+    // A bottom disclosure can shorten the document below the current viewport.
+    // Retain room only until the reader scrolls back into the remaining content.
+    disclosureSpace.hidden = false;
+    change();
+    const contentEnd = disclosureSpace.getBoundingClientRect().top + scrollY;
+    if (top + innerHeight <= contentEnd + 1) disclosureSpace.hidden = true;
+    window.scrollTo({ top, left, behavior: 'instant' });
+    changingDisclosure = false;
+  }
+  window.addEventListener('scroll', releaseDisclosureSpace, { passive: true });
+  window.addEventListener('resize', releaseDisclosureSpace);
   function frameAt(at, shape = 'standard', spread = false) {
     const key = `${at}:${shape}:${spread}`;
     if (!frameCache.has(key)) {
@@ -226,6 +264,10 @@
     const spread = button(turnRow, 'spread', () => { states[tab].spread = !states[tab].spread; requestRender(); });
     spread.className = 'spread-button';
     spread.dataset.action = 'spread';
+    const turnReason = el('div', 'control-reason turn-reason', root);
+    turnReason.id = `${tab}-turn-reason`;
+    spread.setAttribute('aria-describedby', turnReason.id);
+    [...buttons, ...arrows].forEach(({ node }) => node.setAttribute('aria-describedby', turnReason.id));
     const display = el('div', 'display-box', root);
     words(el('h3', 'display-title', display), 'displayTitle');
     const switches = el('div', 'switches', display);
@@ -249,6 +291,10 @@
       if (name === 'draw') words(el('span', '', node), 'drawReal');
       return { node, name, label };
     });
+    const numberReason = el('p', 'control-reason number-reason', display);
+    numberReason.id = `${tab}-number-reason`;
+    toggles[2].node.setAttribute('aria-describedby', numberReason.id);
+    toggles[0].node.setAttribute('aria-describedby', turnReason.id);
     const status = el('div', 'view-status', root);
     status.setAttribute('aria-live', 'polite');
     status.setAttribute('aria-atomic', 'true');
@@ -259,13 +305,33 @@
     });
     side.dataset.action = 'side';
     button(picked, 'clearHighlight', () => clearPick(tab)).dataset.action = 'clear';
-    const group = { root, badge, buttons, arrows, spread, toggles, status, picked, side, statusText: '' };
+    const group = { root, badge, buttons, arrows, spread, toggles, status, picked, side, turnReason, numberReason, statusText: '' };
     viewGroups[tab] = group;
     return group;
   }
   const stepsPanel = document.getElementById('panel-steps'), choice = el('div', 'knot-choice', stepsPanel);
   words(el('span', 'small-label', choice), 'knotLabel');
   button(choice, 'knotBowline', () => {}).setAttribute('aria-pressed', 'true');
+  const about = el('details', 'knot-about', stepsPanel);
+  about.id = 'knot-about';
+  words(el('span', '', el('summary', '', about)), 'aboutKnot');
+  const aboutBody = el('div', 'knot-about-body', about);
+  const aboutSections = ['features', 'cautions', 'uses'].map(name => {
+    const section = el('section', '', aboutBody);
+    words(el('h3', '', section), `about${name[0].toUpperCase()}${name.slice(1)}`);
+    return { name, body: el('div', 'panel-prose', section) };
+  });
+  const referenceLink = words(el('a', 'about-reference', aboutBody), 'aboutReference');
+  referenceLink.href = '#panel-reference';
+  referenceLink.addEventListener('click', event => {
+    event.preventDefault();
+    selectTab('reference');
+    const genre = document.getElementById(`genre-${knot.about.genre}`);
+    genre.open = true;
+    const summary = genre.querySelector('summary');
+    summary.focus({ preventScroll: true });
+    summary.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  });
   const tools = el('div', 'step-tools', stepsPanel);
   const first = button(tools, 'first', () => changeStep(0));
   first.id = 'step-first';
@@ -275,19 +341,34 @@
   next.id = 'step-next';
   const play = button(tools, 'play', () => playing ? pause() : startPlaying());
   play.id = 'step-play';
+  actionIcon(first, 'first', 'first');
+  actionIcon(previous, 'previous', 'previous');
+  actionIcon(next, 'next', 'next', true);
+  const playLabel = actionIcon(play, 'play', 'play').label;
+  const stepReason = el('div', 'control-reason step-reason', stepsPanel);
+  stepReason.id = 'step-reason';
+  [first, previous, next, play].forEach(node => node.setAttribute('aria-describedby', stepReason.id));
   const guide = el('div', 'start-guide', stepsPanel), initialGuide = el('p', '', guide);
+  guide.prepend(stepReason);
   words(initialGuide, 'guideInitial');
   words(el('p', '', guide), 'guideStart');
   const stepLayout = el('div', 'step-layout', stepsPanel), info = el('div', 'step-info', stepLayout);
   info.setAttribute('aria-live', 'polite');
   info.setAttribute('aria-atomic', 'true');
-  const stepTitle = el('h2', '', info), crossingCopy = el('div', 'crossing-copy', info);
+  const infoContent = el('div', 'step-info-content', info);
+  const stepTitle = el('h2', '', infoContent), crossingCopy = el('div', 'crossing-copy', infoContent);
+  const infoMeasures = knot.steps.map(() => {
+    const block = el('div', 'step-info-measure', info);
+    block.setAttribute('aria-hidden', 'true');
+    return { title: el('h2', '', block), copy: el('div', 'crossing-copy-measure', block) };
+  });
   const column = el('div', 'figure-column', stepLayout);
   const stepStage = stage(column, 'steps', 0);
   controls(column, 'steps');
   const sequence = el('section', 'sequence', stepLayout);
   words(el('h2', '', sequence), 'sequenceTitle');
-  words(el('p', 'sequence-hint', sequence), 'sequenceHint');
+  const sequenceHint = words(el('p', 'sequence-hint', sequence), 'sequenceHint');
+  sequenceHint.id = 'sequence-hint';
   const emptySequence = el('div', 'sequence-empty', sequence);
   words(el('p', '', emptySequence), 'sequenceEmpty');
   words(el('p', '', emptySequence), 'sequenceStarts');
@@ -311,9 +392,10 @@
   });
   const reading = el('div', 'sequence-reading', sequence);
   [1, 2, 3, 4].forEach(n => words(el('p', '', reading), `sequenceRead${n}`));
-  const stepBody = el('div', 'step-body', stepLayout), safety = el('div', 'safety', stepsPanel);
+  const stepBody = el('div', 'step-body', stepLayout), safety = el('div', 'safety', stepLayout);
   stepBody.setAttribute('aria-live', 'polite');
   [1, 2, 3].forEach(n => words(el('p', '', safety), `safety${n}`));
+  stepsPanel.append(about);
   const comparePanel = document.getElementById('panel-compare'), compareChoice = el('div', 'compare-choice', comparePanel);
   words(el('p', 'small-label', compareChoice), 'compareChoice');
   const compareChoices = el('div', 'choices', compareChoice);
@@ -407,26 +489,30 @@
     playRequest = requestAnimationFrame(playTick);
   }
   function annotations(frame, compare, shape) {
+    const at = u => frame.points.find(point => point.u >= u) || frame.points[frame.points.length - 1];
+    const tail = frame.points[frame.points.length - 1];
     if (compare && shape === 'cowboy') return [
-      { x: 260, y: 315, key: 'roleMainLoop' }, { x: 112, y: 315, key: 'roleTail' }
+      { x: 260, y: 315, key: 'roleMainLoop', anchor: at(21) }, { x: 112, y: 315, key: 'roleTail', anchor: tail }
     ];
     if (compare && variant === 'cowboy') return [
-      { x: 112, y: 315, key: 'roleMainLoop' }, { x: 260, y: 315, key: 'roleTail' }
+      { x: 112, y: 315, key: 'roleMainLoop', anchor: at(21) }, { x: 260, y: 315, key: 'roleTail', anchor: tail }
     ];
-    if (compare) return [{ x: 115, y: 310, key: 'partToLoop' }, { x: 220, y: 65, key: 'partPulling' }];
+    if (compare) return [{ x: 115, y: 310, key: 'partToLoop', anchor: at(16) },
+      { x: 220, y: 65, key: 'partPulling', anchor: at(2) }];
     const step = currentStep();
-    const names = [{ x: 293, y: 58, key: 'partStanding', anchor: { x: 226, y: 58, z: 0 } }];
-    if (step < 5) names.push({ x: 64, y: 337, key: 'partWorking' });
-    if (step === 0) return names.concat({ x: 175, y: 390, key: 'labelFutureLoop' });
-    if (step === 1) return names.concat({ x: 110, y: 185, key: 'labelTwist' },
-      { x: 260, y: 333, key: 'partToLoop' }, { x: 260, y: 100, key: 'partPulling' });
-    if (step === 4) return names.concat({ x: 185, y: 360, key: 'labelInside' }, { x: 318, y: 360, key: 'labelOutside' });
+    const names = [{ x: 293, y: 58, key: 'partStanding', anchor: at(2) }];
+    if (step < 5) names.push({ x: 64, y: 337, key: 'partWorking', anchor: at(33) });
+    if (step === 0) return names.concat({ x: 175, y: 390, key: 'labelFutureLoop', anchor: at(18) });
+    if (step === 1) return names.concat({ x: 110, y: 185, key: 'labelTwist', anchor: frame.crossings[0] },
+      { x: 260, y: 333, key: 'partToLoop', anchor: at(16) }, { x: 260, y: 100, key: 'partPulling', anchor: at(2) });
+    if (step === 4) return names.concat({ x: 185, y: 360, key: 'labelInside', anchor: { x: 185, y: 360, z: 0 } },
+      { x: 318, y: 360, key: 'labelOutside', anchor: { x: 318, y: 360, z: 0 } });
     if (step === 5) {
       if (position >= 5 && !looseEnd) return [];
       const [upper, lower] = holdPoints(frame);
       return [{ x: upper.x + 48, y: upper.y, key: 'labelHold', anchor: upper },
         { x: lower.x - 48, y: lower.y + 30, key: 'labelHold', anchor: lower },
-        { x: upper.x + 42, y: upper.y - 70, key: 'labelPull' }];
+        { x: upper.x + 42, y: upper.y - 70, key: 'labelPull', anchor: { x: upper.x, y: upper.y - 75, z: upper.z } }];
     }
     return names;
   }
@@ -459,11 +545,6 @@
       const [upper, lower] = holdPoints(frame);
       guides.push({ ...upper, r: 15 }, lower);
       arrows.push({ from: [upper.x, upper.y - 20], to: [upper.x, upper.y - 75] });
-    }
-    if (compare && variant === 'cowboy') {
-      const tail = frame.points[frame.points.length - 1], loop = frame.points.find(p => p.u >= 21);
-      arrows.push({ from: [shape === 'cowboy' ? 112 : 260, 300], to: [tail.x, tail.y] });
-      arrows.push({ from: [shape === 'cowboy' ? 260 : 112, 300], to: [loop.x, loop.y] });
     }
     const opts = { ...state, draw: actualDraw, post, numbers: numbers && !ended, compare, strands,
       differences: compare && variant === 'reversed-loop' ? frame.crossings.filter(c => c.number === 1).map(c => c.id) : [],
@@ -502,6 +583,18 @@
     });
     words(group.spread, state.spread ? 'unspread' : 'spread');
     disable(group.spread, !available || ended || ['front', 'back'].includes(view));
+    const reasonKeys = [];
+    if (!available) reasonKeys.push('disabledRotation');
+    else {
+      if (ended) reasonKeys.push(looseEnd ? 'disabledSpreadFinal' : 'disabledSpreadTight');
+      else if (['front', 'back'].includes(view)) reasonKeys.push('disabledSpreadFlat');
+      if (Math.abs(state.tilt) >= 60) reasonKeys.push('disabledTilt');
+    }
+    paragraphs(group.turnReason, reasonKeys.map(key => M.t(key, {}, lang)));
+    group.turnReason.classList.toggle('is-quiet', !reasonKeys.length);
+    words(group.numberReason, ended && looseEnd ? 'disabledFallbackNumbers' : 'disabledNumbers');
+    group.numberReason.classList.toggle('is-quiet', !ended);
+    group.numberReason.setAttribute('aria-hidden', String(!ended));
     group.toggles.forEach(({ node, name }) => {
       node.setAttribute('aria-label', M.t(name === 'draw' ? 'drawLabel' : `${name}Label`, {}, lang));
       node.setAttribute('aria-checked', String(name === 'draw' ? actualDraw === 'real' : name === 'post' ? post : numbers));
@@ -509,12 +602,13 @@
     });
     group.picked.classList.toggle('is-empty', !state.picked || ended);
     disable(group.side, !available || ended || !state.picked);
-    let sentences = M.describeDisplay({ ...state, view, tab, draw: actualDraw, touch, numbers,
-      tightened: ended, nearSide: C.nearSide(state), unavailable: !available }, lang);
+    let sentences = M.describeDisplay({ ...state, view, tab, draw: actualDraw, touch, numbers: numbers && !ended,
+      notice: ended && state.notice === 'hidden' ? '' : state.notice,
+      tightened: ended && !looseEnd, nearSide: !ended && C.nearSide(state), unavailable: !available }, lang);
     if (!available) {
       sentences = M.t('statusUnavailable', {}, lang);
       if (view === 'back') sentences.push(...M.t('statusBack', {}, lang));
-      if (ended) sentences.push(...M.t('statusTight', {}, lang));
+      if (ended && !looseEnd) sentences.push(...M.t('statusTight', {}, lang));
     }
     if (ended && looseEnd) sentences.unshift(M.t('fallbackNote', {}, lang));
     const signature = sentences.join('\n');
@@ -525,14 +619,19 @@
     const frame = frameAt(ended && looseEnd ? 4 : position, 'standard', states.steps.spread);
     renderStage(stepStage, frame);
     renderControls('steps');
-    words(play, playing ? 'stop' : 'play');
+    words(playLabel, playing ? 'stop' : 'play');
+    play.querySelector('path').setAttribute('d', playing ? 'M5 4h5v16H5z M14 4h5v16h-5z' : 'M6 4l12 8-12 8z');
     disable(first, position <= 0 && !playing);
     disable(previous, position <= 0);
     disable(next, position >= 5);
     disable(play, position >= 5);
+    words(stepReason, ended ? 'disabledLastStep' : position <= 0 ? 'disabledFirstStep' : 'stepActionHint');
+    stepReason.classList.toggle('is-quiet', pristine || (position > 0 && !ended));
+    stepReason.setAttribute('aria-hidden', String(pristine || (position > 0 && !ended)));
     initialGuide.classList.toggle('is-quiet', !pristine);
     initialGuide.setAttribute('aria-hidden', String(!pristine));
     words(stepTitle, step ? 'stepNumber' : 'ready', { n: step });
+    words(sequenceHint, ended ? (looseEnd ? 'sequenceFallbackHint' : 'sequenceTightHint') : 'sequenceHint');
     const full = frameAt(4), passes = knot.steps[step].passes;
     const copy = passes.map(pass => {
       const crossing = full.crossings.find(c => c.id === pass.crossing);
@@ -559,6 +658,7 @@
       node.setAttribute('aria-label', M.t(pass.over ? 'tileOver' : 'tileUnder', { n: pass.number }, lang));
       node.setAttribute('aria-pressed', String(states.steps.picked === pass.number));
       disable(node, ended);
+      node.setAttribute('aria-describedby', 'sequence-hint');
     });
     if (stepBody.dataset.content !== infoKey) {
       const sentences = M.t(`step${step}Body`, {}, lang).slice();
@@ -590,6 +690,7 @@
     if (active === 'compare') renderCompare();
   }
   function selectTab(name) {
+    releaseDisclosureSpace();
     if (name === active) return;
     cancelAnimationFrame(turnAnimation);
     turnAnimation = 0;
@@ -626,6 +727,17 @@
     lang = I.lang;
     bindings.forEach(({ key, values }, node) => text(node, M.t(key, values, lang)));
     words(document.getElementById('theme'), document.documentElement.dataset.theme === 'dark' ? 'themeLight' : 'themeDark');
+    aboutSections.forEach(({ name, body }) => paragraphs(body, M.t(knot.about[name], {}, lang)));
+    const full = frameAt(4);
+    infoMeasures.forEach((measure, step) => {
+      words(measure.title, step ? 'stepNumber' : 'ready', { n: step });
+      const copy = knot.steps[step].passes.map(pass => {
+        const crossing = full.crossings.find(c => c.id === pass.crossing);
+        return M.crossingLine(pass, crossing.number, [1, 3, 5, 6].includes(crossing.number), lang);
+      });
+      if (step === 5) copy.push(M.t('stepDone', {}, lang));
+      paragraphs(measure.copy, copy);
+    });
     render();
     extraPanels.render();
   }
@@ -653,8 +765,28 @@
   I.init(document);
   lang = I.lang;
   document.getElementById('intro').open = matchMedia('(min-width: 600px)').matches;
-  const extraPanels = setupPanels({ words, text, paragraphs, el, button, svg, M, I, F, getLang: () => lang });
+  const extraPanels = setupPanels({ words, text, paragraphs, el, button, svg, M, I, F,
+    keepDisclosurePosition, getLang: () => lang });
   renderLanguage();
+  document.querySelectorAll('details > summary').forEach(summary => {
+    summary.parentElement.classList.add('accordion');
+    summary.classList.add('accordion-summary');
+    const existingHeading = summary.querySelector(':scope > h3');
+    const heading = existingHeading || el(summary.classList.contains('card-summary') ? 'h4' : 'h2');
+    heading.classList.add('accordion-heading');
+    const content = el('span', 'accordion-label');
+    content.append(...(existingHeading ? heading.childNodes : summary.childNodes));
+    heading.append(content);
+    summary.append(heading);
+    const mark = svg('svg', { viewBox: '0 0 24 24', class: 'accordion-chevron',
+      'aria-hidden': 'true', focusable: 'false' }, heading);
+    svg('path', { d: 'M5 8.5 12 15.5 19 8.5', fill: 'none', stroke: 'currentColor',
+      'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, mark);
+    summary.addEventListener('click', event => {
+      event.preventDefault();
+      keepDisclosurePosition(() => { summary.parentElement.open = !summary.parentElement.open; });
+    });
+  });
 
 function setupPanels(ctx) {
   'use strict';
@@ -691,15 +823,6 @@ function setupPanels(ctx) {
     });
     return host;
   };
-  const returnTo = (node) => {
-    node.focus({ preventScroll: true });
-    const rect = node.getBoundingClientRect();
-    const margin = Number.parseFloat(getComputedStyle(node).scrollMarginTop) || 0;
-    if (rect.top < margin || rect.bottom > innerHeight) {
-      node.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-    }
-  };
-
   const freehand = document.getElementById('panel-freehand');
   label('h2', 'panel-heading', freehand, 'tabFreehand');
   const tools = el('div', 'panel-actions freehand-tools', freehand);
@@ -726,6 +849,10 @@ function setupPanels(ctx) {
     update();
   });
   clear.id = 'freehand-clear';
+  const inputReasons = el('div', 'input-reasons control-reason', freehand);
+  inputReasons.id = 'freehand-reasons';
+  undo.setAttribute('aria-describedby', inputReasons.id);
+  clear.setAttribute('aria-describedby', inputReasons.id);
   const noticeHost = el('div', 'freehand-notice panel-prose', freehand);
   noticeHost.id = 'freehand-notice';
   noticeHost.setAttribute('role', 'status');
@@ -795,6 +922,10 @@ function setupPanels(ctx) {
     stage.dataset.crossings = String(state.crossings.length);
     undo.setAttribute('aria-disabled', String(!state.history.length));
     clear.setAttribute('aria-disabled', String(!state.points.length));
+    const reasonKeys = [];
+    if (!state.history.length) reasonKeys.push('disabledUndo');
+    if (!state.points.length) reasonKeys.push('disabledClear');
+    ctx.paragraphs(inputReasons, reasonKeys.map(key => tr(key)));
     empty.hidden = state.points.length > 0;
     numberHelp.hidden = !state.points.length;
     updateNotice();
@@ -982,13 +1113,17 @@ function setupPanels(ctx) {
   const referenceTools = el('div', 'panel-actions reference-tools', reference);
   const genres = [], cards = [];
   const allOpen = control(referenceTools, 'refOpenAll', () => {
-    genres.forEach(item => { item.node.open = true; });
-    cards.forEach(item => { item.node.open = true; });
+    ctx.keepDisclosurePosition(() => {
+      genres.forEach(item => { item.node.open = true; });
+      cards.forEach(item => { item.node.open = true; });
+    });
   });
   allOpen.id = 'ref-open-all';
   const allClose = control(referenceTools, 'refCloseAll', () => {
-    cards.forEach(item => { item.node.open = false; });
-    genres.forEach(item => { item.node.open = false; });
+    ctx.keepDisclosurePosition(() => {
+      cards.forEach(item => { item.node.open = false; });
+      genres.forEach(item => { item.node.open = false; });
+    });
   });
   allClose.id = 'ref-close-all';
   const sourceLinks = {
@@ -1006,11 +1141,7 @@ function setupPanels(ctx) {
     bind(el('span', '', heading), count === 1 ? 'genreCountOne' : 'genreCount', () => ({ name: tr(genre.key), n: count }));
     const content = el('div', 'genre-content', node);
     label('p', 'genre-description', content, genre.key + 'Line');
-    const actions = el('div', 'panel-actions genre-actions', content);
     const group = { node, summary, cards: [] };
-    const setCards = open => group.cards.forEach(card => { card.node.open = open; });
-    control(actions, 'genreOpenAll', () => setCards(true), 'genre-open-all');
-    control(actions, 'genreCloseAll', () => setCards(false), 'genre-close-all');
     genres.push(group);
     M.cards.filter(card => card.genre === genre.id).forEach(card => {
       const cardNode = el('details', 'study-card', content);
@@ -1018,8 +1149,8 @@ function setupPanels(ctx) {
       const cardSummary = el('summary', 'card-summary', cardNode);
       const no = el('span', 'no', cardSummary);
       no.textContent = String(card.number);
-      label('h4', '', cardSummary, card.key + 'Title');
-      label('p', 'card-line', cardSummary, card.key + 'Line');
+      label('span', 'card-title', cardSummary, card.key + 'Title');
+      label('span', 'card-line', cardSummary, card.key + 'Line');
       const body = el('div', 'card-body', cardNode);
       const bodyData = M.ja[card.key + 'Body'];
       bodyData.forEach((block, index) => {
@@ -1053,19 +1184,10 @@ function setupPanels(ctx) {
           link.rel = 'noopener noreferrer';
         });
       }
-      const close = control(body, 'close', () => {
-        cardNode.open = false;
-        returnTo(cardSummary);
-      }, 'card-close');
-      bind(close, 'cardClose', () => ({ title: tr(card.key + 'Title') }), 'aria-label');
       const entry = { node: cardNode, summary: cardSummary };
       cards.push(entry);
       group.cards.push(entry);
     });
-    control(content, 'genreCloseAll', () => {
-      setCards(false);
-      returnTo(summary);
-    }, 'genre-close-all genre-close-bottom');
   });
 
   const help = document.getElementById('help-dialog');

@@ -151,7 +151,8 @@
         data.set([p.x, p.y, p.z, ...normal, p.u, p.len, 0, role === 2 ? 2 : p.role === 'working' ? 1 : 0,
           ...normal], (count + end) * 13);
         for (let side = 0; side < 12; side++) {
-          elementData.set([count + end, pointIndex * 12 + side, pointIndex * 12 + (side + 1) % 12],
+          const a = pointIndex * 12 + side, b = pointIndex * 12 + (side + 1) % 12;
+          elementData.set(end ? [count + end, a, b] : [count + end, b, a],
             mesh.indices.length + end * 36 + side * 3);
         }
       });

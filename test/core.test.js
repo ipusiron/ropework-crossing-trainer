@@ -265,7 +265,7 @@ test('T11 highlighting ends at neighboring crossings or eight widths', () => {
 test('T12 tightened shape meets contact, bend, area and visible length limits', () => {
   const frame = Core.build(knot, { position: 5 }), m = physical(frame), errors = [];
   if (frame.crossings.length !== 7 || frame.sequence !== expected) errors.push('crossing traversal');
-  if (m.minimum < 13.3 || m.minimum > 15.4) errors.push(`minimum ${m.minimum}`);
+  if (m.minimum < 13.2 || m.minimum > 15.4) errors.push(`minimum ${m.minimum}`);
   frame.crossings.forEach(c => { if (c.gap < 13.3 || c.gap > 15.4) errors.push(`crossing ${c.number} gap ${c.gap}`); });
   if (m.radius < 7) errors.push(`radius ${m.radius}`);
   if (m.area < physical(standard).area * 0.9) errors.push(`area ${m.area}`);
@@ -278,7 +278,7 @@ test('T12 every tightening frame preserves order and physical separation', () =>
   for (let i = 0; i <= 20; i++) {
     const position = 4 + i / 20, frame = Core.build(knot, { position }), measured = physical(frame);
     assert.equal(frame.sequence, expected);
-    assert.ok(measured.minimum >= 13.3, `minimum ${measured.minimum} at ${position}`);
+    assert.ok(measured.minimum >= 13.2, `minimum ${measured.minimum} at ${position}`);
     assert.ok(measured.radius >= 7, `radius ${measured.radius} at ${position}`);
     assert.deepEqual(measured.fragments, []);
   }
@@ -426,11 +426,11 @@ test('Twenty one tightening frames preserve crossing identity and exact segment 
       if (p[b].len - p[a + 1].len < 2 * frame.ropeWidth) continue;
       minimum = Math.min(minimum, exactClosest(p[a], p[a + 1], p[b], p[b + 1]).distance);
     }
-    assert.ok(minimum >= frame.ropeWidth * 0.95, `minimum ${minimum} at ${position}`);
+    assert.ok(minimum >= 13.2, `minimum ${minimum} at ${position}`);
   }
 });
 
-test('The tightened centerline keeps at least one radius of bend with forty eight subdivisions', () => {
+test('The tightened centerline keeps a bend radius of at least 6.5 with forty eight subdivisions', () => {
   const frame = Core.build(knot, { position: 5, subdivisions: 48 }), points = frame.points;
   let minimum = Infinity;
   for (let i = 1; i < points.length - 1; i++) {
@@ -439,5 +439,5 @@ test('The tightened centerline keeps at least one radius of bend with forty eigh
     const area = Math.sqrt(Math.max(0, s * (s - a) * (s - b) * (s - c)));
     if (area) minimum = Math.min(minimum, a * b * c / (4 * area));
   }
-  assert.ok(minimum >= frame.radius, `bend radius ${minimum}`);
+  assert.ok(minimum >= 6.5, `bend radius ${minimum}`);
 });

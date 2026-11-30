@@ -14,7 +14,8 @@
     '少しずつ回す', '重なりを離す', '強調をやめる', '図の表示', '描き方',
     'イラスト風', '実写風', '棒の表示', '交点の番号', '封泥', '注連縄', '勅封',
     '茶入', '仕覆', 'パラコード', '円筒印章', 'ゴルディオン', 'オデュッセウス', 'アルスランテペ',
-    '交点', '余り', '上側', '下側', '左側', '右側', 'しま模様', '矢じり', '結び目理論'
+    '交点', '余り', '上側', '下側', '左側', '右側', 'しま模様', '矢じり', '結び目理論',
+    'ときに使います', 'ために使います', 'ことができます', 'になる所', 'こちら側'
   ].sort((a, b) => b.length - a.length));
   const Japanese = /[\u3000-\u30ff\u3400-\u9fff\uff00-\uffef]/;
   const segmenter = typeof Intl.Segmenter === 'function'
@@ -59,6 +60,16 @@
       start = i;
     }
     result.push(text.slice(start));
+    // Keep a short final predicate with its preceding connective phrase.
+    // Limiting the combined length leaves room for wrapping on narrow screens.
+    for (let i = result.length - 1; i > 0; i--) {
+      const previous = result[i - 1], ending = result[i];
+      if (/^(?:[\u3400-\u9fffぁ-ゖ]{1,7}(?:ます|ません)|あります|できます)[。！？!?]$/.test(ending)
+          && /(?:ときに|ために|ことが|ものが|ことを|ものを|ように|などに|では|には|にも|でも|なら|ので|から)$/.test(previous)
+          && previous.length + ending.length <= 16) {
+        result.splice(i - 1, 2, previous + ending);
+      }
+    }
     return result.filter(Boolean);
   }
 
