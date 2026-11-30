@@ -241,14 +241,15 @@
     freehandLimitHelp: ['「1つ戻す」か「全部消す」で描き直せます。', 'Use “Undo” or “Clear all” to draw again.'],
     freehandTooMany: ['交点が60個を超えるので、いま描いた分は取り消しました。',
       'This stroke would exceed 60 crossings, so it was canceled.'],
-    referenceIntro1: ['結びの用語、もやい結びの長所と弱点、判定のしくみ、備えと封印の話を、7つのジャンルに分けました。',
-      'Knot terms, bowline properties, how the check works, and preparedness and seals are grouped into seven sections.'],
+    referenceIntro1: ['結びの用語、もやい結びの長所と弱点、結び目理論とフリーハンドの判定、備えと封印の話を、7つのジャンルに分けました。',
+      'Knot terms, bowline properties, knot theory and the Freehand check, and preparedness and seals are grouped into seven sections.'],
     referenceIntro2: ['ジャンルの見出しを押すと、開閉できます。', 'Press a section heading to open or close it.'],
     referenceIntro3: ['カードも、見出しを押すと1枚ずつ開閉できます。', 'Press a card heading to open or close that card.'],
     refOpenAll: ['すべて開く', 'Open all'],
     refCloseAll: ['すべて閉じる', 'Close all'],
-    genreCount: ['{name}（{n}枚）', '{name} ({n} cards)'],
-    genreCountOne: ['{name}（{n}枚）', '{name} ({n} card)'],
+    // A no-break space keeps the count and its unit on one line.
+    genreCount: ['{name}（{n}枚）', '{name} ({n} cards)'],
+    genreCountOne: ['{name}（{n}枚）', '{name} ({n} card)'],
     sourcesTitle: ['出典', 'Sources'],
     termUsed: ['このツールの呼び名', 'Term used in this tool'],
     compareOpen: ['「見比べる」タブで並べる', 'Compare side by side'],
@@ -487,11 +488,11 @@
       'ジャンルの見出しを押すと、中のカードの一覧が開きます。', 'カードの見出しを押すと、そのカードが開きます。',
       '「すべて開く」で、全部のカードをまとめて読めます。',
       'カードの番号は、READMEと対応する通し番号なので、飛び番になっています。',
-      '数学的な結び目の考え方は、「判定のしくみ」のカード11で読めます。'
+      '数学的な結び目の考え方は、「結び目理論とフリーハンドの判定」のカード11で読めます。'
     ], [
       'Press a section heading to show its cards.', 'Press a card heading to open that card.',
       '“Open all” opens every card together.', 'Card numbers match the README, so there are gaps in the numbering.',
-      'For the mathematical view of knots, read card 11 under “How the check works”.'
+      'For the mathematical view of knots, read card 11 under “Knot theory and the Freehand check”.'
     ]]
   });
 
@@ -517,7 +518,7 @@
     genreA: ['はじめに', 'Getting started'],
     genreB: ['図の読み方と呼び名', 'Reading the diagrams'],
     genreC: ['もやい結びを知る', 'About the bowline'],
-    genreD: ['判定のしくみ', 'How the check works'],
+    genreD: ['結び目理論とフリーハンドの判定', 'Knot theory and the Freehand check'],
     genreE: ['確かめることと備え', 'Checking and preparedness'],
     genreF: ['錠前と封印', 'Locks and seals'],
     genreG: ['ロープワークの雑学', 'Knot trivia'],
@@ -526,8 +527,8 @@
     genreBLine: ['このツールの図を読むための、呼び名と決まりです。', 'Names and conventions for reading these diagrams.'],
     genreCLine: ['長所と弱点、よく似た別の結び、安全についての断りです。',
       'Strengths, limitations, look-alike forms, and a safety note.'],
-    genreDLine: ['フリーハンドの判定が使っている考え方と、その限界です。',
-      'The idea behind the Freehand check, and where it stops.'],
+    genreDLine: ['結び目理論の基本の考え方と、フリーハンドの判定のしくみと限界です。',
+      'The basic idea of knot theory, and how the Freehand check works and where it stops.'],
     genreELine: ['結び目の確かめ方と、ロープを備えるときに知っておきたいことです。',
       'How to check a knot, and useful notes for keeping a rope ready.'],
     genreFLine: ['錠は人を止め、封は開けられたことを知らせます。', 'Locks block access, while seals indicate opening.'],
