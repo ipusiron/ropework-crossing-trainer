@@ -2207,13 +2207,22 @@ function setupReferenceFigures(ctx) {
   }
   function tailRuler(parent) {
     const ruler = figure(parent, '余りの長さ', 'Tail length',
-      '結び目から出た余りに、ものさしを当てた図です。数は入れません。',
-      'A ruler is laid along the tail extending from the knot; no numbers are shown.', 200);
-    svg('circle', { cx: 80, cy: 110, r: 20, class: 'ref-block' }, ruler);
-    rope(ruler, 'M95 105L220 105');
-    svg('rect', { x: 95, y: 130, width: 125, height: 14, class: 'ref-shape' }, ruler);
-    for (let x = 100; x < 220; x += 10) path(ruler, `M${x} 130V${x % 20 === 0 ? 148 : 140}`, 'ref-stripe');
-    label(ruler, 150, 180, '余り', 'Tail');
+      'もやい結びの締め終えた形に、余りの脇へものさしを当てた図です。数は入れません。',
+      'A ruler is placed beside the tail of the tightened bowline; no numbers are shown.', 260);
+    ruler.setAttribute('viewBox', '0 0 300 260');
+    // Tightened bowline at the left, with the tail emphasised; draws from the
+    // shared bowline data so the figure matches the tool's standard shape.
+    drawBowline(ruler, 5, 'translate(-30 -10) scale(.55)');
+    // Simple ruler next to the tail: a bar with ticks, no numbers.
+    svg('rect', { x: 170, y: 160, width: 110, height: 14, class: 'ref-shape' }, ruler);
+    for (let x = 180; x < 280; x += 10) {
+      path(ruler, `M${x} 160V${x % 20 === 0 ? 180 : 170}`, 'ref-stripe');
+    }
+    // Leader lines mark the knot and the tail.
+    leader(ruler, 'M100 40L95 90', 95, 90);
+    label(ruler, 100, 28, '結び目', 'Knot');
+    leader(ruler, 'M220 140L225 155', 225, 155);
+    label(ruler, 220, 130, '余り', 'Tail');
   }
   function materials(parent) {
     const items = [['クレモナ', 'Kuremona'], ['ナイロン', 'Nylon'],
