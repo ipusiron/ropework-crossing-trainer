@@ -2251,7 +2251,7 @@ function setupReferenceFigures(ctx) {
       '判定の5段を、上から順に箱と矢印で示した図です。',
       'The five tests of the check, from top to bottom, joined by arrows.', 360);
     const steps = [
-      ['1 数える', '1 Count'], ['2 上下の向き', '2 Over or under'],
+      ['1 数える', '1 Count'], ['2 どちらが上か', '2 Over or under'],
       ['3 端の位置', '3 Endpoint'], ['4 2つの動かし方', '4 Two moves'], ['5 行列式', '5 Determinant']
     ];
     steps.forEach(([ja, en], index) => {

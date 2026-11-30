@@ -307,10 +307,10 @@ test('強調の7番号は正面イラストと回した図で文が替わる', (
 });
 
 test('使わない呼び名を含まず、画面用の説明は1文ずつ保存する', () => {
-  const forbidden = /層|3D|高さの差|手前|奥|木を表示|木を隠す|イラスト表示|立体表示/;
+  const forbidden = /層|3D|高さの差|手前|奥|木を表示|木を隠す|イラスト表示|立体表示|効く|走る|照合|突き合わせ|構図|落とし穴|潰す|向き|おすすめ/;
   for (const [name, text] of leaves(M.ja)) assert.doesNotMatch(text, forbidden, name);
   const figureSource = fs.readFileSync(path.join(__dirname, '../app.js'), 'utf8');
-  assert.doesNotMatch(figureSource, /手前|奥/, 'Reference figure labels and captions');
+  assert.doesNotMatch(figureSource, /手前|奥|効く|走る|照合|突き合わせ|構図|落とし穴|潰す|向き|おすすめ/, 'Reference figure labels and captions');
   assert.equal(M.ja.drawIllust, 'イラスト風');
   assert.equal(M.ja.drawReal, '実写風');
   const attributeOnly = new Set(['stageLabel', 'freehandLabel']);
