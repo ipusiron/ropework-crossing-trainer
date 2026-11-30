@@ -44,10 +44,19 @@
     aboutReference: ['くわしくは座学で読む', 'Read more in Reference'],
     bowlineFeatures: [[
       'ロープの先に、引いても締まらないループを作る結びです。',
-      '力がかかっても、ループの大きさは変わりません。', '力を抜けば、ほどきやすい結びです。'
+      '力がかかっても、ループの大きさは変わりません。', '力を抜けば、ほどきやすい結びです。',
+      '日本の本では「結びの王様」（キング・オブ・ノット）と呼ばれることがあります。',
+      '本がその特徴として挙げているのは、結ぶのも解くのも簡単、信頼性が高い、用途が広い、の3つです（羽根田治『アウトドア・ロープワーク』P15・P16）。',
+      'もやい結びの仲間として、同じ本には、引き解けもやい（スリップト・ボーライン）、なわもやい（ランニング・ボーライン）、変形ボーラインが紹介されています（P28・P30・P34）。',
+      'このツールでは、仲間の結びは名前だけを挙げ、結び方は書きません。'
     ], [
       'A bowline makes a fixed loop at the end of a rope.',
-      'The loop keeps its size under load.', 'The knot is easy to untie after the load is removed.'
+      'The loop keeps its size under load.', 'The knot is easy to untie after the load is removed.',
+      'Japanese books sometimes call it the “king of knots.”',
+      'Osamu Haneda, Outdoor Ropework (1990), lists three strengths on p.15–16: easy to tie and untie, reliable, and widely useful.',
+      'The same book names three relatives (p.28, p.30, p.34):'
+        + ' the slipped bowline, the running bowline, and a modified bowline.',
+      'This tool only names the relatives; it does not show how to tie them.'
     ]],
     bowlineCautions: [[
       '力がかかっていないときや、力が繰り返しかかるときに、ゆるむことがあります。',
