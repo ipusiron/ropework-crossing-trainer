@@ -804,7 +804,8 @@
     ]],
     ref4Body: [[
       { type: 'p', sentences: ['ロープワークが役立つ場面は、8つにまとめました。',
-        'ひもの結びや粘土を使った昔の封は、「錠前と封印」のジャンルにまとめました。'] },
+        'ひもの結びや粘土を使った昔の封は、「錠前と封印」のジャンルにまとめました。',
+        '羽根田治『アウトドア・ロープワーク』は、人間が自然の中で生活を営んでいた時代、結びは自然と共存するための手段であり、生きていくために不可欠なテクニックであった、と結んでいます（P204）。'] },
       { type: 'term', term: 'キャンプ', sentences: ['テントやタープの綱を張る、道具を吊るす場面で使います。',
         'もやい結びは、杭や木に掛ける輪を作る結びとして紹介されています。'] },
       { type: 'term', term: '備え（プレッパー）', sentences: ['災害への備えとして、結びをいくつか覚えておく人もいます。',
@@ -826,7 +827,9 @@
         'このツールでは、名前を挙げるだけで、形も結び方も書きません。'] }
     ], [
       { type: 'p', sentences: ['The eight scenes below show where ropework helps.',
-        'For older seals made with cords, clay, and marks, see the “Locks and seals” section.'] },
+        'For older seals made with cords, clay, and marks, see the “Locks and seals” section.',
+        'Osamu Haneda, Outdoor Ropework (1990), closes on p.204 that'
+          + ' when people lived in nature, knots were a way to coexist with it and a technique needed to survive.'] },
       { type: 'term', term: 'Camping', sentences: ['Pitching tent and tarp lines, hanging gear.',
         'The bowline is introduced for putting a loop over a post or branch.'] },
       { type: 'term', term: 'Preparedness (prepping)', sentences: ['Some people keep a few knots in mind for emergencies.',
