@@ -244,7 +244,12 @@ noscript { display: block; padding: 24px; }
   .compare-figures { position: sticky; top: 10px; grid-column: 1; grid-row: 2 / 4; align-self: start; }
   #panel-compare .pick-row { grid-column: 2; grid-row: 2; margin-top: 0; }
   #panel-compare .view-controls { grid-column: 2; grid-row: 3; }
-  #panel-compare .switches { grid-template-columns: 1fr; }
+  /* The compare column is narrower than the steps column, so the three
+     figure-display switches reflow onto two rows to stay the same shape,
+     typography and track as the steps tab instead of being drawn as full-width
+     white bands the way the earlier override made them. */
+  #panel-compare .switches { grid-template-columns: 1fr 1fr; }
+  #panel-compare .switch:first-child { grid-column: 1 / -1; }
   .compare-figure .figure-title { min-height: 82px; }
   .compare-figure .knot-stage { height: min(60dvh, 510px); }
 }
@@ -720,6 +725,15 @@ html:has(#help-dialog[open]) {
 .reference-term-english[hidden] { display: none; }
 @media (min-width: 600px) {
   .reference-term-row { grid-template-columns: minmax(180px, 260px) minmax(0, 1fr); gap: 1.25rem; }
+}
+/* On wider screens the term cards tile two or three per row so the right-hand
+   space stops sitting empty; each tile stacks figure on top with the words
+   below, and every tile shares the figure width. */
+@media (min-width: 900px) {
+  .reference-term-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); align-items: stretch; }
+  .reference-term-row { grid-template-columns: minmax(0, 1fr); gap: .75rem; align-content: start; }
+  .reference-term-figure { max-width: none; }
+  .reference-term-text { align-self: start; }
 }
 /* The frame header keeps help and drag guidance clear of rope labels. */
 .stage-shell { border: 1px solid var(--line); border-radius: 12px; }
