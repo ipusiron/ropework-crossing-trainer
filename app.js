@@ -322,7 +322,9 @@
   button(choice, 'knotBowline', () => {}).setAttribute('aria-pressed', 'true');
   const about = el('details', 'knot-about', stepsPanel);
   about.id = 'knot-about';
-  words(el('span', '', el('summary', '', about)), 'aboutKnot');
+  const aboutSummary = el('summary', '', about);
+  words(el('span', '', aboutSummary), 'aboutKnot');
+  words(el('span', 'knot-about-line', aboutSummary), 'knotAboutLine');
   const aboutBody = el('div', 'knot-about-body', about);
   const aboutSections = ['features', 'cautions', 'uses'].map(name => {
     const section = el('section', '', aboutBody);
@@ -806,14 +808,27 @@
     content.append(...(existingHeading ? heading.childNodes : summary.childNodes));
     heading.append(content);
     summary.append(heading);
+    const indicator = el('span', 'accordion-indicator');
+    heading.append(indicator);
+    const indicatorLabel = el('span', 'accordion-indicator-label', indicator);
+    bindings.set(indicatorLabel, { key: 'accordionOpen', values: {} });
     const mark = svg('svg', { viewBox: '0 0 24 24', class: 'accordion-chevron',
-      'aria-hidden': 'true', focusable: 'false' }, heading);
+      'aria-hidden': 'true', focusable: 'false' }, indicator);
     svg('path', { d: 'M5 8.5 12 15.5 19 8.5', fill: 'none', stroke: 'currentColor',
       'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, mark);
+    const updateLabel = () => {
+      const open = summary.parentElement.open;
+      const binding = bindings.get(indicatorLabel);
+      if (binding) binding.key = open ? 'accordionClose' : 'accordionOpen';
+      I.setText(indicatorLabel, M.t(open ? 'accordionClose' : 'accordionOpen', {}, lang));
+    };
     summary.addEventListener('click', event => {
       event.preventDefault();
       keepDisclosurePosition(() => { summary.parentElement.open = !summary.parentElement.open; });
+      updateLabel();
     });
+    summary.parentElement.addEventListener('toggle', updateLabel);
+    updateLabel();
   });
 
   renderCompare();
