@@ -629,6 +629,12 @@
     renderControls('steps');
     words(playLabel, playing ? 'stop' : 'play');
     play.querySelector('path').setAttribute('d', playing ? 'M5 4h5v16H5z M14 4h5v16h-5z' : 'M6 4l12 8-12 8z');
+    // Mirror the visible (or sr-only) label text onto title so mouse-hover
+    // tooltips keep matching the current language and play/stop state.
+    first.title = M.t('first', {}, lang);
+    previous.title = M.t('previous', {}, lang);
+    next.title = M.t('next', {}, lang);
+    play.title = M.t(playing ? 'stop' : 'play', {}, lang);
     disable(first, position <= 0 && !playing);
     disable(previous, position <= 0);
     disable(next, position >= 5);

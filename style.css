@@ -122,9 +122,43 @@ summary { min-height: 44px; cursor: pointer; font-weight: 600; }
 .knot-about-body p { margin-top: 4px; }
 .about-reference { display: inline-block; min-height: 44px; padding-block: 10px; }
 .small-label { font-size: 14px; color: var(--muted); font-weight: 600; }
-.step-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.65fr); gap: 4px; }
-.step-tools button { padding-inline: 3px; font-size: 13px; }
-.action-button { display: flex; align-items: center; justify-content: center; gap: 4px; background: var(--soft); font-weight: 600; }
+/* Step tools: Next is the primary action (filled), Play is outlined, First
+   and Previous are icon-only secondary buttons. At >= 600 px the group is
+   right-aligned; below, the group spans the row with Next widest. */
+.step-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: stretch; }
+.step-tools button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 10px;
+  font-size: 14px;
+  }
+.step-tools #step-next {
+  background: var(--accent);
+  color: var(--panel);
+  font-weight: 700;
+  border: 2px solid var(--accent);
+  flex: 1 1 auto;
+  }
+.step-tools #step-play {
+  background: transparent;
+  color: var(--ink);
+  border: 2px solid var(--accent);
+  font-weight: 600;
+  }
+.step-tools #step-first, .step-tools #step-previous {
+  background: var(--soft);
+  padding: 6px;
+  flex: 0 0 auto;
+  }
+@media (min-width: 600px) {
+  .step-tools { justify-content: flex-end; flex-wrap: nowrap; }
+  .step-tools #step-first .action-label, .step-tools #step-previous .action-label {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+  .step-tools #step-next { flex: 0 0 auto; }
+  }
+.action-button { display: flex; align-items: center; justify-content: center; gap: 4px; font-weight: 600; }
 .action-icon { width: 16px; height: 16px; flex: 0 0 16px; }
 .start-guide { display: grid; padding-block: 4px; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .start-guide > p:first-of-type, .start-guide > .step-reason { grid-area: 1 / 1; }
@@ -258,7 +292,7 @@ noscript { display: block; padding: 24px; }
   h1 { font-size: 24px; }
   #tabs button { font-size: 12px; }
   #tabs { grid-template-columns: 1fr 1fr 1.2fr .8fr; }
-  .step-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .step-tools { gap: 4px; }
   .preset { min-height: 56px; }
   .preset-hint { display: none; }
   .turn-row { gap: 4px; }
