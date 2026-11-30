@@ -826,6 +826,11 @@ noscript { display: block; padding: 24px; }
 .ref-rope { stroke: var(--rope-outline); stroke-width: 10; }
 .ref-core { stroke: var(--ref-rope); stroke-width: 6; }
 .ref-highlight { stroke: var(--rope-working); }
+/* Cards 6 and 13: rope A is blue and rope B orange; their letters match. */
+.ref-rope-a { stroke: var(--rope-standing); }
+.ref-rope-b { stroke: var(--rope-working); }
+.ref-label.ref-letter-a { fill: var(--accent); font-weight: 700; }
+.ref-label.ref-letter-b { fill: var(--focus); font-weight: 700; }
 .ref-rope-stripe { fill: none; stroke: var(--ref-stripe); stroke-width: 2; }
 #panel-reference .rope-stripe { stroke: var(--ref-stripe); }
 .ref-gap { fill: none; stroke: var(--panel); stroke-width: 20; stroke-linecap: butt; }

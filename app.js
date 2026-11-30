@@ -1634,9 +1634,9 @@ function setupReferenceFigures(ctx) {
     return item;
   }
   function path(parent, d, className = 'ref-shape') { return svg('path', { d, class: className }, parent); }
-  function rope(parent, d, highlight = false) {
+  function rope(parent, d, highlight = false, name = '') {
     path(parent, d, 'ref-rope');
-    path(parent, d, highlight ? 'ref-core ref-highlight' : 'ref-core');
+    path(parent, d, highlight ? 'ref-core ref-highlight' : name ? 'ref-core ref-rope-' + name.toLowerCase() : 'ref-core');
   }
   function label(parent, x, y, ja, en) {
     return bind(svg('text', { x, y, class: 'ref-label', 'text-anchor': 'middle',
@@ -1728,25 +1728,32 @@ function setupReferenceFigures(ctx) {
     leader(drawing, 'M130 366V354H144.8', 144.8, 343.5);
   }
   function crossing(parent, back = false, compare = false) {
+    // A is the blue rope and B the orange one, in the colours of the standing
+    // part and the working end, so each keeps its colour when the view flips.
     const top = back ? 'B' : 'A';
+    const named = { A: ['青いロープ（A）', 'the blue rope (A)'], B: ['橙のロープ（B）', 'the orange rope (B)'] };
     const drawing = figure(parent, compare ? '交点を比べる' : back ? '裏からの交点' : '正面の交点',
       compare ? 'Compare a crossing' : back ? 'Crossing from the back' : 'Crossing from the front',
-      compare ? `${top}が上の例です。同じ輪郭でも、切れ目の位置が違います。`
-        : back ? '裏から見ると、AとBの左右が入れ替わり、上下も逆に見えます。'
-          : '切れ目のあるBは、Aの下をくぐっています。切れ目は、ロープを切ったという意味ではありません。',
-      compare ? `${top} passes over. The outlines match, but the gap changes position.`
-        : back ? 'From the back, A and B swap left and right, and their over-under order appears reversed.'
-          : 'B, shown with a gap, passes under A. The gap does not mean that the rope is cut.');
+      compare ? `${named[top][0]}が上の例です。同じ輪郭でも、切れ目の位置が違います。`
+        : back ? '裏から見ると、青いロープ（A）と橙のロープ（B）の左右が入れ替わり、上下も逆に見えます。'
+          : '切れ目のある橙のロープ（B）は、青いロープ（A）の下をくぐっています。切れ目は、ロープを切ったという意味ではありません。',
+      compare ? `${named[top][1][0].toUpperCase() + named[top][1].slice(1)} passes over. The outlines match, but the gap changes position.`
+        : back ? 'From the back, the blue rope (A) and the orange rope (B) swap left and right,'
+          + ' and their over-under order appears reversed.'
+          : 'The orange rope (B), shown with a gap, passes under the blue rope (A). The gap does not mean that the rope is cut.');
     const rising = 'M55 170L205 65', falling = 'M55 65L205 170';
-    rope(drawing, rising);
-    rope(drawing, falling);
-    const over = back && compare ? 'M107 101L153 134' : 'M107 134L153 101';
+    // The rising rope ends at the top right; it is A except in the back view.
+    const risingName = back && !compare ? 'B' : 'A', fallingName = risingName === 'A' ? 'B' : 'A';
+    rope(drawing, rising, false, risingName);
+    rope(drawing, falling, false, fallingName);
+    const overFalling = back && compare;
+    const over = overFalling ? 'M107 101L153 134' : 'M107 134L153 101';
     path(drawing, over, 'ref-gap');
-    rope(drawing, over);
+    rope(drawing, over, false, overFalling ? fallingName : risingName);
     label(drawing, 130, 26, compare ? `${top}が上` : back ? '裏から見る' : '正面',
       compare ? `${top} over` : back ? 'Back view' : 'Front view');
-    label(drawing, 32, 52, back && !compare ? 'A' : 'B', back && !compare ? 'A' : 'B');
-    label(drawing, 228, 52, back && !compare ? 'B' : 'A', back && !compare ? 'B' : 'A');
+    label(drawing, 32, 52, fallingName, fallingName).classList.add('ref-letter-' + fallingName.toLowerCase());
+    label(drawing, 228, 52, risingName, risingName).classList.add('ref-letter-' + risingName.toLowerCase());
     label(drawing, 130, 214, `${top}が上`, `${top} passes over`);
     if (compare) svg('circle', { cx: 130, cy: 117.5, r: 32, class: 'ref-callout' }, drawing);
   }
