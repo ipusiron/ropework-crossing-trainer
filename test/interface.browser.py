@@ -123,6 +123,31 @@ TERM_CHECK = r"""() => {
   return {rows: rows.length, issues};
 }"""
 
+FIGURE_FIT = r"""() => {
+  // Verify that the content of each reference figure SVG fits inside its viewBox.
+  // Any element whose bbox extends beyond the viewBox by more than 1 px would
+  // be clipped on screen; return those as issues.
+  const issues = [];
+  for (const svg of document.querySelectorAll('.reference-figure svg[viewBox]')) {
+    const vb = svg.getAttribute('viewBox').trim().split(/\s+|,/).map(Number);
+    if (vb.length !== 4 || vb.some(v => Number.isNaN(v))) continue;
+    const [vx, vy, vw, vh] = vb;
+    let bbox;
+    try { bbox = svg.getBBox(); } catch (error) { continue; }
+    if (!bbox || !bbox.width) continue;
+    const tol = 1;
+    if (bbox.x < vx - tol || bbox.y < vy - tol
+      || bbox.x + bbox.width > vx + vw + tol
+      || bbox.y + bbox.height > vy + vh + tol) {
+      issues.push({ title: svg.querySelector('title')?.textContent || '?',
+        viewBox: vb,
+        bbox: [Math.round(bbox.x * 10) / 10, Math.round(bbox.y * 10) / 10,
+          Math.round(bbox.width * 10) / 10, Math.round(bbox.height * 10) / 10] });
+    }
+  }
+  return { figures: document.querySelectorAll('.reference-figure svg[viewBox]').length, issues };
+}"""
+
 MEASURE = r"""() => {
   const issues = {overflow: [], targets: [], words: [], protectedWords: [], sentences: [], placeholders: [], languageLeaks: []};
   const visible = node => node.checkVisibility() && node.getBoundingClientRect().width > 0;
@@ -275,6 +300,9 @@ def run(args):
                                 report['layouts'].append({'case':key+'/term-tiles','issues':term})
                                 check(key+'/term/rows',term['rows'],8)
                                 check(key+'/term/issues',term['issues'],[])
+                                figures = page.evaluate(FIGURE_FIT)
+                                report['layouts'].append({'case':key+'/figure-fit','issues':figures})
+                                check(key+'/figure-fit/issues',figures['issues'],[])
                         stable_click(page,'#help',key+'/help')
                         issues = page.evaluate(MEASURE)
                         report['layouts'].append({'case':key+'/help','issues':issues})

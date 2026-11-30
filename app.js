@@ -2104,6 +2104,9 @@ function setupReferenceFigures(ctx) {
     const list = figure(parent, '確かめ方の2行', 'Two checks',
       '目で見る、手でさわる。目の記号は、チェック欄の外の左上に置きます。',
       'Look with eyes, then feel with hands. The eye mark sits above the list.', 220);
+    // Widen the viewBox so the longer English lines (e.g. "Look with your
+    // eyes") fit without being clipped at a text-anchor middle layout.
+    list.setAttribute('viewBox', '0 0 300 220');
     // Eye mark above the checklist so it never overlaps the text.
     path(list, 'M35 30C25 40 25 55 35 65C45 55 45 40 35 30Z', 'ref-shape');
     svg('circle', { cx: 35, cy: 48, r: 4, class: 'ref-dot' }, list);
@@ -2111,8 +2114,8 @@ function setupReferenceFigures(ctx) {
       ['② 手でさわる', '2. Feel with your hands']];
     lines.forEach(([ja, en], index) => {
       const y = 100 + index * 55;
-      svg('rect', { x: 60, y, width: 22, height: 22, class: 'ref-shape' }, list);
-      label(list, 165, y + 16, ja, en);
+      svg('rect', { x: 70, y, width: 22, height: 22, class: 'ref-shape' }, list);
+      label(list, 190, y + 16, ja, en);
     });
   }
   function tallyTable(parent) {
@@ -2146,7 +2149,9 @@ function setupReferenceFigures(ctx) {
     columns.forEach(pair => {
       const th = el('th', '', headRow);
       th.setAttribute('scope', 'col');
-      bind(th, pair[0], pair[1]);
+      // Wrap the label in a span so max-width / word-break can force a soft
+      // break for long names like "ポートランド" at narrow viewports.
+      bind(el('span', 'tally-col', th), pair[0], pair[1]);
     });
     const tbody = el('tbody', '', table);
     rows.forEach(row => {
