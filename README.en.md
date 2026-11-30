@@ -8,6 +8,39 @@ This page is for learning knot shapes.
 It does not guarantee safety when supporting people or loads.
 Before practical use, take training and have an experienced person check your knot.
 
+## Reference cards
+
+Cards are numbered in one series, the same numbers as on the page.
+There are gaps in the numbering.
+Within each section, cards are listed in number order.
+
+| No. | Section | Title |
+|---|---|---|
+| 1 | Getting started | Ropework terms: parts and shapes |
+| 2 | Getting started | Ropework terms: types of knots |
+| 3 | Getting started | Ropework terms: actions, states, and rope construction |
+| 4 | Getting started | Where ropework helps |
+| 5 | Reading the diagrams | Names used in these diagrams |
+| 6 | Reading the diagrams | Reading crossings |
+| 7 | About the bowline | Bowline strengths and limitations |
+| 8 | About the bowline | A look-alike: the cowboy bowline |
+| 9 | About the bowline | What happens if the small loop is twisted the other way |
+| 10 | About the bowline | About safety |
+| 11 | Knot theory and the Freehand check | An introduction to knot theory |
+| 12 | Knot theory and the Freehand check | How the Freehand check works, and where it stops |
+| 35 | Knot theory and the Freehand check | The mathematics of braids: write the crossings, join the ends |
+| 13 | Checking and preparedness | Decide what to check, then check it |
+| 14 | Checking and preparedness | A knot that was not finished |
+| 15 | Checking and preparedness | Fewer knots, known well |
+| 16 | Checking and preparedness | How much tail to leave |
+| 17 | Checking and preparedness | Rope properties change with the material |
+| 18 | Checking and preparedness | Storing a rope and spotting damage |
+| 19 | Checking and preparedness | 550 cord: named after 550 pounds |
+| 20 | Locks and seals | Mark, reveal, and block: three ways to protect |
+| 29 | Knot trivia | The name “bowline” |
+| 32 | Knot trivia | The Inka Empire kept its accounts in knots |
+| 36 | Knot trivia | Okinawan warazan: straw knots that recorded taxes |
+
 ## License
 
 The code is released under the MIT License ([LICENSE](LICENSE)).

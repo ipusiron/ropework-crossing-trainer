@@ -437,6 +437,83 @@
       lengths: new Float32Array(lengths), roles: new Float32Array(roles), indices: new Uint16Array(indices) };
   }
 
+  // Closed curves for the braid card. Each point carries a height z, so
+  // findCrossings reads which strand passes over; the tests count the
+  // crossings and work out the determinant from these same points.
+  function measureClosed(points, steps) {
+    points.forEach((p, i) => {
+      p.u = i / steps;
+      p.len = i ? points[i - 1].len + Math.hypot(p.x - points[i - 1].x, p.y - points[i - 1].y) : 0;
+    });
+    return points;
+  }
+
+  // A braid on strands standing at x[0], x[1], ... read from the top. A word
+  // entry i (or -i) crosses the strands in places i and i + 1. For i the
+  // strand moving right passes over, for -i the strand moving left. The top
+  // and bottom ends in each place are joined by an arc round the right side
+  // (arcs[place] gives how far right and how far beyond the ends it runs).
+  // An odd number of steps per row keeps each crossing off the sample points,
+  // where it would be found twice.
+  function braidClosure(word, { x, top, row, arcs, steps = 11 }) {
+    const bottom = top + row * word.length, middle = (top + bottom) / 2, points = [];
+    const bezier = (a, b, c, d, t) => (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d;
+    const add = (px, py, pz) => {
+      const last = points[points.length - 1];
+      if (!last || Math.hypot(last.x - px, last.y - py) > EPS) points.push({ x: px, y: py, z: pz });
+    };
+    let place = 0;
+    do {
+      word.forEach((entry, index) => {
+        const left = Math.abs(entry) - 1, y = top + index * row;
+        let to = place, height = 0;
+        if (place === left) { to = left + 1; height = entry > 0 ? 1 : -1; }
+        else if (place === left + 1) { to = left; height = entry > 0 ? -1 : 1; }
+        for (let k = 0; k <= steps; k++) {
+          const t = k / steps;
+          add(bezier(x[place], x[place], x[to], x[to], t), y + row * t, height * Math.sin(Math.PI * t));
+        }
+        place = to;
+      });
+      const { reach, depth } = arcs[place], start = x[place];
+      for (let k = 1; k <= steps * 3; k++) {
+        const t = k / (steps * 3);
+        add(bezier(start, start, reach, reach, t), bezier(bottom, bottom + depth, bottom + depth, middle, t), 0);
+      }
+      for (let k = 1; k <= steps * 3; k++) {
+        const t = k / (steps * 3);
+        add(bezier(reach, reach, start, start, t), bezier(middle, top - depth, top - depth, top, t), 0);
+      }
+    } while (place !== 0);
+    return measureClosed(points, steps);
+  }
+
+  // The figure-eight knot in the form given by Trautwein. Its drawing has four
+  // crossings, three of them close to square, so every gap stays short. The
+  // curve spans x from -18 to 22 and y from -13 to 13 before scaling.
+  function figureEightCurve({ cx, cy, scale, count = 480 }) {
+    const points = [];
+    for (let i = 0; i <= count; i++) {
+      const t = 2 * Math.PI * i / count;
+      const x = 10 * (Math.cos(t) + Math.cos(3 * t)) + Math.cos(2 * t) + Math.cos(4 * t) - 2;
+      const y = 6 * Math.sin(t) + 10 * Math.sin(3 * t);
+      const z = 4 * Math.sin(3 * t) * Math.sin(2.5 * t) + 4 * Math.sin(4 * t) - 2 * Math.sin(6 * t);
+      points.push({ x: cx + scale * x, y: cy + scale * y, z });
+    }
+    return measureClosed(points, 12);
+  }
+
+  // The two curves of the braid card, in the figure's own units: three strands
+  // with σ1 σ2⁻¹ twice and their closure, and the figure-eight knot below.
+  function braidFigure() {
+    return {
+      word: [1, -2, 1, -2],
+      braid: braidClosure([1, -2, 1, -2], { x: [44, 84, 124], top: 96, row: 40,
+        arcs: [{ reach: 236, depth: 62 }, { reach: 204, depth: 42 }, { reach: 172, depth: 22 }] }),
+      knot: figureEightCurve({ cx: 130, cy: 442, scale: 4 })
+    };
+  }
+
   function readUrl(search) {
     const params = new URLSearchParams(search), step = params.get('step'), vs = params.get('vs');
     return { knot: 'bowline', step: /^[0-5]$/.test(step || '') ? Number(step) : 4,
@@ -445,5 +522,6 @@
 
   return Object.freeze({ build, validate, sample, pointAt, atU, atLength, findCrossings, segmentHit, sequences, displayHeights,
     project, projectFrame, compareCrossings, mirror: frame => transformFrame(frame, false), back: frame => transformFrame(frame, true),
-    normalizeAngles, snapAngles, classifyView, nearSide, sortSegments, labelPositions, highlightRanges, tubeMesh, readUrl, distance });
+    normalizeAngles, snapAngles, classifyView, nearSide, sortSegments, labelPositions, highlightRanges, tubeMesh, readUrl, distance,
+    braidClosure, figureEightCurve, braidFigure });
 }));

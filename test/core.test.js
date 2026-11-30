@@ -441,3 +441,47 @@ test('The tightened centerline keeps a bend radius of at least 6.5 with forty ei
   }
   assert.ok(minimum >= 6.5, `bend radius ${minimum}`);
 });
+
+// The determinant of a closed curve, from the colouring matrix: each crossing
+// gives 2 to the arc passing over and -1 to the two arcs that end under it.
+function determinant(points) {
+  const crossings = Core.findCrossings(points), n = crossings.length;
+  const unders = crossings.map(c => c.under.u).sort((a, b) => a - b);
+  const arcOf = u => (unders.filter(value => value <= u + 1e-9).length - 1 + n) % n;
+  const rows = crossings.map(c => {
+    const row = Array(n).fill(0), k = unders.indexOf(c.under.u);
+    row[k] -= 1; row[(k - 1 + n) % n] -= 1; row[arcOf(c.over.u)] += 2;
+    return row.slice(0, n - 1);
+  }).slice(0, n - 1);
+  let value = 1;
+  for (let i = 0; i < rows.length; i++) {
+    let pivot = i;
+    for (let j = i; j < rows.length; j++) if (Math.abs(rows[j][i]) > Math.abs(rows[pivot][i])) pivot = j;
+    if (Math.abs(rows[pivot][i]) < 1e-12) return 0;
+    if (pivot !== i) [rows[pivot], rows[i]] = [rows[i], rows[pivot]];
+    value *= rows[i][i];
+    for (let j = i + 1; j < rows.length; j++) {
+      const factor = rows[j][i] / rows[i][i];
+      for (let l = i; l < rows.length; l++) rows[j][l] -= factor * rows[i][l];
+    }
+  }
+  return { crossings: n, determinant: Math.round(Math.abs(value)) };
+}
+
+test('組みひものカードの2つの図は、どちらも交点4つ・行列式5で、表の8の字結び目（4₁）と合う', () => {
+  const figure = Core.braidFigure();
+  assert.deepEqual(figure.word, [1, -2, 1, -2]);
+  assert.deepEqual(determinant(figure.braid), { crossings: 4, determinant: 5 });
+  assert.deepEqual(determinant(figure.knot), { crossings: 4, determinant: 5 });
+  // The same reading gives 3 for the trefoil, as in card 11's table.
+  const trefoil = Core.braidClosure([1, 1, 1], { x: [40, 80], top: 60, row: 40,
+    arcs: [{ reach: 200, depth: 40 }, { reach: 160, depth: 20 }] });
+  assert.deepEqual(determinant(trefoil), { crossings: 3, determinant: 3 });
+  // Along the braid every strand passes over and under in turn.
+  const crossings = Core.findCrossings(figure.braid);
+  const passes = crossings.flatMap(c => [[c.over.u, 'over'], [c.under.u, 'under']]).sort((a, b) => a[0] - b[0]);
+  passes.forEach((pass, index) => assert.notEqual(pass[1], passes[(index + 1) % passes.length][1]));
+  // The four crossings are one above another in the drawing, in the order σ1 σ2⁻¹ σ1 σ2⁻¹.
+  const rows = crossings.slice().sort((a, b) => a.y - b.y);
+  assert.deepEqual(rows.map(c => Math.round(c.x)), [64, 104, 64, 104]);
+});

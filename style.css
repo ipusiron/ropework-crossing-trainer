@@ -837,6 +837,12 @@ noscript { display: block; padding: 24px; }
 .ref-label.ref-letter-a { fill: var(--accent); font-weight: 700; }
 .ref-label.ref-letter-b { fill: var(--focus); font-weight: 700; }
 .ref-rope-stripe { fill: none; stroke: var(--ref-stripe); stroke-width: 2; }
+/* Cards 32 and 36: knots as beads and wound blocks in the working end's
+   orange, with the rope's outline; card 32's rows as thin dotted lines. */
+.ref-bead { fill: var(--rope-working); stroke: var(--rope-outline); stroke-width: 1.5; }
+.ref-guide { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
+/* Card 35: square ends, so each gap at a crossing keeps its full length. */
+.ref-closed .ref-rope, .ref-closed .ref-core { stroke-linecap: butt; }
 #panel-reference .rope-stripe { stroke: var(--ref-stripe); }
 .ref-gap { fill: none; stroke: var(--panel); stroke-width: 20; stroke-linecap: butt; }
 /* Leader lines use a neutral grey distinct from the rope's ink colour so the

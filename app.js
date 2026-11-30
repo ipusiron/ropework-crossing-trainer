@@ -1267,7 +1267,29 @@ function setupPanels(ctx) {
     19: [['sourceParacord', 'https://en.wikipedia.org/wiki/Parachute_cord'],
       ['sourceMilSpec', 'https://everyspec.com/MIL-SPECS/MIL-SPECS-MIL-C/MIL-C-5040H_NOTICE-1_26553/']],
     29: [['sourceEnWikiBowline', 'https://en.wikipedia.org/wiki/Bowline'],
-      ['sourceYamabooks', '']]
+      ['sourceYamabooks', '']],
+    32: [['sourceLocke', 'https://archive.org/details/jstor-659935'],
+      ['sourceMedrano', 'https://www.gresham.ac.uk/sites/default/files/transcript/2021-10-20-1600_MEDRANO_BSHM-T.pdf'],
+      ['sourcePrecolombino', 'https://precolombino.cl/wp/en/?p=35595'],
+      ['sourceNistKhipu', 'https://www.nist.gov/node/1826956'],
+      ['sourceKetsujo', 'https://kotobank.jp/word/%E7%B5%90%E7%B8%84-60170']],
+    35: [['sourceBirmanBrendle', 'https://arxiv.org/abs/math/0409205'],
+      ['sourceRolfsen', 'https://arxiv.org/abs/1010.4051'],
+      ['sourceArtin', 'https://link.springer.com/doi/10.1007/BF02950718'],
+      ['sourceAlexander', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1085274/'],
+      ['sourceBraidWord', 'https://mathworld.wolfram.com/BraidWord.html'],
+      ['sourceBraidIndex', 'https://knotinfo.org/descriptions/braid_index.html'],
+      ['sourceAtlas31', 'https://katlas.org/wiki/3_1'],
+      ['sourceAtlas41', 'https://katlas.org/wiki/4_1'],
+      ['sourceTurksHead', 'https://arxiv.org/abs/2409.20106'],
+      ['sourceTurksHeadWorld', 'https://mathworld.wolfram.com/TurksHeadKnot.html'],
+      ['sourceBlanket', 'https://arxiv.org/abs/2310.12192'],
+      ['sourceSortingBowline', 'https://groupoids.org.uk/popmath/cpm/exhib/pagesexhib/bowline.html']],
+    36: [['sourceRyukyuLibrary', 'https://www.lib.u-ryukyu.ac.jp/lib_uploadfile/column/h2911_jpn.pdf'],
+      ['sourceRyukyuSymposium', 'https://www.u-ryukyu.ac.jp/wp-content/uploads/2025/02/62bfec68366f9f15e04d27ec9b369f07.pdf'],
+      ['sourceYijing', 'https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93/%E7%B9%AB%E8%BE%AD%E4%B8%8B'],
+      ['sourceKetsujo', 'https://kotobank.jp/word/%E7%B5%90%E7%B8%84-60170'],
+      ['sourceTashiro', 'https://ndlsearch.ndl.go.jp/en/books/R100000002-I000001057940']]
   };
   M.genres.forEach(genre => {
     const node = el('details', 'genre', reference);
@@ -2341,6 +2363,111 @@ function setupReferenceFigures(ctx) {
   function paracord(parent) {
     photoFigure(parent, photos.paracord);
   }
+  // Knots that are not ropework knots are drawn as beads and wound blocks, so
+  // that no crossing has to be read (cards 32 and 36).
+  function bead(parent, x, y) { svg('circle', { cx: x, cy: y, r: 6, class: 'ref-bead' }, parent); }
+  function longKnot(parent, x, y, turns) {
+    // A wound knot: one light line across the block for each turn.
+    const height = turns * 6 + 6, top = y - height / 2;
+    svg('rect', { x: x - 7, y: top, width: 14, height, rx: 5, class: 'ref-bead' }, parent);
+    for (let turn = 0; turn < turns; turn++) {
+      const at = top + 6 + turn * 6;
+      path(parent, `M${x - 5} ${at}H${x + 5}`, 'ref-rope-stripe');
+    }
+  }
+  function khipu(parent) {
+    const drawing = figure(parent, 'キープの数の表し方', 'How a khipu shows numbers',
+      '横に張った太い主ひもから、細いひもが4本下がっています。点線の段は、上から百の位・十の位・一の位です。'
+        + '百と十の段は、ひと結びを丸い粒で、その数だけ描いています。一の段は、巻いた回数を横の筋で示した、細長いかたまりです。'
+        + '空いた段は0です。2本目のひもは205を表します。',
+      'Four thin cords hang from a thick main cord. The dotted rows are, from the top, the hundreds, the tens and the ones.'
+        + ' In the hundreds and tens rows, each single knot is a round bead. In the ones row, a long knot is a narrow block'
+        + ' whose light lines count its turns. An empty row means 0. The second cord shows 205.', 260);
+    const cords = [92, 138, 184, 230], rows = [88, 136, 186];
+    // Hundreds, tens and ones on each cord: 134, 205, 23 and 310. No ones
+    // digit is 1, which is tied in a different shape that is not drawn here.
+    const values = [[1, 3, 4], [2, 0, 5], [0, 2, 3], [3, 1, 0]];
+    cords.forEach(x => rope(drawing, `M${x} 44V212`));
+    rope(drawing, 'M62 44H248');
+    rows.forEach((y, index) => {
+      // The dotted line stops short of each cord so that it never meets one.
+      let from = 56;
+      cords.forEach(x => { path(drawing, `M${from} ${y}H${x - 13}`, 'ref-guide'); from = x + 13; });
+      path(drawing, `M${from} ${y}H252`, 'ref-guide');
+      label(drawing, 30, y + 6, ['百', '十', '一'][index], ['100s', '10s', '1s'][index]);
+    });
+    cords.forEach((x, index) => {
+      const [hundreds, tens, ones] = values[index];
+      [[hundreds, rows[0]], [tens, rows[1]]].forEach(([count, y]) => {
+        for (let k = 0; k < count; k++) bead(drawing, x, y + (k - (count - 1) / 2) * 13);
+      });
+      if (ones) longKnot(drawing, x, rows[2], ones);
+    });
+    label(drawing, cords[1], 248, '205', '205');
+  }
+  function warazan(parent) {
+    const drawing = figure(parent, '藁算と易経の一文', 'Warazan and a line from the Yijing',
+      '上で1つに束ねた、長さの違うわら4本です。わらに付いた丸い粒が、結び目です。'
+        + '右の巻物の字は、『易経』の「上古結繩而治」（大昔は縄を結んで世を治めた）です。',
+      'Four straws of different lengths, tied together at the top. The round beads on the straws are the knots.'
+        + ' The characters on the scroll on the right are the line from the Yijing that means'
+        + ' “in high antiquity, people governed by knotting cords”.', 250);
+    // Each straw leaves the bundle straight down, then bends out to its own length.
+    const straws = [[60, 34, 200], [70, 64, 228], [80, 98, 190], [90, 128, 214]];
+    const bezier = (a, b, c, d, t) => (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d;
+    const knots = [[.35, .7], [.5], [.3, .55, .8], [.45, .75]];
+    straws.forEach(([x, endX, endY], index) => {
+      rope(drawing, `M${x} 34V70C${x} 110 ${endX} ${endY - 60} ${endX} ${endY}`);
+      knots[index].forEach(t => bead(drawing, bezier(x, x, endX, endX, t), bezier(70, 110, endY - 60, endY, t)));
+    });
+    svg('rect', { x: 52, y: 46, width: 46, height: 16, rx: 5, class: 'ref-bead' }, drawing);
+    [60, 70, 80, 90].forEach(x => path(drawing, `M${x} 48V60`, 'ref-rope-stripe'));
+    svg('rect', { x: 160, y: 46, width: 70, height: 184, class: 'ref-block' }, drawing);
+    path(drawing, 'M152 46H238M152 230H238', 'ref-shape');
+    // The six characters stay as they are in both languages; the caption gives the meaning.
+    Array.from('上古結繩而治').forEach((character, index) => label(drawing, 195, 80 + index * 27, character, character));
+  }
+  function closedRope(parent, points) {
+    // A closed curve with a gap in the strand passing under at each crossing,
+    // as in card 6. A gap that runs past the start carries on from the end.
+    const total = points.at(-1).len, cuts = [];
+    C.findCrossings(points).forEach(crossing => {
+      const half = 8 / Math.max(.2, crossing.sin), at = crossing.under.len;
+      if (at - half < 0) cuts.push([at - half + total, total], [0, at + half]);
+      else if (at + half > total) cuts.push([at - half, total], [0, at + half - total]);
+      else cuts.push([at - half, at + half]);
+    });
+    const stops = Array.from(new Set([0, total, ...cuts.flat()])).sort((a, b) => a - b);
+    const runs = [];
+    for (let index = 1; index < stops.length; index++) {
+      const start = stops[index - 1], end = stops[index], middle = (start + end) / 2;
+      if (cuts.some(cut => middle > cut[0] && middle < cut[1])) continue;
+      const last = runs.at(-1);
+      if (last && last.end === start) last.end = end;
+      else runs.push({ start, end });
+    }
+    const piece = ({ start, end }) => [C.atLength(points, start), ...points.filter(p => p.len > start && p.len < end),
+      C.atLength(points, end)];
+    // The run through the start point is drawn in one piece, with no seam.
+    const lines = runs.length > 1 && runs[0].start === 0 && runs.at(-1).end === total
+      ? [[...piece(runs.pop()), ...piece(runs.shift()).slice(1)], ...runs.map(piece)] : runs.map(piece);
+    const group = svg('g', { class: 'ref-closed' }, parent);
+    lines.forEach(line => rope(group, line.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join('')));
+  }
+  function braidKnot(parent) {
+    const drawing = figure(parent, '8の字結び目を組みひもで', 'The figure-eight knot as a braid',
+      '3本のひもで、σ1 と σ2⁻¹ の交差を2回くり返した組みひもです。上を通るひもは切れ目なしで、下をくぐるひもに切れ目を入れています。'
+        + 'どのひもも、上と下を交互に通ります。右側の3本の弧で上の端と下の端をつなぐと、下の8の字結び目と同じ結び目になります。',
+      'A braid on three strands that repeats the crossings σ1 and σ2⁻¹ twice. The strand passing over is drawn whole;'
+        + ' the strand passing under has a gap. Every strand passes over and under in turn. Joining the top and bottom ends'
+        + ' with the three arcs on the right gives the same knot as the figure-eight knot below.', 545);
+    const shapes = C.braidFigure();
+    closedRope(drawing, shapes.braid);
+    arrow(drawing, 130, 318, 130, 352);
+    closedRope(drawing, shapes.knot);
+    label(drawing, 130, 28, '3本で2回くり返す', 'Twice on 3 strands');
+    label(drawing, 130, 532, '8の字結び目', 'Figure-eight knot');
+  }
   function add(parent, number) {
     const group = el('div', 'reference-figures', parent);
     if (number === 2) knotTypes(group);
@@ -2361,6 +2488,9 @@ function setupReferenceFigures(ctx) {
     if (number === 19) paracord(group);
     if (number === 20) protection(group);
     if (number === 29) sailing(group);
+    if (number === 32) khipu(group);
+    if (number === 35) braidKnot(group);
+    if (number === 36) warazan(group);
     // A card without a figure keeps no empty frame beside its text.
     if (!group.childElementCount) { group.remove(); return null; }
     return group;
