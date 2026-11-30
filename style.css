@@ -326,12 +326,17 @@ noscript { display: block; padding: 24px; }
   .step-layout > .safety { grid-column: 2; grid-row: 4; align-self: start; }
   .knot-stage { height: min(60dvh, 450px); }
   .number-reason { min-height: 19.5px; }
-  #panel-compare { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); column-gap: 24px; }
+  /* The figures span the rows of "Pick a crossing" and the view controls, and
+     are usually the taller side. The spare height goes to the last row, so
+     the number buttons keep their size when the controls' text changes. */
+  #panel-compare { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); column-gap: 24px;
+    grid-template-rows: auto min-content min-content 1fr; }
   .panels > #panel-compare[hidden] { display: grid !important; }
   .compare-choice { grid-column: 1 / -1; }
-  .compare-figures { position: sticky; top: 10px; grid-column: 1; grid-row: 2 / 4; align-self: start; }
-  #panel-compare .pick-row { grid-column: 2; grid-row: 2; margin-top: 0; }
-  #panel-compare .view-controls { grid-column: 2; grid-row: 3; }
+  .compare-figures { position: sticky; top: 10px; grid-column: 1; grid-row: 2 / 5; align-self: start; }
+  #panel-compare .pick-row { grid-column: 2; grid-row: 2; margin-top: 0; align-self: start; align-content: flex-start; }
+  #panel-compare .pick-row button { align-self: flex-start; }
+  #panel-compare .view-controls { grid-column: 2; grid-row: 3; align-self: start; }
   /* The compare column is narrower than the steps column, so the three
      figure-display switches reflow onto two rows to stay the same shape,
      typography and track as the steps tab instead of being drawn as full-width

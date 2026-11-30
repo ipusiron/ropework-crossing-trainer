@@ -532,6 +532,9 @@ def run(args):
                             page.wait_for_timeout(100)
                             check(key+'/compare-clear',page.evaluate(STEPS_CLEAR,'#panel-compare'),[])
                             page.locator('#reference').click()
+                        if width in (900, 1280):
+                            check_pick_heights(page,key,check)
+                            page.locator('#reference').click()
                         stable_click(page,'#help',key+'/help')
                         issues = page.evaluate(MEASURE)
                         report['layouts'].append({'case':key+'/help','issues':issues})
@@ -584,6 +587,69 @@ def run(args):
                       'unavailable':[item for item in report['engines'] if 'unavailable' in item],
                       'failures':[item for item in report['checks'] if not item['pass']]},ensure_ascii=False))
     return int(report['passed'] != report['total'])
+
+
+# On wide screens the compare figures span two rows beside "Pick a crossing"
+# and the view controls. Rotating changes how many lines the controls' text
+# takes; the number buttons must keep their height all the same.
+PICK_HEIGHTS = r"""() => [...document.querySelectorAll('#panel-compare .pick-row button')]
+  .map(node => Math.round(node.getBoundingClientRect().height * 10) / 10)"""
+
+
+def check_pick_heights(page,key,check):
+    page.locator('#compare').click()
+    page.wait_for_timeout(100)
+    panel = '#panel-compare '
+    page.locator(panel + '[data-preset="front"]').click()
+    page.wait_for_timeout(400)
+    start = page.evaluate(PICK_HEIGHTS)
+    check(key+'/pick-heights/count',len(start),7)
+    check(key+'/pick-heights/even',max(start)-min(start) <= 1)
+    seen = []
+    def record(name):
+        page.wait_for_timeout(60)
+        now = page.evaluate(PICK_HEIGHTS)
+        seen.append({'after':name,'heights':now})
+        return now
+    for name in ['turnLeft','turnLeft','tiltUp','turnRight','tiltDown','tiltDown','turnRight','turnRight']:
+        page.locator(panel + f'[data-turn="{name}"]').click()
+        record(name)
+    stage = page.locator('#panel-compare .compare-figure .knot-stage').first
+    stage.scroll_into_view_if_needed()
+    box = stage.bounding_box()
+    for dx, dy in [(120,0),(-200,0),(0,60),(60,-90),(-40,40)]:
+        cx, cy = box['x']+box['width']/2, box['y']+box['height']/2
+        page.mouse.move(cx,cy)
+        page.mouse.down()
+        page.mouse.move(cx+dx,cy+dy,steps=10)
+        record(f'drag {dx},{dy} (held)')
+        page.mouse.up()
+        record(f'drag {dx},{dy}')
+    for view in ['back','right','above','front']:
+        page.locator(panel + f'[data-preset="{view}"]').click()
+        page.wait_for_timeout(400)
+        record('view '+view)
+    moved = [item for item in seen if any(abs(a-b) > 1 for a, b in zip(item['heights'],start))]
+    check(key+'/pick-heights/steady',{'start':start,'moved':moved},{'start':start,'moved':[]})
+    # The steps tab has the same kind of grid, with the controls on the
+    # figure's side; the step text, tiles and safety note must not stretch.
+    page.locator('#steps').click()
+    page.wait_for_timeout(100)
+    sizes = """() => [...document.querySelectorAll('.step-layout > :not(.figure-column), .sequence-tile')]
+      .map(node => Math.round(node.getBoundingClientRect().height * 10) / 10)"""
+    steps_start = page.evaluate(sizes)
+    steps_moved = []
+    for name in ['turnLeft','tiltUp','turnRight','tiltDown','turnRight']:
+        page.locator('#panel-steps ' + f'[data-turn="{name}"]').click()
+        page.wait_for_timeout(60)
+        now = page.evaluate(sizes)
+        if any(abs(a-b) > 1 for a, b in zip(now,steps_start)): steps_moved.append({'after':name,'heights':now})
+    for view in ['back','right','above','front']:
+        page.locator('#panel-steps ' + f'[data-preset="{view}"]').click()
+        page.wait_for_timeout(400)
+        now = page.evaluate(sizes)
+        if any(abs(a-b) > 1 for a, b in zip(now,steps_start)): steps_moved.append({'after':'view '+view,'heights':now})
+    check(key+'/steps-heights/steady',steps_moved,[])
 
 
 def exercise(page,key,check,stable_click):
