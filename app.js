@@ -2077,12 +2077,13 @@ function setupReferenceFigures(ctx) {
     const captionEn = 'Five sources and knots';
     const descJa = '横に5つの資料、縦に3つの結び、丸印でどの資料がどの結びを載せているかを示します。';
     const descEn = 'Five source columns and three knot rows show which source mentions each knot.';
-    const table = el('table', 'tally-table', figureNode);
+    const scroller = el('div', 'tally-scroller', figureNode);
+    const table = el('table', 'tally-table', scroller);
     table.setAttribute('aria-labelledby', id + '-caption');
     const caption = el('caption', '', table);
     caption.id = id + '-caption';
-    // Column headers use digits only so the table fits a 320 px viewport.
-    // The source names appear in the caption / description instead.
+    // Column headers show the short source name so no numbered legend is needed.
+    // The full source titles stay in the sources list below the card.
     const columns = [
       ['沼津', 'Numazu'], ['横浜', 'Yokohama'], ['藤沢', 'Fujisawa'],
       ['神奈川', 'Kanagawa'], ['ポートランド', 'Portland']
@@ -2097,12 +2098,10 @@ function setupReferenceFigures(ctx) {
     const corner = el('th', '', headRow);
     corner.setAttribute('scope', 'col');
     bind(corner, '結び', 'Knot');
-    columns.forEach((pair, index) => {
+    columns.forEach(pair => {
       const th = el('th', '', headRow);
       th.setAttribute('scope', 'col');
-      th.textContent = String(index + 1);
-      bindings.push(() => th.setAttribute('aria-label',
-        (index + 1) + '. ' + (getLang() === 'en' ? pair[1] : pair[0])));
+      bind(th, pair[0], pair[1]);
     });
     const tbody = el('tbody', '', table);
     rows.forEach(row => {
@@ -2120,12 +2119,9 @@ function setupReferenceFigures(ctx) {
         });
       });
     });
-    // Legend tying column numbers to source names for sighted readers.
-    const legend = el('ol', 'tally-legend', figureNode);
-    columns.forEach((pair, index) => {
-      const li = el('li', '', legend);
-      bind(li, (index + 1) + '. ' + pair[0], (index + 1) + '. ' + pair[1]);
-    });
+    // Short key for the ○/× marks, placed below the table.
+    const key = el('p', 'tally-key', figureNode);
+    bind(key, '○＝資料に載っている、×＝載っていない', '○ means the source lists it; × means it does not.');
     bindings.push(() => {
       const english = getLang() === 'en';
       text(caption, english ? captionEn : captionJa);
