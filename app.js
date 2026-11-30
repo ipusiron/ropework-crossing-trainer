@@ -1642,12 +1642,16 @@ function setupReferenceFigures(ctx) {
     return bind(svg('text', { x, y, class: 'ref-label', 'text-anchor': 'middle',
       'font-family': "Meiryo, 'Yu Gothic', sans-serif" }, parent), ja, en);
   }
-  function leader(parent, d, x, y) {
+  function leader(parent, d, x, y, deep = false) {
+    // A white ring sets the dot off from the rope under it; the leader runs
+    // over the ring into the dot so the two read as one mark. `deep` picks a
+    // dark dot for the mid-tone blue and orange ropes of the term tiles.
+    svg('circle', { cx: x, cy: y, r: 5.5, class: 'ref-dot-halo' }, parent);
     // Always drive the leader all the way to the dot so a stray hand-set gap
     // between the last waypoint and the point it labels never slips in.
     const line = path(parent, `${d}L${x} ${y}`, 'ref-leader');
     line.setAttribute('data-anchor-leader', '');
-    const dot = svg('circle', { cx: x, cy: y, r: 3.5, class: 'ref-dot' }, parent);
+    const dot = svg('circle', { cx: x, cy: y, r: 3.5, class: deep ? 'ref-dot ref-dot-deep' : 'ref-dot' }, parent);
     dot.setAttribute('data-anchor-dot', '');
     return line;
   }
@@ -1656,7 +1660,7 @@ function setupReferenceFigures(ctx) {
     const bx = x2 - 10 * ux, by = y2 - 10 * uy;
     path(parent, `M${x1} ${y1}L${bx} ${by}`, 'ref-leader');
     const points = `${x2},${y2} ${bx - 5 * uy},${by + 5 * ux} ${bx + 5 * uy},${by - 5 * ux}`;
-    svg('polygon', { points, class: 'ref-dot' }, parent);
+    svg('polygon', { points, class: 'ref-arrowhead' }, parent);
   }
   function parts(parent, patterned = false) {
     const drawing = figure(parent, '固定端と動端', 'Standing part and working end',
@@ -1664,8 +1668,17 @@ function setupReferenceFigures(ctx) {
       'The standing part is the long section; the working end is the tip moved while tying.');
     rope(drawing, 'M25 92C65 92 88 92 112 115S177 150 225 140');
     if (patterned) {
-      for (let x = 153; x <= 209; x += 14) path(drawing, `M${x} 138l-3 10`, 'ref-stripe');
-      svg('polygon', { points: '220,131 238,137 223,149', class: 'ref-dot' }, drawing);
+      // Stripes run across the last curve of the rope and stay inside it.
+      const curve = [[112, 115], [136, 138], [177, 150], [225, 140]];
+      const at = (t, axis) => (1 - t) ** 3 * curve[0][axis] + 3 * (1 - t) ** 2 * t * curve[1][axis]
+        + 3 * (1 - t) * t * t * curve[2][axis] + t ** 3 * curve[3][axis];
+      for (let t = .45; t < .9; t += .1) {
+        const x = at(t, 0), y = at(t, 1), dx = at(t + .01, 0) - x, dy = at(t + .01, 1) - y;
+        const size = Math.hypot(dx, dy), nx = -dy / size * 3, ny = dx / size * 3;
+        path(drawing, `M${(x - nx).toFixed(1)} ${(y - ny).toFixed(1)}L${(x + nx).toFixed(1)} ${(y + ny).toFixed(1)}`,
+          'ref-rope-stripe');
+      }
+      svg('polygon', { points: '220,131 238,137 223,149', class: 'ref-arrowhead' }, drawing);
     }
     label(drawing, 85, 31, '固定端', 'Standing part');
     leader(drawing, 'M85 43V80', 85, 95);
@@ -1775,7 +1788,7 @@ function setupReferenceFigures(ctx) {
       '錠は、開ける動きを物理的に止めます。', 'A lock physically blocks opening.');
     path(block, 'M99 114V91A31 31 0 0 1 161 91V114', 'ref-shape');
     svg('rect', { x: 84, y: 109, width: 92, height: 67, rx: 8, class: 'ref-block' }, block);
-    svg('circle', { cx: 130, cy: 137, r: 7, class: 'ref-dot' }, block);
+    svg('circle', { cx: 130, cy: 137, r: 7, class: 'ref-arrowhead' }, block);
     path(block, 'M130 141V156', 'ref-leader');
     label(block, 130, 30, '止める', 'Block');
     label(block, 130, 217, '錠', 'Lock');
@@ -1802,7 +1815,7 @@ function setupReferenceFigures(ctx) {
     // The rope's label sits above its upper end; the leader drops down the
     // open left margin and meets the rope from the side.
     label(drawing, 68, 64, 'bowline（綱）', 'Bowline (rope)');
-    leader(drawing, 'M30 72V118', 59.5, 118);
+    leader(drawing, 'M30 72V118', 59.5, 118, true);
     // The sail's leader comes in from the right and ends inside the sail.
     label(drawing, 272, 136, '帆', 'Sail');
     leader(drawing, 'M249 130', 185, 130);
@@ -1849,7 +1862,7 @@ function setupReferenceFigures(ctx) {
         if (p.role !== 'working') continue;
         const dx = next.x - p.x, dy = next.y - p.y, size = Math.hypot(dx, dy) || 1;
         path(scene, `M${p.x - dy / size * 3} ${p.y + dx / size * 3}`
-          + `L${p.x + dy / size * 3} ${p.y - dx / size * 3}`, 'ref-stripe');
+          + `L${p.x + dy / size * 3} ${p.y - dx / size * 3}`, 'ref-rope-stripe');
       }
     }
     const tip = points.at(-1), previous = C.atLength(points, tip.len - 14);
@@ -2018,7 +2031,7 @@ function setupReferenceFigures(ctx) {
     target = { x: target.x + (lastX - target.x) / reach * inset, y: target.y + (lastY - target.y) / reach * inset };
     const name = label(drawing, ...entry.nameAt, ...entry.label);
     const d = entry.via.map(([x, y], index) => `${index ? 'L' : 'M'}${x} ${y}`).join(' ');
-    const line = leader(drawing, d, target.x, target.y);
+    const line = leader(drawing, d, target.x, target.y, true);
     // Shift the leader's start to the nearest edge of the label's bbox so the
     // start-tolerance check does not depend on font metrics (which differ
     // between Chrome and Firefox). Runs on every language change via the

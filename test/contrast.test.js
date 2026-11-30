@@ -46,4 +46,17 @@ for (const theme of ['light', 'dark']) test(`${theme}: text, controls and crossi
   for (const rope of ['--rope-standing', '--rope-working']) {
     assert.ok(ratio(values['--rope-outline'], values[rope]) >= 3, `outline/${rope}`);
   }
+  // Reference figures: the dots and the stripes stand apart from the rope
+  // they sit on, in the figures' own blue and in the step-diagram colours of
+  // the term tiles and the orange rope of card 29.
+  assert.ok(ratio(values['--ref-dot'], values['--ref-rope']) >= 3, '--ref-dot/--ref-rope');
+  assert.ok(ratio(values['--ref-stripe'], values['--ref-rope']) >= 3, '--ref-stripe/--ref-rope');
+  for (const rope of ['--rope-standing', '--rope-working']) {
+    assert.ok(ratio(values['--ref-dot-deep'], values[rope]) >= 3, `--ref-dot-deep/${rope}`);
+    assert.ok(ratio(values['--ref-stripe'], values[rope]) >= 3, `--ref-stripe/${rope}`);
+  }
+  // Card 6 and 13 colour the letters A and B like their ropes.
+  for (const letter of ['--accent', '--focus']) {
+    assert.ok(ratio(values[letter], values['--panel']) >= 4.5, `${letter}/--panel (rope letters)`);
+  }
 });

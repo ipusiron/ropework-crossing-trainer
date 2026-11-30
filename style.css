@@ -374,6 +374,14 @@ noscript { display: block; padding: 24px; }
   --figure-ink: #172f42;
   --figure-muted: #526573;
   --figure-warning: #b02b39;
+  /* Reference figures: a blue rope with an outline, light stripes on it, and
+     orange dots, each at least 3:1 against the rope. Ropes in the step-diagram
+     colours (term tiles, card 29) take the dark dot instead. */
+  --ref-rope: #1d6a9a;
+  --ref-stripe: #f4f8fb;
+  --ref-dot: #ffad5e;
+  --ref-dot-deep: #0b2a40;
+  --ref-halo: #ffffff;
 }
 :root[data-theme="dark"] {
   --figure-bg: #172330;
@@ -387,6 +395,11 @@ noscript { display: block; padding: 24px; }
   --figure-ink: #eff7ff;
   --figure-muted: #bdcbd8;
   --figure-warning: #ff9eaa;
+  --ref-rope: #1d6a9a;
+  --ref-stripe: #f4f8fb;
+  --ref-dot: #ffb76b;
+  --ref-dot-deep: #0b2a40;
+  --ref-halo: #ffffff;
 }
 .knot-stage {
   position: relative;
@@ -810,9 +823,11 @@ noscript { display: block; padding: 24px; }
   stroke-linecap: round;
   stroke-linejoin: round;
   }
-.ref-rope { stroke: var(--ink); stroke-width: 10; }
-.ref-core { stroke: var(--accent); stroke-width: 6; }
-.ref-highlight { stroke: var(--focus); }
+.ref-rope { stroke: var(--rope-outline); stroke-width: 10; }
+.ref-core { stroke: var(--ref-rope); stroke-width: 6; }
+.ref-highlight { stroke: var(--rope-working); }
+.ref-rope-stripe { fill: none; stroke: var(--ref-stripe); stroke-width: 2; }
+#panel-reference .rope-stripe { stroke: var(--ref-stripe); }
 .ref-gap { fill: none; stroke: var(--panel); stroke-width: 20; stroke-linecap: butt; }
 /* Leader lines use a neutral grey distinct from the rope's ink colour so the
    two never blend together. Light theme: medium grey; dark theme: light grey. */
@@ -835,9 +850,12 @@ noscript { display: block; padding: 24px; }
 .ref-leader { fill: none; stroke: #6b7580; stroke-width: 1.8; }
 :root[data-theme="dark"] .ref-leader { stroke: #c7cfd6; }
 .ref-label { fill: var(--ink); font-size: 18px; }
-.ref-dot { fill: var(--ink); stroke: var(--panel); stroke-width: 2; paint-order: stroke fill; }
+.ref-dot { fill: var(--ref-dot); }
+.ref-dot-deep { fill: var(--ref-dot-deep); }
+.ref-dot-halo { fill: var(--ref-halo); }
+.ref-arrowhead { fill: var(--ink); stroke: var(--panel); stroke-width: 2; paint-order: stroke fill; }
 .ref-shape { fill: none; stroke: var(--ink); stroke-width: 3; }
-.ref-dashed { fill: none; stroke: var(--accent); stroke-width: 6; stroke-dasharray: 6 6; }
+.ref-dashed { fill: none; stroke: var(--ref-rope); stroke-width: 6; stroke-dasharray: 6 6; }
 .ref-stripe { fill: none; stroke: var(--ink); stroke-width: 2; }
 .ref-block, .ref-sail { fill: var(--soft); stroke: var(--ink); stroke-width: 2; }
 .ref-paper { fill: none; stroke: var(--ink); stroke-width: 4; }
