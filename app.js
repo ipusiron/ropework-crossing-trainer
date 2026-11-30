@@ -1710,17 +1710,27 @@ function setupReferenceFigures(ctx) {
     label(block, 130, 217, '錠', 'Lock');
   }
   function sailing(parent) {
+    // Side view of a square-rigged ship. The bowline rope runs from the
+    // weather leech (the sail's windward edge) forward toward the bow.
     const drawing = figure(parent, '帆船の綱としてのbowline', 'Bowline as a ship’s rope',
-      '帆船の綱のイメージです。bowlineは、もとは帆船の綱の名前でした。',
-      'An illustration of a sailing ship’s rope. Bowline originally named a line on a sailing ship.', 280);
-    path(drawing, 'M166 53V193M151 67H186', 'ref-shape');
-    path(drawing, 'M78 69H162V174L78 147Z', 'ref-sail');
-    path(drawing, 'M39 198H232L208 225H66Z', 'ref-block');
-    rope(drawing, 'M78 113L48 191', true);
-    label(drawing, 130, 28, '帆', 'Sail');
-    leader(drawing, 'M103 39L78 57', 78, 69);
-    label(drawing, 130, 265, 'bowline（綱）', 'Bowline (rope)');
-    leader(drawing, 'M57 244H25V160H49', 60, 160);
+      '横帆の船を横から描いた図です。帆の風上側のふちから、船首の方へ伸びる1本の綱を、色を変えて示します。この綱がbowlineです。結びそのものは描いていません。',
+      'A side view of a square-rigged ship. A single rope — the bowline — runs from the sail’s windward edge toward the bow; the knot itself is not drawn.', 240);
+    drawing.setAttribute('viewBox', '0 0 300 240');
+    // Hull along the bottom.
+    path(drawing, 'M40 190H260L230 215H70Z', 'ref-block');
+    // Mast going up from the deck.
+    path(drawing, 'M150 40V190', 'ref-shape');
+    // Yard (horizontal spar) across the mast.
+    path(drawing, 'M75 70H225', 'ref-shape');
+    // Square sail hanging from the yard.
+    path(drawing, 'M80 72H220L205 150H95Z', 'ref-sail');
+    // Bowline: from the sail's leading (left) edge forward to the bow (left).
+    rope(drawing, 'M82 72C55 90 45 150 55 185', true);
+    label(drawing, 150, 28, '横帆の船', 'Square-rigged ship');
+    leader(drawing, 'M250 28L225 50', 225, 60);
+    label(drawing, 250, 18, '帆', 'Sail');
+    label(drawing, 230, 228, 'bowline（綱）', 'Bowline (rope)');
+    leader(drawing, 'M165 220L80 150', 80, 150);
   }
   function drawBowline(drawing, position, transform, from = 1) {
     const frame = C.build(D.get('bowline'), { position });
