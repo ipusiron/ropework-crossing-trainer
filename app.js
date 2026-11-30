@@ -1290,7 +1290,7 @@ function setupPanels(ctx) {
       label('span', 'card-title', cardSummary, card.key + 'Title');
       label('span', 'card-line', cardSummary, card.key + 'Line');
       const body = el('div', 'card-body', cardNode);
-      if (card.number !== 1) referenceFigures.add(body, card.number);
+      const figures = card.number !== 1 && referenceFigures.add(body, card.number);
       const bodyData = M.ja[card.key + 'Body'];
       bodyData.forEach((block, index) => {
         if (card.number === 1 && block.type === 'term') return;
@@ -1314,6 +1314,11 @@ function setupPanels(ctx) {
           sentenceBlock(body, lang => M.t(card.key + 'Body', {}, lang)[index].sentences, 'panel-prose card-paragraph');
         }
       });
+      // One figure floats beside the text; two or more go below the text in a row.
+      if (figures && figures.querySelectorAll(':scope > figure:not(.ref-combinations)').length > 1) {
+        figures.classList.add('is-multi');
+        body.append(figures);
+      }
       if (card.number === 1) referenceFigures.addTerms(body, card.key + 'Body');
       if (card.number === 8 || card.number === 9) {
         const shape = card.number === 8 ? 'cowboy' : 'reversed-loop';
@@ -1510,7 +1515,7 @@ function setupReferenceFigures(ctx) {
       author: 'Bernard Spragg. NZ', page: 'https://commons.wikimedia.org/wiki/File:The_mooring_rope._(16291085142).jpg',
       licence: CC0, resized: false },
     manila: { src: 'img/card17-manila.jpg', width: 800, height: 667,
-      label: ['マニラ麻', 'Manila'],
+      label: ['マニラ麻', 'Manila hemp'],
       alt: ['茶色のマニラロープの束と、荷札2枚の写真です。', 'Coils of brown manila rope with two tags.'],
       author: 'Ditlev Petersen', page: 'https://commons.wikimedia.org/wiki/File:Manilavarer.jpg', licence: BY_SA_30, resized: true }
   };
@@ -1547,7 +1552,7 @@ function setupReferenceFigures(ctx) {
   }
   function photoPending(parent, label, message) {
     const item = el('figure', 'reference-figure reference-photo', parent);
-    bind(el('p', 'reference-photo-pending', item), ...message);
+    bind(el('p', '', el('div', 'reference-photo-pending', item)), ...message);
     const caption = el('figcaption', '', item);
     bind(el('span', 'reference-photo-label', caption), ...label);
     return item;
