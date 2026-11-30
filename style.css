@@ -631,6 +631,19 @@ noscript { display: block; padding: 24px; }
 .card-body {
   padding: 0 .75rem .75rem;
   }
+/* At wider viewports, float the figure block to the left so the body text
+   wraps on its right, reclaiming the whitespace that previously sat on both
+   sides of a centred figure. Sources stay full width. */
+@media (min-width: 720px) {
+  .card-body > .reference-figures {
+    float: left;
+    width: 340px;
+    margin-right: 1rem;
+    margin-block: 0 .75rem;
+    }
+  .card-body::after { content: ''; display: block; clear: both; }
+  .card-body > .card-sources { clear: both; }
+  }
 .card-paragraph {
   margin-block: .75rem;
   }
