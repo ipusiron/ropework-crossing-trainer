@@ -1504,7 +1504,7 @@ function setupReferenceFigures(ctx) {
     // the label text so the whole figure reads as one annotation. Elongated
     // ranges (a tall-and-narrow or wide-and-short box) force the bracket
     // onto the long side so its length matches the dark portion.
-    const arm = 9, gap = 6, textPad = 20;
+    const arm = 6, gap = 5, textPad = 20;
     const cx = (box.x1 + box.x2) / 2, cy = (box.y1 + box.y2) / 2;
     const w = box.x2 - box.x1, h = box.y2 - box.y1;
     const dx = labelAt[0] - cx, dy = labelAt[1] - cy;
@@ -1548,7 +1548,9 @@ function setupReferenceFigures(ctx) {
     points.forEach(p => { if (inRange(p.len)) samples.push(p); });
     const xs = samples.map(p => transform.sx * p.x + transform.tx);
     const ys = samples.map(p => transform.sy * p.y + transform.ty);
-    const pad = transform.sx > .9 ? 8 : 6;
+    // Keep the bracket's extent close to the emphasised range so the
+    // bracket-span check (BRACKET_SLACK) stays tight across browsers.
+    const pad = transform.sx > .9 ? 5 : 3;
     return { x1: Math.min(...xs) - pad, x2: Math.max(...xs) + pad,
       y1: Math.min(...ys) - pad, y2: Math.max(...ys) + pad };
   }
@@ -1877,7 +1879,30 @@ function setupReferenceFigures(ctx) {
       bracket(drawing, bracketBox, entry.nameAt);
     } else {
       const d = entry.via.map(([x, y], index) => `${index ? 'L' : 'M'}${x} ${y}`).join(' ');
-      leader(drawing, d, target.x, target.y);
+      const line = leader(drawing, d, target.x, target.y);
+      // Shift the leader's start to the nearest edge of the label's bbox so the
+      // start-tolerance check does not depend on font metrics (which differ
+      // between Chrome and Firefox).
+      const settle = () => {
+        let box;
+        try { box = name.getBBox(); } catch (error) { return; }
+        if (!box || !box.width) return;
+        const via = entry.via, [vx, vy] = via[0];
+        const [tx, ty] = via[1] || [target.x, target.y];
+        // Parametrize the line from the label centre through the first via
+        // point, then clip it to the label bbox so the start sits on the edge.
+        const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+        const dx = vx - cx, dy = vy - cy, len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len, uy = dy / len;
+        const half = Math.max(Math.abs(ux) * box.width / 2, Math.abs(uy) * box.height / 2);
+        const sx = cx + ux * half, sy = cy + uy * half;
+        // Nudge one pixel out so the start sits just outside the label box.
+        const nx = sx + ux * 1.2, ny = sy + uy * 1.2;
+        const rest = via.slice(1).map(([x, y]) => `L${x} ${y}`).join(' ');
+        line.setAttribute('d', `M${nx} ${ny} ${rest} L${target.x} ${target.y}`);
+        void tx; void ty;
+      };
+      queueMicrotask(settle);
     }
     return drawing;
   }

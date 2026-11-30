@@ -18,9 +18,10 @@ TERM_CHECK = r"""() => {
   if (!rows.length) return {rows:0, issues};
   const STROKE_BUFFER = 5;              // shrink so stroke halos and font-ascent differences don't trigger false positives
 
-  const LEADER_START_TOLERANCE = 18;    // typical typographic gap between text and leader
+  const LEADER_START_TOLERANCE = 3;     // leader must start right at the label edge
   const DOT_TOLERANCE = 3;              // leader tip to dot centre
-  const BRACKET_SLACK = 0.35;           // allow stroke/pad on top of range bbox
+  const BRACKET_SLACK = 0.25;           // allow stroke/pad on top of range bbox
+  const LEADER_CROSS_ROPE_PAD = 6;      // distance beyond endpoints exempt from the rope-cross check
   function shrink(rect, px) {
     return {left: rect.left + px, right: rect.right - px, top: rect.top + px, bottom: rect.bottom - px};
   }
@@ -97,7 +98,9 @@ TERM_CHECK = r"""() => {
       });
       if (!nearDot) issues.push({term, type: 'leader-end-off-dot'});
     }
-    // Bracket's long dimension should track the highlighted range within BRACKET_SLACK.
+    // Bracket's long side should track the highlighted range along the SAME axis
+    // (both widths or both heights) within BRACKET_SLACK. The bracket's short
+    // side is a fixed arm length and is not a span claim, so skip it.
     for (const shape of bracketShapes) {
       const br = shape.getBoundingClientRect();
       if (!highlightRopes.length) continue;
@@ -109,7 +112,8 @@ TERM_CHECK = r"""() => {
       }
       const bw = br.right - br.left, bh = br.bottom - br.top;
       const hw = hx2 - hx1, hh = hy2 - hy1;
-      const longB = Math.max(bw, bh), longH = Math.max(hw, hh);
+      const horizontal = bw >= bh;
+      const longB = horizontal ? bw : bh, longH = horizontal ? hw : hh;
       if (longH > 0 && Math.abs(longB - longH) / longH > BRACKET_SLACK) {
         issues.push({term, type: 'bracket-span-mismatch',
           bracket: Math.round(longB), highlight: Math.round(longH)});
