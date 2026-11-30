@@ -743,7 +743,10 @@ noscript { display: block; padding: 24px; }
 .ref-core { stroke: var(--accent); stroke-width: 6; }
 .ref-highlight { stroke: var(--focus); }
 .ref-gap { fill: none; stroke: var(--panel); stroke-width: 20; stroke-linecap: butt; }
-.ref-leader { fill: none; stroke: var(--muted); stroke-width: 1.8; }
+/* Leader lines use a neutral grey distinct from the rope's ink colour so the
+   two never blend together. Light theme: medium grey; dark theme: light grey. */
+.ref-leader { fill: none; stroke: #6b7580; stroke-width: 1.8; }
+:root[data-theme="dark"] .ref-leader { stroke: #c7cfd6; }
 .ref-label { fill: var(--ink); font-size: 18px; }
 .ref-dot { fill: var(--ink); stroke: var(--panel); stroke-width: 2; paint-order: stroke fill; }
 .ref-shape { fill: none; stroke: var(--ink); stroke-width: 3; }

@@ -2000,12 +2000,15 @@ function setupReferenceFigures(ctx) {
   function compareShapes(parent) {
     const twoForms = figure(parent, '2つの形を並べる', 'Two forms side by side',
       '標準のもやい結びとカウボーイ・ボーラインを左右に並べます。',
-      'The standard bowline and the cowboy bowline are placed side by side.', 320);
-    drawBowline(twoForms, 4, 'translate(-20 0) scale(.5)');
-    drawBowline(twoForms, 4, 'translate(120 0) scale(.5)');
-    label(twoForms, 65, 30, '標準', 'Standard');
-    label(twoForms, 195, 30, 'カウボーイ', 'Cowboy');
-    label(twoForms, 130, 300, '余りの位置が違う', 'Tail position differs');
+      'The standard bowline and the cowboy bowline are placed side by side.', 340);
+    // Widen the viewBox so the right figure never gets clipped and labels
+    // sit above the ropes with a clear margin.
+    twoForms.setAttribute('viewBox', '0 0 300 340');
+    drawBowline(twoForms, 4, 'translate(-20 30) scale(.5)');
+    drawBowline(twoForms, 4, 'translate(140 30) scale(.5)');
+    label(twoForms, 65, 22, '標準', 'Standard');
+    label(twoForms, 225, 22, 'カウボーイ', 'Cowboy');
+    label(twoForms, 150, 320, '余りの位置が違う', 'Tail position differs');
   }
   function twistShapes(parent) {
     const twist = figure(parent, '2通りのひねり', 'Two twists',
@@ -2098,19 +2101,19 @@ function setupReferenceFigures(ctx) {
     });
   }
   function checklist(parent) {
-    const list = figure(parent, 'チェックの3行', 'Three checks',
-      '目で見る、手でさわる、相手にも見てもらう。目の記号を1つ添えます。',
-      'Look, feel, and ask the partner to look too. One eye mark is added.', 240);
+    const list = figure(parent, '確かめ方の2行', 'Two checks',
+      '目で見る、手でさわる。目の記号は、チェック欄の外の左上に置きます。',
+      'Look with eyes, then feel with hands. The eye mark sits above the list.', 220);
+    // Eye mark above the checklist so it never overlaps the text.
+    path(list, 'M35 30C25 40 25 55 35 65C45 55 45 40 35 30Z', 'ref-shape');
+    svg('circle', { cx: 35, cy: 48, r: 4, class: 'ref-dot' }, list);
     const lines = [['① 目で見る', '1. Look with your eyes'],
-      ['② 手でさわる', '2. Feel with your hands'],
-      ['③ 相手にも見てもらう', '3. Have your partner look']];
+      ['② 手でさわる', '2. Feel with your hands']];
     lines.forEach(([ja, en], index) => {
-      const y = 60 + index * 50;
-      svg('rect', { x: 30, y, width: 20, height: 20, class: 'ref-shape' }, list);
-      label(list, 150, y + 15, ja, en);
+      const y = 100 + index * 55;
+      svg('rect', { x: 60, y, width: 22, height: 22, class: 'ref-shape' }, list);
+      label(list, 165, y + 16, ja, en);
     });
-    path(list, 'M220 70C205 80 205 100 220 110C235 100 235 80 220 70Z', 'ref-shape');
-    svg('circle', { cx: 220, cy: 90, r: 4, class: 'ref-dot' }, list);
   }
   function tallyTable(parent) {
     const figureNode = el('figure', 'reference-figure reference-tally', parent);
