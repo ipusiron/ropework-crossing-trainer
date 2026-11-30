@@ -2323,24 +2323,8 @@ function setupReferenceFigures(ctx) {
     [photos.nylon, photos.polyester, photos.manila].forEach(photo => photoFigure(parent, photo));
   }
   function damage(parent) {
-    const row = figure(parent, 'ロープの傷み', 'Signs of damage',
-      '1本のロープの上の4つの傷みと、その下の、ロープから遠ざける物3つの図です。',
-      'Four signs of damage along one rope, with three things to keep away from it below.', 240);
-    rope(row, 'M30 100L230 100');
-    const marks = [['① つや', '1. Shine'], ['② 太さの変化', '2. Thickness'],
-      ['③ 芯が見える', '3. Core shown'], ['④ けば立ち', '4. Fuzz']];
-    marks.forEach(([ja, en], index) => {
-      const x = 50 + index * 50;
-      svg('circle', { cx: x, cy: 100, r: 10, class: 'ref-shape' }, row);
-      label(row, x, 140, ja, en);
-    });
-    const avoid = [['電池と油', 'Batteries'], ['踏む', 'Stepping'], ['日ざし', 'Sunlight']];
-    avoid.forEach(([ja, en], index) => {
-      const x = 60 + index * 70;
-      svg('rect', { x: x - 15, y: 172, width: 30, height: 30, class: 'ref-paper' }, row);
-      path(row, `M${x - 15} 172L${x + 15} 202M${x - 15} 202L${x + 15} 172`, 'ref-leader');
-      label(row, x, 230, ja, en);
-    });
+    // The rope itself shows the damage; what to keep away from it is in the text.
+    photoFigure(parent, photos.damage);
   }
   function paracord(parent) {
     const slice = figure(parent, 'パラコードの切り口', 'Cross-section of paracord',
