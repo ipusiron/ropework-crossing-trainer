@@ -1498,7 +1498,68 @@ function setupReferenceFigures(ctx) {
   const BY_SA_25 = ['CC BY-SA 2.5', 'https://creativecommons.org/licenses/by-sa/2.5/'];
   const BY_SA_30 = ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'];
   const CC0 = ['CC0 1.0', 'https://creativecommons.org/publicdomain/zero/1.0/'];
+  // Public-domain files have no licence deed, so the link goes to the file page.
+  const publicDomain = page => [['パブリックドメイン', 'Public domain'], page];
   const photos = {
+    hitch: { src: 'img/card2-hitch.jpg', width: 800, height: 533,
+      label: ['ヒッチ', 'Hitch'],
+      alt: ['白い背景で、木の丸棒に青いロープを巻き結び（クローブ・ヒッチ）で結んだ写真です。',
+        'A blue rope tied around a wooden rod with a clove hitch, on a white background.'],
+      detail: ['木の丸棒に、ロープを巻き結びで結び付けた写真です。', 'A rope tied around a wooden rod with a clove hitch.'],
+      author: 'USCG PTC Developer', page: 'https://commons.wikimedia.org/wiki/File:Clove_Hitch_-_ABoK_11_-_USCG.jpg',
+      licence: CC0, resized: false },
+    bend: { src: 'img/card2-bend.jpg', width: 800, height: 600,
+      label: ['ベンド', 'Bend'],
+      alt: ['赤と緑の2本のロープを、シート・ベンドでつないだ写真です。', 'A red rope and a green rope joined with a sheet bend.'],
+      detail: ['赤と緑の2本のロープを、シート・ベンドでつないだ写真です。', 'Two ropes, red and green, joined with a sheet bend.'],
+      author: 'Markus Bärlocher', page: 'https://commons.wikimedia.org/wiki/File:Schotstek_rechts.jpg',
+      licence: publicDomain('https://commons.wikimedia.org/wiki/File:Schotstek_rechts.jpg'), resized: false },
+    loopKnot: { src: 'img/card2-loop.jpg', width: 800, height: 600,
+      label: ['ループノット', 'Loop knot'],
+      alt: ['赤いロープの先に、もやい結びで大きさの変わらない輪を作った写真です。',
+        'A fixed loop tied at the end of a red rope with a bowline.'],
+      detail: ['ロープの先に、もやい結びで大きさの変わらない輪を作った写真です。',
+        'A bowline forms a loop of fixed size at the end of a rope.'],
+      author: 'Markus Bärlocher', page: 'https://commons.wikimedia.org/wiki/File:Palstek_innen.jpg',
+      licence: publicDomain('https://commons.wikimedia.org/wiki/File:Palstek_innen.jpg'), resized: false },
+    laid: { src: 'img/card3-laid.jpg', width: 800, height: 791,
+      label: ['撚り索', 'Laid rope'],
+      alt: ['白い背景に置いた、3本のよりを合わせた麻色の撚りロープ（3つより）の写真です。',
+        'A hemp-coloured three-strand laid rope on a white background.'],
+      detail: ['3本のよりを合わせた、3つよりのロープです。', 'Three strands twisted together into a three-strand rope.'],
+      author: 'The Metropolitan Museum of Art', page: 'https://commons.wikimedia.org/wiki/File:Rope_MET_DP228247.jpg',
+      licence: CC0, resized: false },
+    braid: { src: 'img/card3-braid.jpg', width: 800, height: 331,
+      label: ['編索', 'Braided rope'],
+      alt: ['銀色の繊維を交互に組んだ組みロープ（中空の組み）の接写です。',
+        'A close-up of a hollow braided rope; silver fibres cross over and under each other.'],
+      detail: ['繊維の束を、交互に上下させて組んだロープです。', 'Bundles of fibre cross over and under each other in turn.'],
+      author: 'Justsail', page: 'https://commons.wikimedia.org/wiki/File:LIROS_Dyneema_hollow.jpg',
+      licence: BY_SA_30, resized: true },
+    kernmantle: { src: 'img/card3-kernmantle.jpg', width: 800, height: 732,
+      label: ['カーンマントル', 'Kernmantle'],
+      alt: ['カーンマントルのロープの切り口の写真です。色の付いた外皮の中に、白い芯が詰まっています。',
+        'The cut end of a kernmantle rope: a coloured sheath around a packed white core.'],
+      detail: ['切り口を見ると、色の付いた外皮の中に白い芯が詰まっています。',
+        'At the cut end, a white core fills the coloured sheath.'],
+      author: 'David J. Fred',
+      page: 'https://commons.wikimedia.org/wiki/File:Kernmantle_climbing_rope_dynamic_Sterling_10.7mm_cut_end.jpg',
+      licence: BY_SA_30, resized: true },
+    damage: { src: 'img/card18-damage.jpg', width: 800, height: 450,
+      label: ['傷んだロープ', 'Damaged rope'],
+      alt: ['橙色の3つよりロープの表面がすり切れ、繊維が毛羽立っている所の接写です。',
+        'A close-up of an orange three-strand rope whose surface is worn and fuzzy with broken fibres.'],
+      detail: ['表面の繊維がすり切れて、毛羽立ったロープです。', 'The surface fibres are worn through and stand up as fuzz.'],
+      author: 'Wynand van Poortvliet', page: 'https://commons.wikimedia.org/wiki/File:Frayed_rope_(Unsplash).jpg',
+      licence: CC0, resized: false },
+    paracord: { src: 'img/card19-paracord.jpg', width: 800, height: 742,
+      label: ['外皮と芯の糸', 'Sheath and inner yarns'],
+      alt: ['パラコード（550コード）の外皮の先から、芯の糸7本を引き出して広げた写真です。',
+        'Paracord (550 cord) with its seven inner yarns pulled out of the sheath and spread apart.'],
+      detail: ['外の編んだ皮の先から、中の芯の糸7本を引き出しています。',
+        'The seven inner yarns are pulled out from the end of the braided sheath.'],
+      author: 'Rawkhopper', page: 'https://commons.wikimedia.org/wiki/File:MIL-C-5040_Type_III_550_Paracord.jpg',
+      licence: BY_SA_30, resized: true },
     bowlineUnfinished: { src: 'img/card14-bowline-unfinished.jpg', width: 800, height: 681,
       label: ['結びかけ', 'Partly tied'],
       alt: ['白いロープで、もやい結びを結んでいる途中の写真です。動端が固定端の後ろを回ったところで、まだ小さなループへ戻していません。',
@@ -1541,15 +1602,26 @@ function setupReferenceFigures(ctx) {
     bindings.push(() => img.setAttribute('alt', photo.alt[getLang() === 'en' ? 1 : 0]));
     const caption = el('figcaption', '', item);
     bind(el('span', 'reference-photo-label', caption), ...photo.label);
-    // "Photo: author, Wikimedia Commons, licence", plus "resized" for CC BY-SA.
+    if (photo.detail) {
+      const detail = el('span', 'reference-photo-detail panel-prose', caption);
+      bindings.push(() => {
+        const english = getLang() === 'en';
+        detail.replaceChildren();
+        photo.detail[english ? 1 : 0].split(english ? /(?<=[.!?])\s+/ : /(?<=。)/).filter(Boolean)
+          .forEach(sentence => text(el('span', 'sentence', detail), sentence));
+      });
+    }
+    // "Photo: author, Wikimedia Commons, licence", plus "resized" for CC BY
+    // and CC BY-SA (not for CC0 or the public domain).
     const credit = el('p', 'reference-photo-credit', caption);
     bindings.push(() => {
       const english = getLang() === 'en', comma = english ? ', ' : '、';
+      const [name, href] = photo.licence;
       credit.replaceChildren();
       credit.append((english ? 'Photo: ' : '写真：') + photo.author + comma);
       creditLink(credit, 'Wikimedia Commons', photo.page);
       credit.append(comma);
-      creditLink(credit, photo.licence[0], photo.licence[1]);
+      creditLink(credit, Array.isArray(name) ? name[english ? 1 : 0] : name, href);
       if (photo.resized) credit.append(english ? ', resized' : '、縮小');
     });
     return item;

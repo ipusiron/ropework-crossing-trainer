@@ -12,11 +12,19 @@ Before practical use, take training and have an experienced person check your kn
 
 The code is released under the MIT License ([LICENSE](LICENSE)).
 
-The photos on reference cards 14 and 17 come from Wikimedia Commons and are resized to 800 px wide (not cropped or recoloured).
+The photos on reference cards 2, 3, 14, 17, 18 and 19 come from Wikimedia Commons and are resized to 800 px wide (not cropped or recoloured).
 Each photo stays under its own license.
 
 | File | Shows | Photographer | Original | License |
 |---|---|---|---|---|
+| `img/card2-hitch.jpg` | A rope tied to a wooden rod with a clove hitch | USCG PTC Developer | [File:Clove_Hitch_-_ABoK_11_-_USCG.jpg](https://commons.wikimedia.org/wiki/File:Clove_Hitch_-_ABoK_11_-_USCG.jpg) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `img/card2-bend.jpg` | Two ropes joined with a sheet bend | Markus Bärlocher | [File:Schotstek_rechts.jpg](https://commons.wikimedia.org/wiki/File:Schotstek_rechts.jpg) | [Public domain](https://commons.wikimedia.org/wiki/File:Schotstek_rechts.jpg) |
+| `img/card2-loop.jpg` | A loop tied with a bowline | Markus Bärlocher | [File:Palstek_innen.jpg](https://commons.wikimedia.org/wiki/File:Palstek_innen.jpg) | [Public domain](https://commons.wikimedia.org/wiki/File:Palstek_innen.jpg) |
+| `img/card3-laid.jpg` | A three-strand laid rope | The Metropolitan Museum of Art | [File:Rope_MET_DP228247.jpg](https://commons.wikimedia.org/wiki/File:Rope_MET_DP228247.jpg) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `img/card3-braid.jpg` | A close-up of a hollow braided rope | Justsail | [File:LIROS_Dyneema_hollow.jpg](https://commons.wikimedia.org/wiki/File:LIROS_Dyneema_hollow.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), resized |
+| `img/card3-kernmantle.jpg` | The cut end of a kernmantle rope | David J. Fred | [File:Kernmantle_climbing_rope_dynamic_Sterling_10.7mm_cut_end.jpg](https://commons.wikimedia.org/wiki/File:Kernmantle_climbing_rope_dynamic_Sterling_10.7mm_cut_end.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), resized |
+| `img/card18-damage.jpg` | A three-strand rope with a worn, fuzzy surface | Wynand van Poortvliet | [File:Frayed_rope_(Unsplash).jpg](https://commons.wikimedia.org/wiki/File:Frayed_rope_(Unsplash).jpg) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `img/card19-paracord.jpg` | Paracord with its seven inner yarns pulled out | Rawkhopper | [File:MIL-C-5040_Type_III_550_Paracord.jpg](https://commons.wikimedia.org/wiki/File:MIL-C-5040_Type_III_550_Paracord.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), resized |
 | `img/card14-bowline-unfinished.jpg` | A bowline partly tied | Patricio.lorente | [File:As_de_guia_3.jpg](https://commons.wikimedia.org/wiki/File:As_de_guia_3.jpg) | [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/), resized |
 | `img/card14-bowline-finished.jpg` | A finished bowline | Patricio.lorente | [File:As_de_guia_5.jpg](https://commons.wikimedia.org/wiki/File:As_de_guia_5.jpg) | [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/), resized |
 | `img/card17-nylon.jpg` | Nylon rope | Angelsharum | [File:Nylon_Rope.JPG](https://commons.wikimedia.org/wiki/File:Nylon_Rope.JPG) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), resized |
