@@ -1731,8 +1731,8 @@ function setupReferenceFigures(ctx) {
     label(drawing, 272, 136, '帆', 'Sail');
     leader(drawing, 'M249 130', 185, 130);
   }
-  function drawBowline(drawing, position, transform, from = 1, extend = 0) {
-    const frame = C.build(D.get('bowline'), { position });
+  function drawBowline(drawing, position, transform, from = 1, extend = 0, shape = 'standard') {
+    const frame = C.build(D.get('bowline'), { position, shape });
     const points = frame.points.filter(point => point.u >= from);
     if (extend) {
       // Carry the tail straight on past its tip so that a short tail can be
@@ -2042,21 +2042,21 @@ function setupReferenceFigures(ctx) {
   }
   function compareShapes(parent) {
     const twoForms = figure(parent, '2つの形を並べる', 'Two forms side by side',
-      '標準のもやい結びとカウボーイ・ボーラインを左右に並べます。',
-      'The standard bowline and the cowboy bowline are placed side by side.', 340);
+      '左が標準のもやい結び、右がカウボーイ・ボーラインです。',
+      'The standard bowline on the left, the cowboy bowline on the right.', 340);
     // Widen the viewBox so the right figure never gets clipped and labels
     // sit above the ropes with a clear margin.
     twoForms.setAttribute('viewBox', '0 0 300 340');
     drawBowline(twoForms, 4, 'translate(-20 30) scale(.5)');
-    drawBowline(twoForms, 4, 'translate(140 30) scale(.5)');
+    drawBowline(twoForms, 4, 'translate(140 30) scale(.5)', 1, 0, 'cowboy');
     label(twoForms, 65, 22, '標準', 'Standard');
     label(twoForms, 225, 22, 'カウボーイ', 'Cowboy');
     label(twoForms, 150, 320, '余りの位置が違う', 'Tail position differs');
   }
   function twistShapes(parent) {
     const twist = figure(parent, '2通りのひねり', 'Two twists',
-      '小さなループのひねり方を左右に並べます。',
-      'Two directions of small-loop twist side by side.', 240);
+      '小さなループのひねり方の2通りです。左が手順どおり、右が逆です。',
+      'The two ways to twist the small loop: as in the steps on the left, reversed on the right.', 240);
     rope(twist, 'M40 170L90 100C100 50 60 50 70 100L120 170');
     path(twist, 'M80 85L100 115', 'ref-gap');
     rope(twist, 'M80 85L100 115');
@@ -2116,8 +2116,8 @@ function setupReferenceFigures(ctx) {
   }
   function safety(parent) {
     const compare = figure(parent, '画面と実物', 'Diagram and real rope',
-      '画面の図と、実物のロープを並べます。実物には目と虫めがねの記号を添えます。',
-      'A screen diagram next to real rope. The real-rope side carries eye and magnifier marks.', 240);
+      '左が画面の図、右が実物のロープです。実物の側には、目と虫めがねの記号があります。',
+      'A screen diagram on the left and real rope on the right. The real-rope side has eye and magnifier marks.', 240);
     svg('rect', { x: 20, y: 60, width: 100, height: 100, class: 'ref-paper' }, compare);
     rope(compare, 'M35 110L105 110');
     label(compare, 70, 188, '画面の図', 'Diagram');
@@ -2130,8 +2130,8 @@ function setupReferenceFigures(ctx) {
   }
   function checkFlow(parent) {
     const flow = figure(parent, '判定の順', 'Order of the check',
-      '判定の5段を、上から下へ箱と矢印で並べます。',
-      'The five tests of the check are stacked top to bottom with arrows.', 360);
+      '判定の5段を、上から順に箱と矢印で示した図です。',
+      'The five tests of the check, from top to bottom, joined by arrows.', 360);
     const steps = [
       ['1 数える', '1 Count'], ['2 上下の向き', '2 Over or under'],
       ['3 端の位置', '3 Endpoint'], ['4 2つの動かし方', '4 Two moves'], ['5 行列式', '5 Determinant']
@@ -2214,8 +2214,8 @@ function setupReferenceFigures(ctx) {
   }
   function tailRuler(parent) {
     const ruler = figure(parent, '余りの長さ', 'Tail length',
-      'もやい結びの締め終えた形に、余りの脇へものさしを当てた図です。数は入れません。',
-      'A ruler is placed beside the tail of the tightened bowline; no numbers are shown.', 310);
+      'もやい結びの締め終えた形に、余りの脇へものさしを当てた図です。目盛りの数は書いていません。',
+      'A ruler is held beside the tail of the tightened bowline; the scale has no numbers.', 310);
     ruler.setAttribute('viewBox', '0 0 300 310');
     // Tightened bowline drawn from the shared data. Its tail hangs down into
     // the main loop; the ruler stands right beside it, inside the loop.
@@ -2239,8 +2239,8 @@ function setupReferenceFigures(ctx) {
   }
   function damage(parent) {
     const row = figure(parent, 'ロープの傷み', 'Signs of damage',
-      '1本のロープに4つの傷みを並べ、下に避ける物3つを示します。',
-      'Four signs of damage along one rope, with three items to keep away below.', 240);
+      '1本のロープの上の4つの傷みと、その下の、ロープから遠ざける物3つの図です。',
+      'Four signs of damage along one rope, with three things to keep away from it below.', 240);
     rope(row, 'M30 100L230 100');
     const marks = [['① つや', '1. Shine'], ['② 太さの変化', '2. Thickness'],
       ['③ 芯が見える', '3. Core shown'], ['④ けば立ち', '4. Fuzz']];
