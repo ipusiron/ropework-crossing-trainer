@@ -499,7 +499,7 @@
     { number: 15, genre: 'e', sources: true }, { number: 16, genre: 'e', sources: true },
     { number: 17, genre: 'e', sources: true }, { number: 18, genre: 'e', sources: true },
     { number: 19, genre: 'e', sources: true },
-    { number: 20, genre: 'f', sources: false }, { number: 29, genre: 'g', sources: false }
+    { number: 20, genre: 'f', sources: false }, { number: 29, genre: 'g', sources: true }
   ].map(card => Object.freeze({ ...card, key: `ref${card.number}` })));
   Object.assign(entries, {
     genreA: ['はじめに', 'Getting started'],
@@ -615,27 +615,34 @@
       { type: 'p', sentences: ['★は、このツールで使う呼び名です。',
         'このツールの図での場所は、「図の読み方と呼び名」のカード5で示します。',
         '図のラベルと線をたどると、その呼び名が指す場所を確かめられます。'] },
-      { type: 'term', term: '★動端（working end）', sentences: ['結ぶときに動かす側の、ロープの先です。', '「端」と書く資料もあります。'] },
+      { type: 'term', term: '★動端（working end）', sentences: ['結ぶときに動かす側の、ロープの先です。',
+        '「端」と書く資料もあります。',
+        '羽根田治『アウトドア・ロープワーク』は、結びを作るために使う一端を「手」と呼ぶ資料もある、と書いています（P54）。'] },
       { type: 'term', term: '★固定端（standing part）', sentences: ['結ぶあいだ動かさない、長い側です。', '「元」と書く資料もあります。'] },
       { type: 'term', term: '★余り（tail）', sentences: ['結び終わったあと、結び目から出ている動端の残りです。'] },
-      { type: 'term', term: 'バイト（bight）', sentences: ['ロープの途中を、交わらせずにU字に折り返した形です。'] },
+      { type: 'term', term: 'バイト（bight）', sentences: ['ロープの途中を、交わらせずにU字に折り返した形です。',
+        '日本語の本では「曲り」とも呼ばれます。'] },
       { type: 'term', term: 'ループ（loop）', sentences: ['ロープが自分自身と交わってできる輪です。', 'どちらが上でも、ループです。'] },
       { type: 'term', term: '★小さなループ', sentences: ['もやい結びで、はじめに固定端の途中に作る輪です。'] },
-      { type: 'term', term: '★大きなループ（eye）', sentences: ['結んでできた、大きさの変わらない輪です。'] },
+      { type: 'term', term: '★大きなループ（eye）', sentences: ['結んでできた、大きさの変わらない輪です。',
+        '日本語の本では「目」（アイ）とも呼ばれます。'] },
       { type: 'term', term: '★交点（crossing）', sentences: ['ロープが重なって交わる所です。', '「交点」は、このツールでの呼び名です。'] }
     ], [
       { type: 'p', sentences: ['A star marks a term used in this tool.',
         'See card 5 under “Reading the diagrams” for where each term sits in the diagram.',
         'Follow each label and its line to find the part it names.'] },
       { type: 'term', term: '★ Working end', sentences: ['The tip moved while tying.',
-        'Some Japanese sources call it “hashi”.'] },
+        'Some Japanese sources call it “hashi”.',
+        'Osamu Haneda, Outdoor Ropework (1990), p.54, notes that the end used for tying is also called “te” (hand) in some Japanese sources.'] },
       { type: 'term', term: '★ Standing part', sentences: ['The long section kept still while tying.',
         'Some Japanese sources call it “moto”.'] },
       { type: 'term', term: '★ Tail', sentences: ['The remaining working end beyond the finished knot.'] },
-      { type: 'term', term: 'Bight', sentences: ['A U-shaped bend that does not cross itself.'] },
+      { type: 'term', term: 'Bight', sentences: ['A U-shaped bend that does not cross itself.',
+        'Some Japanese books also call it “magari” (bend).'] },
       { type: 'term', term: 'Loop', sentences: ['A curve in the rope that crosses itself.', 'Either strand can be on top.'] },
       { type: 'term', term: '★ Small loop', sentences: ['The loop first made in the standing part when tying this bowline.'] },
-      { type: 'term', term: '★ Main loop (eye)', sentences: ['The fixed loop formed by the finished knot.'] },
+      { type: 'term', term: '★ Main loop (eye)', sentences: ['The fixed loop formed by the finished knot.',
+        'Some Japanese books also call it “me” (eye).'] },
       { type: 'term', term: '★ Crossing', sentences: ['A place where the rope crosses itself.', 'This is the term used in this tool.'] }
     ]],
     ref5Body: [[{ type: 'p', sentences: [
@@ -683,7 +690,28 @@
       'Decide which places to inspect, then check each one.', 'Appearance alone is not enough.'
     ] }]],
     ref20Body: [[], []],
-    ref29Body: [[], []],
+    ref29Body: [[
+      { type: 'p', sentences: ['bowlineは、もとは結びの名前ではなく、横帆の風上側のふちから、前のほうへ引く綱の名前でした。',
+        '結びとしての名前は、17世紀ごろの資料から見つかります。'] },
+      { type: 'p', sentences: ['語の由来は、はっきりとは決まっていません。',
+        'bow を船首とする説も、帆のふくらみとする説もあります。'] },
+      { type: 'p', sentences: ['日本の本では、マストを張るロープを船首側に結びつけるときに、この結び方が使われたから、と説明されています（羽根田治『アウトドア・ロープワーク』P14）。',
+        'どちらの説明も、「船首（bow）側へ引く綱」という点は同じです。'] },
+      { type: 'p', sentences: ['日本語の呼び名「もやい結び」は、船を「もやう」（杭につなぎ止める、または船と船とをつなぐ）ときに使われたことから、と同じ本に書かれています。',
+        '登山の分野では「ブーリン結び」の呼び名も使われます。'] }
+    ], [
+      { type: 'p', sentences: ['“Bowline” was first the name of a rope, not of a knot.',
+        'It held the weather leech of a square sail forward so the sail stayed flat when sailing close to the wind.',
+        'The knot sense appears from the seventeenth century onwards.'] },
+      { type: 'p', sentences: ['The origin of the word is not settled.',
+        'Some sources trace “bow” to the bow of a ship; others to the curve of the sail.'] },
+      { type: 'p', sentences: [
+        'A Japanese book (Osamu Haneda, Outdoor Ropework, 1990, p.14) explains that the knot was used'
+          + ' to fasten the rope at the bow when staying a mast.',
+        'The two accounts agree on “a rope running forward, toward the bow”.'] },
+      { type: 'p', sentences: ['The Japanese name “moyai musubi” comes from “moyau” — mooring a boat to a post, or lashing two boats together — as the same book notes.',
+        'In mountaineering, the Japanese name “bulin musubi” is also used.'] }
+    ]],
     ref2Body: [[
       { type: 'p', sentences: ['結びは、働きで分けて呼ぶことがあります。',
         'このツールでは、もやい結びだけを手順で扱います。', 'ほかの結びは、形も結び方も書きません。'] },
@@ -845,12 +873,19 @@
       { type: 'p', sentences: ['このツールは、結びの形を学ぶためのものです。',
         '人の体や荷物を支える場面での安全は保証しません。',
         '実物の結びが正しく結べているかの最終の確認には使えません。'] },
-      { type: 'p', sentences: ['実物を使うときは、その分野の講習を受け、慣れた人に結びを見てもらってください。'] }
+      { type: 'p', sentences: ['実物を使うときは、その分野の講習を受け、慣れた人に結びを見てもらってください。'] },
+      { type: 'p', sentences: ['羽根田治『アウトドア・ロープワーク』は、クライミングの世界では、もやい結びは「ときとして緩む危険がある」といわれ、変形ボーラインやダブル・フィギュア・エイト・ノットが使われるようになった、と書いています（P42）。',
+        '著者は、しっかり締めて末端処理を必ず施せば、ほどけるおそれを減らせる、と考えています。'] }
     ], [
       { type: 'p', sentences: ['This tool is for learning knot shapes.',
         'It does not guarantee safety when supporting people or loads.',
         'It cannot be used as a final check that a real knot is tied correctly.'] },
-      { type: 'p', sentences: ['Before practical use, take training and have an experienced person check your knot.'] }
+      { type: 'p', sentences: ['Before practical use, take training and have an experienced person check your knot.'] },
+      { type: 'p', sentences: [
+        'Osamu Haneda, Outdoor Ropework (1990), p.42, writes that in climbing the bowline is said'
+          + ' to loosen at times, and alternatives such as a modified bowline or a double figure-eight have come into use.',
+        'The author believes that tightening the knot well and always finishing the tail'
+          + ' can reduce the risk of its coming undone.'] }
     ]],
     ref12Body: [[
       { type: 'p', sentences: ['フリーハンドの判定は、上から順に5つの点を見ます。'] },

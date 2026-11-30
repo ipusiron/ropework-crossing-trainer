@@ -1244,7 +1244,9 @@ function setupPanels(ctx) {
       ['sourceNsw', 'https://www.nsw.gov.au/employment/dogging-and-rigging/guide/part-1-general-rigging-principles'
         + '/lifting-equipment/fibre-rope-and-slings/rope-handling-and-maintenance']],
     19: [['sourceParacord', 'https://en.wikipedia.org/wiki/Parachute_cord'],
-      ['sourceMilSpec', 'https://everyspec.com/MIL-SPECS/MIL-SPECS-MIL-C/MIL-C-5040H_NOTICE-1_26553/']]
+      ['sourceMilSpec', 'https://everyspec.com/MIL-SPECS/MIL-SPECS-MIL-C/MIL-C-5040H_NOTICE-1_26553/']],
+    29: [['sourceEnWikiBowline', 'https://en.wikipedia.org/wiki/Bowline'],
+      ['sourceYamabooks', '']]
   };
   M.genres.forEach(genre => {
     const node = el('details', 'genre', reference);
