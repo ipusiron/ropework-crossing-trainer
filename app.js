@@ -2097,19 +2097,6 @@ function setupReferenceFigures(ctx) {
     label(tight, 130, 348, '締めた形', 'Tightened');
     [photos.laid, photos.braid, photos.kernmantle].forEach(photo => photoFigure(parent, photo));
   }
-  function scenes(parent) {
-    const items = [
-      ['キャンプ', 'Camping'], ['備え', 'Preparedness'], ['救命・救助', 'Rescue'],
-      ['固定', 'Securing'], ['封印', 'Sealing'], ['船', 'Boating'],
-      ['登山', 'Mountaineering'], ['園芸', 'Gardening']
-    ];
-    items.forEach(([ja, en]) => {
-      const scene = figure(parent, ja, en, `場面：${ja}`, `Scene: ${en}`, 180);
-      svg('rect', { x: 50, y: 60, width: 160, height: 90, class: 'ref-shape' }, scene);
-      rope(scene, 'M60 110C100 110 160 110 200 110');
-      label(scene, 130, 30, ja, en);
-    });
-  }
   function compareShapes(parent) {
     const twoForms = figure(parent, '2つの形を並べる', 'Two forms side by side',
       '左が標準のもやい結び、右がカウボーイ・ボーラインです。',
@@ -2183,20 +2170,6 @@ function setupReferenceFigures(ctx) {
     });
     // Keep the list and the pair of twist SVGs from both appearing at once.
     list.hidden = true;
-  }
-  function safety(parent) {
-    const compare = figure(parent, '画面と実物', 'Diagram and real rope',
-      '左が画面の図、右が実物のロープです。実物の側には、目と虫めがねの記号があります。',
-      'A screen diagram on the left and real rope on the right. The real-rope side has eye and magnifier marks.', 240);
-    svg('rect', { x: 20, y: 60, width: 100, height: 100, class: 'ref-paper' }, compare);
-    rope(compare, 'M35 110L105 110');
-    label(compare, 70, 188, '画面の図', 'Diagram');
-    svg('circle', { cx: 180, cy: 110, r: 30, class: 'ref-block' }, compare);
-    svg('circle', { cx: 230, cy: 70, r: 10, class: 'ref-shape' }, compare);
-    path(compare, 'M235 75L245 85', 'ref-leader');
-    label(compare, 180, 188, '実物のロープ', 'Real rope');
-    path(compare, 'M160 85C170 75 190 75 200 85C190 95 170 95 160 85Z', 'ref-shape');
-    svg('circle', { cx: 180, cy: 85, r: 4, class: 'ref-dot' }, compare);
   }
   function checkFlow(parent) {
     const flow = figure(parent, '判定の順', 'Order of the check',
@@ -2347,13 +2320,11 @@ function setupReferenceFigures(ctx) {
     const group = el('div', 'reference-figures', parent);
     if (number === 2) knotTypes(group);
     if (number === 3) states(group);
-    if (number === 4) scenes(group);
     if (number === 5) { bowline(group); parts(group, true); loop(group); }
     if (number === 6) { crossing(group); crossing(group, true); }
     if (number === 7) fixedEye(group, true);
     if (number === 8) compareShapes(group);
     if (number === 9) twistShapes(group);
-    if (number === 10) safety(group);
     if (number === 11) math(group);
     if (number === 12) checkFlow(group);
     if (number === 13) { crossing(group, false, true); crossing(group, true, true); }
@@ -2365,6 +2336,8 @@ function setupReferenceFigures(ctx) {
     if (number === 19) paracord(group);
     if (number === 20) protection(group);
     if (number === 29) sailing(group);
+    // A card without a figure keeps no empty frame beside its text.
+    if (!group.childElementCount) { group.remove(); return null; }
     return group;
   }
   function render() { bindings.forEach(apply => apply()); }

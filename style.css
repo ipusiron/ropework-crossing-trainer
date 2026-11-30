@@ -661,7 +661,6 @@ noscript { display: block; padding: 24px; }
 }
 @media (min-width: 1000px) {
   .card-body > .reference-figures.is-multi:not([data-count="2"], [data-count="4"]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .card-body > .reference-figures.is-multi[data-count="8"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 /* At wider viewports, a single figure floats to the left so the body text
    wraps on its right. Sources stay full width. */
