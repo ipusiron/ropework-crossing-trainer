@@ -1196,30 +1196,42 @@ function setupPanels(ctx) {
   });
   allClose.id = 'ref-close-all';
   const sourceLinks = {
-    1: [['sourceTerms', 'https://www.pref.kanagawa.jp/documents/96847/ropework.pdf']],
-    2: [['sourceRopework', 'https://ja.wikipedia.org/wiki/%E3%83%AD%E3%83%BC%E3%83%97%E3%83%AF%E3%83%BC%E3%82%AF'],
+    1: [['sourceTerms', 'https://www.pref.kanagawa.jp/documents/96847/ropework.pdf'],
+      ['sourceIgkt', 'https://igkt.net/knotting-basics/37-what-are-knots-and-splices'],
+      ['sourceBirch', 'https://scithings.id.au/Knot_Glossary.pdf']],
+    2: [['sourceIgkt', 'https://igkt.net/knotting-basics/37-what-are-knots-and-splices'],
+      ['sourceBirch', 'https://scithings.id.au/Knot_Glossary.pdf'],
       ['sourceAnimatedTerm', 'https://www.animatedknots.com/terminology'],
       ['sourceTfd', 'https://www.tfd.metro.tokyo.lg.jp/ts/bfc_manual/instructor/cp15.html']],
     3: [['sourceAnimatedTerm', 'https://www.animatedknots.com/terminology'],
+      ['sourceBirch', 'https://scithings.id.au/Knot_Glossary.pdf'],
       ['sourceRopePedia', 'https://ja.wikipedia.org/wiki/%E3%83%AD%E3%83%BC%E3%83%97'],
-      ['sourceTfd', 'https://www.tfd.metro.tokyo.lg.jp/ts/bfc_manual/instructor/cp15.html']],
+      ['sourceTfd', 'https://www.tfd.metro.tokyo.lg.jp/ts/bfc_manual/instructor/cp15.html'],
+      ['sourceYamabooks', '']],
     4: [['sourceBepal', 'https://www.bepal.net/archives/16581'],
       ['sourceYokohama', 'https://www.city.yokohama.lg.jp/izumi/bosai_bohan/saigai/gakushu-contents.files/ropework.pdf'],
       ['sourceNumazu', 'https://www.city.numazu.shizuoka.jp/kurashi/anshin/bousai/kunren/doc/rope.pdf'],
       ['sourceTfd', 'https://www.tfd.metro.tokyo.lg.jp/ts/bfc_manual/instructor/cp15.html']],
-    7: [['sourceAnimated', 'https://www.animatedknots.com/bowline-knot']],
+    7: [['sourceAnimated', 'https://www.animatedknots.com/bowline-knot'],
+      ['sourcePortland',
+        'https://www.portland.gov/pbem/neighborhood-emergency-teams/documents/net-knots-guidebook/download']],
     8: [['sourceCowboy', 'https://en.wikipedia.org/wiki/Cowboy_bowline'],
       ['sourceAbok', 'https://en.wikipedia.org/wiki/The_Ashley_Book_of_Knots'],
       ['sourceAnimated', 'https://www.animatedknots.com/bowline-knot']],
     10: [['sourceAnimated', 'https://www.animatedknots.com/bowline-knot'],
       ['sourceTfd', 'https://www.tfd.metro.tokyo.lg.jp/ts/bfc_manual/instructor/cp15.html']],
-    11: [['sourceKnotInfo', 'https://knotinfo.math.indiana.edu/']],
-    12: [['sourceKnotInfo', 'https://knotinfo.math.indiana.edu/']],
+    11: [['sourceKnotInfo', 'https://knotinfo.org/']],
+    12: [['sourceKnotInfo', 'https://knotinfo.org/']],
     14: [['sourceAac', 'https://publications.americanalpineclub.org/articles/13201217363']],
     15: [['sourcePortland',
       'https://www.portland.gov/pbem/neighborhood-emergency-teams/documents/net-knots-guidebook/download'],
       ['sourceScout', 'https://prod-cms.scouts.org.uk/media/2709/scout-adventures-simple-knots-guide.pdf'],
-      ['sourceSasebo', 'https://www.mod.go.jp/msdf/s-tc/contents/diary/r5aki/5.10.20.26kessaku.pdf']],
+      ['sourceSasebo', 'https://www.mod.go.jp/msdf/s-tc/contents/diary/r5aki/5.10.20.26kessaku.pdf'],
+      ['sourceNumazu', 'https://www.city.numazu.shizuoka.jp/kurashi/anshin/bousai/kunren/doc/rope.pdf'],
+      ['sourceYokohama', 'https://www.city.yokohama.lg.jp/izumi/bosai_bohan/saigai/gakushu-contents.files/ropework.pdf'],
+      ['sourceFujisawa', 'https://www.city.fujisawa.kanagawa.jp/documents/25477/ropukesaku.pdf'],
+      ['sourceKanagawaScene', 'https://www.pref.kanagawa.jp/documents/96847/ropework.pdf'],
+      ['sourceYamabooks', '']],
     16: [['sourceNumazu', 'https://www.city.numazu.shizuoka.jp/kurashi/anshin/bousai/kunren/doc/rope.pdf'],
       ['sourceFujisawa', 'https://www.city.fujisawa.kanagawa.jp/documents/25477/ropukesaku.pdf'],
       ['sourceKanagawaScene', 'https://www.pref.kanagawa.jp/documents/96847/ropework.pdf'],
@@ -1231,7 +1243,8 @@ function setupPanels(ctx) {
       ['sourceFujisawa', 'https://www.city.fujisawa.kanagawa.jp/documents/25477/ropukesaku.pdf'],
       ['sourceNsw', 'https://www.nsw.gov.au/employment/dogging-and-rigging/guide/part-1-general-rigging-principles'
         + '/lifting-equipment/fibre-rope-and-slings/rope-handling-and-maintenance']],
-    19: [['sourceParacord', 'https://en.wikipedia.org/wiki/Parachute_cord']]
+    19: [['sourceParacord', 'https://en.wikipedia.org/wiki/Parachute_cord'],
+      ['sourceMilSpec', 'https://everyspec.com/MIL-SPECS/MIL-SPECS-MIL-C/MIL-C-5040H_NOTICE-1_26553/']]
   };
   M.genres.forEach(genre => {
     const node = el('details', 'genre', reference);
@@ -1292,10 +1305,14 @@ function setupPanels(ctx) {
         const sources = el('div', 'card-sources', body);
         label('h5', '', sources, 'sourcesTitle');
         (sourceLinks[card.number] || []).forEach(([key, href]) => {
-          const link = label('a', '', sources, key);
-          link.href = href;
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
+          if (href) {
+            const link = label('a', '', sources, key);
+            link.href = href;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+          } else {
+            label('span', 'card-source-citation', sources, key);
+          }
         });
       }
       const entry = { node: cardNode, summary: cardSummary };
