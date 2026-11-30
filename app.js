@@ -1794,7 +1794,7 @@ function setupReferenceFigures(ctx) {
         alt: ['固定端を濃くした、締める前のもやい結びです。青い無地の長い側です。',
           'The standing part is emphasized in the loose bowline; it is the long, plain blue section.'] },
       { english: 'tail', diagram: 'bowline', emphasis: 'tail', label: ['余り', 'Tail'],
-        bracket: true, nameAt: [130, 290],
+        point: 34, nameAt: [210, 270], via: [[200, 258], [180, 248]],
         alt: ['余りを濃くした、締める前のもやい結びです。結び目から出た短い先の部分です。',
           'The tail is emphasized in the loose bowline; it is the short end extending beyond the knot.'] },
       { english: 'bight', diagram: 'bight', emphasis: 'all', label: ['バイト', 'Bight'],
@@ -1806,11 +1806,11 @@ function setupReferenceFigures(ctx) {
         alt: ['1本のロープが1回交わるループです。下をくぐる側に切れ目があります。',
           'A loop has one self-crossing; the strand passing under has a gap.'] },
       { english: 'small loop', diagram: 'bowline', emphasis: 'small-loop', label: ['小さなループ', 'Small loop'],
-        bracket: true, nameAt: [70, 50],
+        crossing: 'loop-cross', nameAt: [55, 45], via: [[80, 60]],
         alt: ['小さなループを濃くした、締める前のもやい結びです。固定端の途中に作った輪です。',
           'The small loop is emphasized in the loose bowline; it was formed in the standing part.'] },
       { english: 'eye', diagram: 'bowline', emphasis: 'main-loop', label: ['大きなループ', 'Main loop'],
-        bracket: true, nameAt: [130, 357],
+        point: 18, nameAt: [70, 362], via: [[80, 345], [90, 320]],
         alt: ['大きなループを濃くした、締める前のもやい結びです。結んでできる大きな輪です。',
           'The main loop is emphasized in the loose bowline; it is the large eye formed by the knot.'] },
       { english: 'crossing', diagram: 'bowline', emphasis: 'crossing', label: ['交点', 'Crossing'],
@@ -1920,27 +1920,29 @@ function setupReferenceFigures(ctx) {
       const line = leader(drawing, d, target.x, target.y);
       // Shift the leader's start to the nearest edge of the label's bbox so the
       // start-tolerance check does not depend on font metrics (which differ
-      // between Chrome and Firefox).
+      // between Chrome and Firefox). Runs on every language change via the
+      // bindings callback so switching JA/EN re-aligns the start.
       const settle = () => {
         let box;
         try { box = name.getBBox(); } catch (error) { return; }
         if (!box || !box.width) return;
         const via = entry.via, [vx, vy] = via[0];
-        const [tx, ty] = via[1] || [target.x, target.y];
         // Parametrize the line from the label centre through the first via
         // point, then clip it to the label bbox so the start sits on the edge.
         const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
         const dx = vx - cx, dy = vy - cy, len = Math.hypot(dx, dy) || 1;
         const ux = dx / len, uy = dy / len;
-        const half = Math.max(Math.abs(ux) * box.width / 2, Math.abs(uy) * box.height / 2);
+        // Distance from the centre to the label box edge in direction (ux, uy).
+        const tx = Math.abs(ux) > 1e-6 ? (box.width / 2) / Math.abs(ux) : Infinity;
+        const ty = Math.abs(uy) > 1e-6 ? (box.height / 2) / Math.abs(uy) : Infinity;
+        const half = Math.min(tx, ty);
         const sx = cx + ux * half, sy = cy + uy * half;
         // Nudge one pixel out so the start sits just outside the label box.
         const nx = sx + ux * 1.2, ny = sy + uy * 1.2;
         const rest = via.slice(1).map(([x, y]) => `L${x} ${y}`).join(' ');
         line.setAttribute('d', `M${nx} ${ny} ${rest} L${target.x} ${target.y}`);
-        void tx; void ty;
       };
-      queueMicrotask(settle);
+      bindings.push(settle);
     }
     return drawing;
   }
