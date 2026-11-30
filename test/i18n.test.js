@@ -79,6 +79,52 @@ test('日英の辞書キーと本文の構造が揃い、文と値差し込み�
   assert.equal(M.t('missingMessage'), 'missingMessage');
 });
 
+test('座学の辞書：カードの番号ごとに日英の鍵と本文のまとまりがそろう', () => {
+  const nums = M.cards.map(card => card.number);
+  assert.deepEqual(nums, [...nums].sort((a, b) => a - b), 'カード番号は昇順');
+  assert.equal(new Set(nums).size, nums.length, 'カード番号に重複は無い');
+  for (const card of M.cards) {
+    const title = card.key + 'Title', line = card.key + 'Line', body = card.key + 'Body';
+    assert.ok(M.has(title), title);
+    assert.ok(M.has(line), line);
+    assert.ok(M.has(body), body);
+    const jaBody = M.ja[body], enBody = M.en[body];
+    assert.ok(Array.isArray(jaBody) && Array.isArray(enBody), body + ' は二言語の配列');
+    assert.equal(jaBody.length, enBody.length, body + ' の二言語の本文の数');
+    for (let language = 0; language < 2; language++) {
+      const blocks = language ? enBody : jaBody;
+      for (const block of blocks) {
+        assert.ok(block && typeof block === 'object', body + ' の各まとまりは要素');
+        assert.ok(Array.isArray(block.sentences), body + ' の各まとまりに sentences 配列');
+        for (const sentence of block.sentences) {
+          assert.equal(typeof sentence, 'string', body + ' の文は文字列');
+          assert.ok(sentence.trim(), body + ' の文は空でない');
+        }
+      }
+    }
+    // 日英で、同じ順のまとまりは、型がそろう。文の数は日英で違ってよい
+    // （英語でだけ補う一文がある箇所がある）。
+    for (let index = 0; index < jaBody.length; index++) {
+      assert.equal(jaBody[index].type, enBody[index].type, body + '[' + index + '] type');
+    }
+  }
+});
+
+test('座学の辞書：ジャンルごとに、見出しの鍵と、中のカードの数', () => {
+  const ids = M.genres.map(genre => genre.id);
+  assert.equal(new Set(ids).size, ids.length, 'ジャンルの id に重複は無い');
+  for (const genre of M.genres) {
+    assert.ok(M.has(genre.key), genre.key);
+    assert.ok(M.has(genre.key + 'Line'), genre.key + 'Line');
+    const count = M.cards.filter(card => card.genre === genre.id).length;
+    assert.ok(count >= 0, genre.id + ' のカード数');
+  }
+  // 画面に出すカードはすべて、どこかのジャンルに属している。
+  for (const card of M.cards) {
+    assert.ok(ids.includes(card.genre), card.key + ' のジャンルは一覧にある');
+  }
+});
+
 test('指定用語は文中でも繰り返し現れても途中に切れ目がない', () => {
   const required = ['大きなループへ続く側', 'カウボーイ・ボーライン', '小さなループ', '大きなループ',
     'もやい結び', '止め結び', '三葉結び目', '8の字結び目', '行列式', '三色彩色', '固定端', '動端',
