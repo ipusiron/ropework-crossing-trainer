@@ -1295,7 +1295,9 @@ function setupPanels(ctx) {
       bodyData.forEach((block, index) => {
         if (card.number === 1 && block.type === 'term') return;
         if (block.type === 'term') {
-          const term = el('dl', 'card-term', body);
+          // A bare step number sits on the same line as its text.
+          const step = /^\d+$/.test(block.term);
+          const term = el('dl', step ? 'card-term card-step' : 'card-term', body);
           const name = el('dt', '', term);
           const star = el('span', '', name);
           star.setAttribute('aria-hidden', 'true');

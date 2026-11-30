@@ -689,6 +689,13 @@ noscript { display: block; padding: 24px; }
 .card-term dd {
   margin: .35rem 0 0;
   }
+.card-step {
+  display: grid;
+  grid-template-columns: 1.5em 1fr;
+  column-gap: .5em;
+  margin-block: .5rem;
+  }
+.card-step dd { margin: 0; }
 .card-sources {
   border-top: 1px solid var(--line);
   margin-block: 1rem;
