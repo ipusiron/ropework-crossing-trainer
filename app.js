@@ -8,6 +8,7 @@
   const touch = matchMedia('(pointer: coarse)').matches;
   const ids = ['steps', 'compare', 'freehand', 'reference'];
   const bindings = new Map(), stages = [], frameCache = new Map();
+  let panelHeights = null;
   let lang, active = 'steps', position = url.step, pristine = url.step === 4, playing = false, stopped = false;
   let draw = 'illust', post = false, numbers = true, available = true, variant = url.vs, localFigure = 0;
   let hintSeen = false, animation = null, frameRequest = 0, turnAnimation = 0, playRequest = 0, through = false;
@@ -132,10 +133,17 @@
     requestRender();
   }
   function stage(parent, tab, shapeIndex) {
-    const shell = el('div', 'stage-shell', parent), host = el('div', 'knot-stage', shell);
+    const shell = el('div', 'stage-shell', parent);
+    const guidance = el('div', 'stage-guidance', shell);
+    const link = words(el('a', 'diagram-help', guidance), 'helpDiagram');
+    link.href = '#help-diagram';
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.setAttribute('aria-controls', 'help-dialog');
+    link.addEventListener('click', event => { event.preventDefault(); extraPanels.openHelp('help-diagram'); });
+    const host = el('div', 'knot-stage', shell);
     host.tabIndex = 0;
     host.setAttribute('role', 'img');
-    const hint = el('span', 'rotate-hint', shell);
+    const hint = el('span', 'rotate-hint', guidance);
     const renderer = KnotDiagram.create(host, {
       words: (key, values) => M.t(key, values || {}, lang),
       onUnavailable: () => {
@@ -740,6 +748,7 @@
     });
     render();
     extraPanels.render();
+    if (panelHeights) panelHeights.measure();
   }
   document.getElementById('language').addEventListener('click', () => {
     I.set(document, lang === 'ja' ? 'en' : 'ja');
@@ -764,9 +773,8 @@
   window.addEventListener('resize', requestRender);
   I.init(document);
   lang = I.lang;
-  document.getElementById('intro').open = matchMedia('(min-width: 600px)').matches;
   const extraPanels = setupPanels({ words, text, paragraphs, el, button, svg, M, I, F,
-    keepDisclosurePosition, getLang: () => lang });
+    keepDisclosurePosition, selectTab, getLang: () => lang });
   renderLanguage();
   document.querySelectorAll('details > summary').forEach(summary => {
     summary.parentElement.classList.add('accordion');
@@ -787,6 +795,46 @@
       keepDisclosurePosition(() => { summary.parentElement.open = !summary.parentElement.open; });
     });
   });
+
+  renderCompare();
+  renderSteps();
+  panelHeights = setupPanelHeights({ svg });
+
+function setupPanelHeights({ svg }) {
+  const panels = document.querySelector('.panels');
+  const sections = Array.from(panels.children).filter(node => node.tagName === 'SECTION');
+  const initialDetails = new Map(Array.from(panels.querySelectorAll('details')).map(node => [node, node.open]));
+  const freehandRows = document.getElementById('freehand-crossings');
+  const emptyState = new Map([freehandRows, freehandRows.previousElementSibling].map(node => [node, node.hidden]));
+  const baseline = svg('svg', { class: 'panel-baseline', width: 1, height: 0,
+    'aria-hidden': 'true', focusable: 'false' }, panels);
+  let pending = 0;
+  function measure() {
+    const states = Array.from(initialDetails.keys()).map(node => [node, node.open]);
+    const visibility = Array.from(emptyState.keys()).map(node => [node, node.hidden]);
+    const top = scrollY, left = scrollX;
+    // Measure the initial disclosures, never the expanded reference cards.
+    // Restore their real state in the same task, before the next paint.
+    panels.classList.add('is-measuring');
+    initialDetails.forEach((open, node) => { node.open = open; });
+    emptyState.forEach((hidden, node) => { node.hidden = hidden; });
+    const height = Math.ceil(Math.max(...sections.map(node => node.getBoundingClientRect().height)));
+    states.forEach(([node, open]) => { node.open = open; });
+    visibility.forEach(([node, hidden]) => { node.hidden = hidden; });
+    panels.classList.remove('is-measuring');
+    baseline.setAttribute('height', String(height));
+    panels.dataset.baselineHeight = String(height);
+    if (scrollX !== left || scrollY !== top) window.scrollTo({ top, left, behavior: 'instant' });
+  }
+  function queueMeasure() {
+    if (pending) cancelAnimationFrame(pending);
+    pending = requestAnimationFrame(() => { pending = 0; measure(); });
+  }
+  window.addEventListener('resize', queueMeasure);
+  if (document.fonts) document.fonts.ready.then(queueMeasure);
+  measure();
+  return { measure };
+}
 
 function setupPanels(ctx) {
   'use strict';
@@ -1149,13 +1197,14 @@ function setupPanels(ctx) {
       cardNode.id = 'card-' + card.number;
       const cardSummary = el('summary', 'card-summary', cardNode);
       const no = el('span', 'no', cardSummary);
-      no.textContent = String(card.displayNumber);
+      no.textContent = String(card.number);
       label('span', 'card-title', cardSummary, card.key + 'Title');
       label('span', 'card-line', cardSummary, card.key + 'Line');
       const body = el('div', 'card-body', cardNode);
-      referenceFigures.add(body, card.number);
+      if (card.number !== 1) referenceFigures.add(body, card.number);
       const bodyData = M.ja[card.key + 'Body'];
       bodyData.forEach((block, index) => {
+        if (card.number === 1 && block.type === 'term') return;
         if (block.type === 'term') {
           const term = el('dl', 'card-term', body);
           const name = el('dt', '', term);
@@ -1176,6 +1225,7 @@ function setupPanels(ctx) {
           sentenceBlock(body, lang => M.t(card.key + 'Body', {}, lang)[index].sentences, 'panel-prose card-paragraph');
         }
       });
+      if (card.number === 1) referenceFigures.addTerms(body, card.key + 'Body');
       if (card.sources) {
         const sources = el('div', 'card-sources', body);
         label('h5', '', sources, 'sourcesTitle');
@@ -1196,22 +1246,103 @@ function setupPanels(ctx) {
   const helpButton = document.getElementById('help');
   const helpHeading = label('h2', '', help, 'helpTitle');
   helpHeading.id = 'help-heading';
+  helpHeading.tabIndex = -1;
   help.setAttribute('aria-labelledby', helpHeading.id);
-  const helpProse = sentenceBlock(help, lang => M.t('helpBody', {}, lang), 'panel-prose help-prose');
+  const helpProse = el('div', 'help-prose', help);
   helpProse.tabIndex = 0;
   helpProse.setAttribute('role', 'region');
   helpProse.setAttribute('aria-labelledby', helpHeading.id);
+  const sections = [
+    ['about', 'introTitle'], ['diagram', 'helpDiagram'], ['rotate', 'helpRotate'], ['tabs', 'helpTabs'],
+    ['safety', 'helpSafety'], ['sources', 'helpSources'], ['related', 'helpRelated']
+  ];
+  const toc = el('nav', 'help-toc', helpProse);
+  bind(toc, 'helpContents', null, 'aria-label');
+  label('h3', '', toc, 'helpContents');
+  const tocList = el('ul', '', toc);
+  const helpSections = {};
+  sections.forEach(([id, key]) => {
+    const item = el('li', '', tocList);
+    const link = label('a', '', item, key);
+    link.href = '#help-' + id;
+    link.addEventListener('click', event => { event.preventDefault(); openHelp('help-' + id); });
+    const section = el('section', 'help-section', helpProse);
+    const heading = label('h3', '', section, key);
+    heading.id = 'help-' + id;
+    heading.tabIndex = -1;
+    section.setAttribute('aria-labelledby', heading.id);
+    helpSections[id] = section;
+  });
+  function lines(parent, keys) {
+    return sentenceBlock(parent, language => keys.map(key => M.t(key, {}, language)));
+  }
+  lines(helpSections.about, ['intro1', 'intro2', 'intro3']);
+  const capabilities = el('ul', 'help-capabilities', helpSections.about);
+  let tabAfterHelp = null;
+  [
+    ['helpCanSteps', 'steps', 'tabSteps'], ['helpCanCompare', 'compare', 'tabCompare'],
+    ['helpCanRotate', 'steps', 'tabSteps'], ['helpCanFreehand', 'freehand', 'tabFreehand'],
+    ['helpCanReference', 'reference', 'tabReference']
+  ].forEach(([key, target, tabKey]) => {
+    const row = el('li', '', capabilities);
+    lines(row, [key]);
+    const open = control(row, 'helpOpenTab', () => { tabAfterHelp = target; help.close(); }, 'help-open-tab');
+    open.dataset.target = target;
+    bind(open, 'helpOpenTabLabel', () => ({ name: tr(tabKey) }), 'aria-label');
+  });
+  lines(helpSections.diagram, ['convention1', 'convention2', 'convention3']);
+  sentenceBlock(helpSections.diagram, language => M.t('helpBody', {}, language));
+  sentenceBlock(helpSections.rotate, language => M.t('helpRotateBody', {}, language));
+  [['tabSteps', 'helpStepsBody'], ['tabCompare', 'helpCompareBody'],
+    ['tabFreehand', 'helpFreehandBody'], ['tabReference', 'helpReferenceBody']].forEach(([title, key]) => {
+    label('h4', '', helpSections.tabs, title);
+    sentenceBlock(helpSections.tabs, language => M.t(key, {}, language));
+  });
+  lines(helpSections.safety, ['safety1', 'safety2', 'safety3']);
+  lines(helpSections.sources, ['helpSourcesIntro']);
+  function links(parent, rows) {
+    const list = el('ul', 'help-links', parent);
+    rows.forEach(([key, detail, href]) => {
+      const row = el('li', '', list);
+      const link = label('a', '', row, key);
+      link.href = href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      lines(row, [detail]);
+    });
+  }
+  links(helpSections.sources, [
+    ['helpSourceAshley', 'helpAshleyDetail', 'https://archive.org/download/TheAshleyBookOfKnots/page/n185.jpg'],
+    ['helpSourceAnimated', 'helpAnimatedDetail', 'https://www.animatedknots.com/bowline-knot'],
+    ['helpSourceCommons', 'helpCommonsDetail',
+      'https://commons.wikimedia.org/wiki/File:Standard_bowline_vs_cowboy_bowline.svg']
+  ]);
+  links(helpSections.related, [
+    ['helpSeal', 'helpSealDetail', 'https://ipusiron.github.io/seal-tamper-lab/'],
+    ['helpKeys', 'helpKeysDetail', 'https://ipusiron.github.io/physical-key-ledger/'],
+    ['helpPattern', 'helpPatternDetail', 'https://ipusiron.github.io/patternlock-security-trainer/']
+  ]);
   const helpClose = control(help, 'close', () => help.close(), 'help-close');
   helpClose.id = 'help-close';
-  helpButton.addEventListener('click', () => {
-    if (!help.open) {
-      help.showModal();
-      help.scrollTop = 0;
-      helpProse.scrollTop = 0;
-      helpClose.focus({ preventScroll: true });
-    }
+  function openHelp(id) {
+    if (!help.open) help.showModal();
+    const heading = id ? document.getElementById(id) : helpHeading;
+    help.scrollTop = 0;
+    helpProse.scrollTop = id
+      ? helpProse.scrollTop + heading.getBoundingClientRect().top - helpProse.getBoundingClientRect().top - 8 : 0;
+    heading.focus({ preventScroll: true });
+  }
+  helpButton.addEventListener('click', () => openHelp());
+  help.addEventListener('close', () => {
+    if (tabAfterHelp) {
+      const target = tabAfterHelp;
+      tabAfterHelp = null;
+      ctx.selectTab(target);
+      document.getElementById(target).focus({ preventScroll: true });
+      document.getElementById('tabs').scrollIntoView({ block: 'nearest' });
+    } else helpButton.focus({ preventScroll: true });
   });
-  help.addEventListener('close', () => helpButton.focus({ preventScroll: true }));
+
 
   function render() {
     bindings.forEach(apply => apply());
@@ -1219,7 +1350,7 @@ function setupPanels(ctx) {
     update();
   }
   render();
-  return { render, cancel };
+  return { render, cancel, openHelp };
 }
 
 function setupReferenceFigures(ctx) {
@@ -1241,7 +1372,14 @@ function setupReferenceFigures(ctx) {
       'aria-labelledby': id + '-title ' + id + '-desc', focusable: 'false' }, item);
     bind(svg('title', { id: id + '-title' }, drawing), ja, en);
     bind(svg('desc', { id: id + '-desc' }, drawing), detailJa, detailEn);
-    bind(el('figcaption', '', item), detailJa, detailEn);
+    const caption = el('figcaption', 'panel-prose', item);
+    bindings.push(() => {
+      const english = getLang() === 'en', value = english ? detailEn : detailJa;
+      caption.replaceChildren();
+      value.split(english ? /(?<=[.!?])\s+/ : /(?<=。)/).filter(Boolean).forEach(sentence => {
+        text(el('span', 'sentence', caption), sentence);
+      });
+    });
     return drawing;
   }
   function path(parent, d, className = 'ref-shape') { return svg('path', { d, class: className }, parent); }
@@ -1300,37 +1438,34 @@ function setupReferenceFigures(ctx) {
   function fixedEye(parent, strength = false) {
     const drawing = figure(parent, strength ? '輪と結び目' : '余りと大きなループ',
       strength ? 'Loop and knot' : 'Tail and main loop',
-      strength ? '概念図です。結び目の構造は省略しています。大きなループは締まる輪ではありません。'
-        : '結び目の構造を省略した位置の図です。余りは結び目から出た動端の残りです。',
-      strength ? 'Concept diagram: the knot structure is omitted. The main loop is a fixed eye, not a sliding loop.'
-        : 'Location diagram with the knot structure omitted. The tail is the remaining working end beyond the knot.', 305);
-    rope(drawing, 'M85 34V99');
-    rope(drawing, 'M105 125C70 165 70 250 130 250S190 165 155 125');
-    rope(drawing, 'M155 105L209 74', true);
-    svg('rect', { x: 66, y: 92, width: 128, height: 37, rx: 6, class: 'ref-block' }, drawing);
-    label(drawing, 130, 117, '結び目は省略', 'Knot omitted');
+      strength ? 'もやい結びの完成形です。大きなループは、引く側を引いても締まらない輪です。'
+        : 'もやい結びの完成形です。余りは結び目から出た動端の残りです。',
+      strength ? 'The completed bowline has a fixed main loop that does not tighten when the standing part is pulled.'
+        : 'In the completed bowline, the tail is the remaining working end beyond the knot.', 400);
+    drawBowline(drawing, 5, 'translate(-10 26) scale(.72)', .5);
     if (strength) {
-      label(drawing, 158, 28, '引く側', 'Pulling side');
-      leader(drawing, 'M150 39V52H98', 85, 52);
-      arrow(drawing, 45, 82, 45, 39);
-      label(drawing, 130, 286, '大きさが一定', 'Fixed eye');
+      label(drawing, 83, 28, '引く側', 'Pulling side');
+      leader(drawing, 'M83 40V67H140', 152.6, 67.4);
+      arrow(drawing, 190, 105, 190, 60);
+      label(drawing, 130, 386, '大きさが一定', 'Fixed eye');
     } else {
-      label(drawing, 180, 28, '余り', 'Tail');
-      leader(drawing, 'M180 39V67', 184, 88);
-      label(drawing, 130, 285, '大きなループ', 'Main loop (eye)');
+      label(drawing, 130, 28, 'もやい結び', 'Bowline');
+      label(drawing, 137, 277, '余り', 'Tail');
+      leader(drawing, 'M137 255V244', 137.2, 231.7);
+      label(drawing, 130, 386, '大きなループ', 'Main loop (eye)');
     }
-    leader(drawing, 'M130 267V260', 130, 250);
+    leader(drawing, 'M130 366V354H144.8', 144.8, 343.5);
   }
   function crossing(parent, back = false, compare = false) {
     const top = back ? 'B' : 'A';
     const drawing = figure(parent, compare ? '交点を比べる' : back ? '裏からの交点' : '正面の交点',
       compare ? 'Compare a crossing' : back ? 'Crossing from the back' : 'Crossing from the front',
       compare ? `${top}が上の例です。同じ輪郭でも、切れ目の位置が違います。`
-        : back ? '裏から見ると、AとBの左右の位置と手前・奥が入れ替わります。'
-          : '切れ目があるBは奥を通ります。切れ目は、ロープを切ったという意味ではありません。',
+        : back ? '裏から見ると、AとBの左右が入れ替わり、上下も逆に見えます。'
+          : '切れ目のあるBは、Aの下をくぐっています。切れ目は、ロープを切ったという意味ではありません。',
       compare ? `${top} passes over. The outlines match, but the gap changes position.`
-        : back ? 'From the back, A and B swap left and right, and nearer and farther are reversed.'
-          : 'B, shown with a gap, passes farther away. The gap does not mean that the rope is cut.');
+        : back ? 'From the back, A and B swap left and right, and their over-under order appears reversed.'
+          : 'B, shown with a gap, passes under A. The gap does not mean that the rope is cut.');
     const rising = 'M55 170L205 65', falling = 'M55 65L205 170';
     rope(drawing, rising);
     rope(drawing, falling);
@@ -1341,7 +1476,7 @@ function setupReferenceFigures(ctx) {
       compare ? `${top} over` : back ? 'Back view' : 'Front view');
     label(drawing, 41, 56, back && !compare ? 'A' : 'B', back && !compare ? 'A' : 'B');
     label(drawing, 219, 56, back && !compare ? 'B' : 'A', back && !compare ? 'B' : 'A');
-    label(drawing, 130, 214, `${top}が手前`, `${top} is nearer`);
+    label(drawing, 130, 214, `${top}が上`, `${top} passes over`);
     if (compare) svg('circle', { cx: 130, cy: 117.5, r: 32, class: 'ref-callout' }, drawing);
   }
   function math(parent) {
@@ -1400,12 +1535,9 @@ function setupReferenceFigures(ctx) {
     label(drawing, 130, 265, 'bowline（綱）', 'Bowline (rope)');
     leader(drawing, 'M57 244H25V160H49', 60, 160);
   }
-  function bowline(parent) {
-    const drawing = figure(parent, '手順の図での位置', 'Locations in the step diagram',
-      '手順と同じ、締める前の形です。A〜Dの印で、呼び名と位置を対応させています。',
-      'This is the open form from the tying steps. Match the A–D marks to the names below.', 360);
-    const frame = C.build(D.get('bowline'), { position: 4 });
-    const points = frame.points.filter(point => point.u >= 1);
+  function drawBowline(drawing, position, transform, from = 1) {
+    const frame = C.build(D.get('bowline'), { position });
+    const points = frame.points.filter(point => point.u >= from);
     const cuts = frame.crossings.map(crossing => {
       const half = (frame.radius + 2.5) / Math.max(.2, crossing.sin);
       return [crossing.under.len - half, crossing.under.len + half];
@@ -1413,7 +1545,7 @@ function setupReferenceFigures(ctx) {
     const ends = [points[0].len, points.at(-1).len];
     cuts.forEach(cut => ends.push(...cut));
     const stops = Array.from(new Set(ends)).sort((a, b) => a - b);
-    const scene = svg('g', { transform: 'translate(-10 20) scale(.68)', class: 'ref-bowline' }, drawing);
+    const scene = svg('g', { transform, class: 'ref-bowline' }, drawing);
     for (let index = 1; index < stops.length; index++) {
       const start = stops[index - 1], end = stops[index], middle = (start + end) / 2;
       if (cuts.some(cut => middle > cut[0] && middle < cut[1])) continue;
@@ -1430,6 +1562,12 @@ function setupReferenceFigures(ctx) {
     }
     const tip = points.at(-1), previous = C.atLength(points, tip.len - 14);
     arrow(scene, previous.x, previous.y, tip.x, tip.y);
+  }
+  function bowline(parent) {
+    const drawing = figure(parent, '手順の図での位置', 'Locations in the step diagram',
+      '手順と同じ、締める前の形です。A〜Dの印で、呼び名と位置を対応させています。',
+      'This is the open form from the tying steps. Match the A–D marks to the names below.', 360);
+    drawBowline(drawing, 4, 'translate(-10 20) scale(.68)');
     const locations = [
       ['A', 230, 45, 'M213 45L143.7 54', 143.7, 54, '固定端', 'Standing part'],
       ['B', 25, 170, 'M42 170H58V210.4H73', 73, 210.4, '小さなループ', 'Small loop'],
@@ -1448,9 +1586,167 @@ function setupReferenceFigures(ctx) {
     });
   }
 
+  const termCards = {
+    ref1Body: [
+      { english: 'working end', diagram: 'bowline', emphasis: 'working', label: ['動端', 'Working end'],
+        point: 36, nameAt: [130, 295], englishLines: ['Working', 'end'], via: [[130, 274], [130, 267]],
+        alt: ['動端を濃くした、締める前のもやい結びです。矢じりがロープの先を示します。',
+          'The working end is emphasized in the loose bowline; the arrowhead marks its tip.'] },
+      { english: 'standing part', diagram: 'bowline', emphasis: 'standing', label: ['固定端', 'Standing part'],
+        point: 1.05, nameAt: [90, 28], via: [[90, 40], [90, 61], [137, 61]],
+        alt: ['固定端を濃くした、締める前のもやい結びです。青い無地の長い側です。',
+          'The standing part is emphasized in the loose bowline; it is the long, plain blue section.'] },
+      { english: 'tail', diagram: 'bowline', emphasis: 'tail', label: ['余り', 'Tail'],
+        point: 35.65, nameAt: [130, 295], via: [[130, 274], [130, 260]],
+        alt: ['余りを濃くした、締める前のもやい結びです。結び目から出た短い先の部分です。',
+          'The tail is emphasized in the loose bowline; it is the short end extending beyond the knot.'] },
+      { english: 'bight', diagram: 'bight', emphasis: 'all', label: ['バイト', 'Bight'],
+        nameAt: [130, 28], via: [[130, 40], [130, 205]],
+        alt: ['1本のロープを、交わらせずにU字に折り返したバイトです。',
+          'A bight is one rope bent into a U without crossing itself.'] },
+      { english: 'loop', diagram: 'loop', emphasis: 'all', label: ['ループ', 'Loop'],
+        nameAt: [130, 28], via: [[130, 40], [130, 54]],
+        alt: ['1本のロープが1回交わるループです。下をくぐる側に切れ目があります。',
+          'A loop has one self-crossing; the strand passing under has a gap.'] },
+      { english: 'small loop', diagram: 'bowline', emphasis: 'small-loop', label: ['小さなループ', 'Small loop'],
+        point: 9, nameAt: [130, 28], via: [[61, 41], [40, 41], [40, 188], [53, 188]],
+        alt: ['小さなループを濃くした、締める前のもやい結びです。固定端の途中に作った輪です。',
+          'The small loop is emphasized in the loose bowline; it was formed in the standing part.'] },
+      { english: 'eye', diagram: 'bowline', emphasis: 'main-loop', label: ['大きなループ', 'Main loop'],
+        point: 18, nameAt: [130, 357], via: [[130, 338], [140.5, 338]],
+        alt: ['大きなループを濃くした、締める前のもやい結びです。結んでできる大きな輪です。',
+          'The main loop is emphasized in the loose bowline; it is the large eye formed by the knot.'] },
+      { english: 'crossing', diagram: 'bowline', emphasis: 'crossing', label: ['交点', 'Crossing'],
+        crossing: 'loop-cross', nameAt: [130, 28], via: [[130, 40], [220, 40], [220, 162], [164, 162]],
+        alt: ['交点の2本を濃くした、締める前のもやい結びです。切れ目のある側が下をくぐります。',
+          'The two strands at a crossing are emphasized in the loose bowline; the gapped strand passes under.'] }
+    ]
+  };
+
+  function termRope(drawing, points, crossings, ranges, transform, scale = 1) {
+    const scene = svg('g', { transform, class: 'reference-term-rope' }, drawing);
+    const cuts = crossings.map(crossing => {
+      const half = (7 + 1.5 / scale) / Math.max(.2, crossing.sin);
+      return [crossing.under.len - half, crossing.under.len + half];
+    });
+    const tip = points.at(-1), previous = C.atLength(points, tip.len - 14 / scale);
+    const first = points[0].len, last = previous.len;
+    const stops = [first, last, ...cuts.flat(), ...ranges.flat()];
+    for (let index = 1; index < points.length; index++) {
+      if (points[index].role !== points[index - 1].role) {
+        stops.push((points[index].len + points[index - 1].len) / 2);
+      }
+    }
+    const ends = Array.from(new Set(stops.filter(length => length >= first && length <= last))).sort((a, b) => a - b);
+    const emphasized = length => ranges.some(range => length >= range[0] && length <= range[1]);
+    for (let index = 1; index < ends.length; index++) {
+      const start = ends[index - 1], end = ends[index], mid = (start + end) / 2;
+      if (cuts.some(cut => mid > cut[0] && mid < cut[1])) continue;
+      const group = svg('g', { class: emphasized(mid) ? 'reference-term-highlight' : 'reference-term-context' }, scene);
+      const run = [C.atLength(points, start), ...points.filter(p => p.len > start && p.len < end), C.atLength(points, end)];
+      const d = run.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' ');
+      const role = C.atLength(points, mid).role;
+      svg('path', { d, class: 'flat-edge', 'stroke-width': 14 }, group);
+      svg('path', { d, class: 'flat-color ' + role, 'stroke-width': 14 - 3 / scale }, group);
+      if (role === 'working') for (let at = Math.ceil(start / 20) * 20; at < end; at += 20) {
+        const p = C.atLength(points, at), q = C.atLength(points, at + 1);
+        const dx = q.x - p.x, dy = q.y - p.y, size = Math.hypot(dx, dy) || 1, radius = 7 - 1.5 / scale;
+        svg('path', { d: `M${p.x - dy / size * radius} ${p.y + dx / size * radius}`
+          + `L${p.x + dy / size * radius} ${p.y - dx / size * radius}`,
+        class: 'rope-stripe', 'stroke-width': 1.3 / scale }, group);
+      }
+    }
+    const dx = tip.x - previous.x, dy = tip.y - previous.y, length = Math.hypot(dx, dy) || 1;
+    const ux = dx / length, uy = dy / length, half = 5 / scale;
+    const tipGroup = svg('g', { class: emphasized(tip.len) ? 'reference-term-highlight' : 'reference-term-context' }, scene);
+    svg('polygon', { points: `${tip.x},${tip.y} ${previous.x - uy * half},${previous.y + ux * half}`
+      + ` ${previous.x + uy * half},${previous.y - ux * half}`, class: 'tip-arrow' }, tipGroup);
+    return scene;
+  }
+
+  function termDrawing(parent, entry) {
+    const figureNode = el('figure', 'reference-term-figure', parent);
+    const id = 'reference-term-' + ++serial;
+    const isBowline = entry.diagram === 'bowline', height = isBowline ? 370 : 280;
+    const drawing = svg('svg', { viewBox: `0 0 260 ${height}`, role: 'img', focusable: 'false',
+      'aria-labelledby': id + '-title ' + id + '-desc', 'data-diagram': entry.diagram,
+      'data-emphasis': entry.emphasis }, figureNode);
+    bind(svg('title', { id: id + '-title' }, drawing), ...entry.label);
+    bind(svg('desc', { id: id + '-desc' }, drawing), ...entry.alt);
+    bindings.push(() => drawing.setAttribute('aria-label', entry.alt[getLang() === 'en' ? 1 : 0]));
+    let target;
+    if (isBowline) {
+      const frame = C.build(D.get('bowline'), { position: 4 });
+      const points = frame.points.filter(point => point.u >= 1), at = u => C.atU(points, u);
+      const crossing = entry.crossing && frame.crossings.find(value => value.id === entry.crossing);
+      const smallLoop = frame.crossings.find(value => value.id === 'loop-cross');
+      const ranges = {
+        working: [[at(18).len, at(36).len]], standing: [[at(1).len, at(18).len]],
+        tail: [[at(35.15).len, at(36).len]], 'small-loop': [[smallLoop.a.len, smallLoop.b.len]],
+        'main-loop': [[at(14).len, at(22).len]],
+        crossing: crossing ? [crossing.a, crossing.b].map(point => [point.len - 25, point.len + 25]) : []
+      }[entry.emphasis];
+      termRope(drawing, points, frame.crossings, ranges, 'translate(-10 18) scale(.7)', .7);
+      const point = crossing || at(entry.point);
+      target = { x: point.x * .7 - 10, y: point.y * .7 + 18 };
+    } else {
+      const controls = entry.diagram === 'bight'
+        ? [[64, 70], [64, 169], [83, 210], [130, 225], [177, 210], [196, 169], [196, 70]]
+        : [[46, 230], [130, 140], [191, 90], [176, 65], [104, 65], [72, 92], [111, 137], [211, 230]];
+      const points = C.sample(controls, 0, controls.length - 1, 24,
+        [{ from: 0, role: 'standing' }, { from: controls.length / 2, role: 'working' }]);
+      const crossings = C.findCrossings(points);
+      termRope(drawing, points, crossings, [[0, points.at(-1).len]], 'translate(0 0)');
+      target = entry.diagram === 'bight' ? { x: 130, y: 225 } : { x: 130, y: 63 };
+    }
+    const name = label(drawing, ...entry.nameAt, ...entry.label);
+    if (entry.englishLines) bindings.push(() => {
+      if (getLang() !== 'en') return;
+      name.replaceChildren();
+      entry.englishLines.forEach((line, index) => {
+        const part = svg('tspan', { x: entry.nameAt[0], y: entry.nameAt[1] - 15 + index * 30 }, name);
+        part.textContent = line;
+      });
+    });
+    const d = entry.via.map(([x, y], index) => `${index ? 'L' : 'M'}${x} ${y}`).join(' ');
+    leader(drawing, d, target.x, target.y);
+    return drawing;
+  }
+
+  function addTerms(parent, key) {
+    const metadata = termCards[key];
+    if (!metadata) return false;
+    const container = el('div', 'reference-term-list', parent);
+    metadata.forEach((entry, index) => {
+      const row = el('div', 'reference-term-row', container);
+      row.dataset.term = entry.emphasis;
+      termDrawing(row, entry);
+      const description = el('dl', 'reference-term-text panel-prose', row);
+      const name = el('dt', '', description);
+      const star = el('span', '', name);
+      star.setAttribute('aria-hidden', 'true');
+      const accessible = el('span', 'sr-only', name);
+      const term = el('span', '', name);
+      const english = el('span', 'reference-term-english', name);
+      const definition = el('dd', '', description);
+      bindings.push(() => {
+        const lang = getLang(), block = M.t(key, {}, lang).filter(value => value.type === 'term')[index];
+        const used = block.term.startsWith('★');
+        star.textContent = used ? '★' : '';
+        accessible.hidden = !used;
+        text(accessible, M.t('termUsed', {}, lang));
+        text(term, block.term.replace(/^★\s*/, '').replace(/（[a-z ]+）$/i, ''));
+        english.hidden = lang === 'en';
+        text(english, '(' + entry.english + ')');
+        definition.replaceChildren();
+        block.sentences.forEach(sentence => text(el('span', 'sentence', definition), sentence));
+      });
+    });
+    return true;
+  }
+
   function add(parent, number) {
     const group = el('div', 'reference-figures', parent);
-    if (number === 1) { parts(group); bight(group); loop(group); fixedEye(group); }
     if (number === 5) { bowline(group); parts(group, true); loop(group); }
     if (number === 6) { crossing(group); crossing(group, true); }
     if (number === 7) fixedEye(group, true);
@@ -1461,7 +1757,8 @@ function setupReferenceFigures(ctx) {
     return group;
   }
   function render() { bindings.forEach(apply => apply()); }
-  return { add, render };
+  return { add, addTerms, render };
 }
+
 
 }());

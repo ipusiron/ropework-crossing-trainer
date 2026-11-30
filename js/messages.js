@@ -241,8 +241,7 @@
     genreCount: ['{name}（{n}枚）', '{name} ({n} cards)'],
     genreCountOne: ['{name}（{n}枚）', '{name} ({n} card)'],
     sourcesTitle: ['出典', 'Sources'],
-    termUsed: ['このツールの呼び名', 'Term used in this tool'],
-    helpTitle: ['図の読み方', 'Reading the diagrams']
+    termUsed: ['このツールの呼び名', 'Term used in this tool']
   };
 
   const sentencePairs = {
@@ -362,6 +361,127 @@
     ]]
   };
 
+  Object.assign(entries, {
+    helpTitle: ['ヘルプ', 'Help'],
+    helpContents: ['目次', 'Contents'],
+    helpDiagram: ['図の読み方', 'How to read the diagram'],
+    helpRotate: ['回して見る', 'Rotate the diagram'],
+    helpTabs: ['タブごとの使い方', 'Using each tab'],
+    helpSafety: ['安全について', 'Safety'],
+    helpSources: ['出典', 'Sources'],
+    helpRelated: ['関連ツール', 'Related tools'],
+    helpOpenTab: ['このタブを開く', 'Open this tab'],
+    helpOpenTabLabel: ['{name}のタブを開く', 'Open the {name} tab'],
+    helpCanSteps: ['もやい結びの手順を1手ずつ進め、交点の上下を文字と図で確かめられます。',
+      'Follow each step of the bowline and check its crossings in words and diagrams.'],
+    helpCanCompare: ['よく似た別の形と見比べ、上下が違う交点を確かめられます。',
+      'Compare similar forms and check which crossings differ.'],
+    helpCanRotate: ['図を360度回して裏からも見ながら、ロープの重なりを確かめられます。',
+      'Rotate the diagram through 360 degrees to check the overlaps, including from the back.'],
+    helpCanFreehand: ['自分で線を描き、交点の上下を入れ替えられます。',
+      'Draw a line and swap which strand passes over at each crossing.'],
+    helpCanReference: ['用語やもやい結びの特徴、結び目を調べる考え方を読めます。',
+      'Read about ropework terms, bowline properties, and ways to study knots.'],
+    helpSourcesIntro: ['手順と交点の上下を確かめるために参照した資料です。',
+      'These sources were used to check the steps and crossing order.'],
+    helpSourceAshley: ['The Ashley Book of Knots：#1010（186ページ）', 'The Ashley Book of Knots: #1010 (p. 186)'],
+    helpSourceAnimated: ['Animated Knots：Bowline', 'Animated Knots: Bowline'],
+    helpSourceCommons: ['Wikimedia Commons：標準とカウボーイの図', 'Wikimedia Commons: Standard and cowboy bowlines'],
+    helpAshleyDetail: ['もやい結びの基本形を説明しています。', 'Describes the basic bowline.'],
+    helpAnimatedDetail: ['写真で結ぶ手順を確かめられます。', 'Shows the tying steps in photographs.'],
+    helpCommonsDetail: ['標準とカウボーイの線の通り方を見比べられます。',
+      'Compares the paths of the standard and cowboy bowlines.'],
+    helpSeal: ['Seal Tamper Lab', 'Seal Tamper Lab'],
+    helpSealDetail: ['封印シールによる開封の検知を学ぶツールです。', 'Learn about detecting opening with tamper-evident seals.'],
+    helpKeys: ['Physical Key Ledger', 'Physical Key Ledger'],
+    helpKeysDetail: ['物理鍵の管理台帳を作るツールです。', 'Keep an inventory of physical keys.'],
+    helpPattern: ['PatternLock Security Trainer', 'PatternLock Security Trainer'],
+    helpPatternDetail: ['パターンロックの強さを調べるツールです。', 'Explore the strength of pattern locks.']
+  });
+  Object.assign(sentencePairs, {
+    helpRotateBody: [[
+      '「手順で結ぶ」と「見比べる」の図は、回して見られます。',
+      '図を横になぞると左右に回ります。', 'マウスでは、図を押したまま動かします。',
+      '上下に傾けるときは、「少しずつ回す」の矢印か、「見る側」の「上」を使います。',
+      '「見る側」の「裏」を押すと、左右も交点の上下も、正面と逆に見えます。',
+      '教える人と向かい合うと、この見え方になります。', '「正面」で初めの向きに戻ります。',
+      '番号は、回しても同じ交点を指します。', '札の「上」「下」は、正面から見たときの上下です。',
+      '札や「交点を選ぶ」の番号を押すと、その交点が目立ちます。',
+      '「この交点を横から見る」を押すと、選んだ交点の重なりを横から確かめられます。',
+      '「重なりを離す」は、ロープが重なって見える角度で間隔を広げる補助です。',
+      '説明のための形で、実物の結びではロープどうしが触れています。',
+      '「図の表示」の「描き方」を「実写風」にすると、ロープを丸みのある形で描きます。',
+      '「イラスト風」にすると、切れ目で上下を示す図に戻ります。',
+      '描き方は、図を回したり「最初へ」「正面」「裏」を押したりしても変わりません。',
+      '「棒の表示」を入れると、大きなループを棒にかけた例を表示します。',
+      '「交点の番号」を切ると、図の番号が消えます。', '番号がなくても、札から交点を選べます。',
+      '図にフォーカスを置くと、矢印キーで回せます。', 'Homeキーで正面、Endキーで裏になります。',
+      '回した図は、見た目で確かめるための補助です。', '読み上げでは、手順の文と上下の列で交点を確かめられます。'
+    ], [
+      'The Steps and Compare diagrams can be rotated.', 'Swipe sideways to turn left or right.', 'With a mouse, drag the diagram.',
+      'To tilt, use the arrows under “Turn step by step” or “Above” under “View”.',
+      'Press “Back” under “View” to reverse the view of left and right, and over and under.',
+      'This is the view when facing someone who is teaching you.', 'Press “Front” to return to the initial view.',
+      'Each number stays with the same crossing as you rotate.', '“Over” and “Under” on the tiles describe the front view.',
+      'Press a tile or a number under “Pick a crossing” to highlight that crossing.',
+      'Press “Side view of this crossing” to inspect the selected overlap from the side.',
+      '“Separate overlaps” spreads the ropes apart at angles where they look stacked.',
+      'This is an explanatory view; in a real knot, the ropes touch.',
+      'Set “Style” under “Display” to “Realistic” to draw the ropes as rounded cords.',
+      'Set it to “Illustration” to show which rope passes under with gaps.',
+      'The style stays the same when you rotate or press “Start”, “Front”, or “Back”.',
+      'Turn on “Show post” to see the main loop placed over a post.',
+      'Turn off “Crossing numbers” to hide the numbers on the diagram.', 'You can still select crossings with the tiles.',
+      'Focus the diagram to rotate it with the arrow keys.', 'Home shows the front; End shows the back.',
+      'Rotation is a visual aid.', 'With a screen reader, use the step text and crossing sequence to check the crossings.'
+    ]],
+    helpStepsBody: [[
+      '初めは、締める前のもやい結びを表示しています。', '「最初へ」で、結ぶ前の形に戻ります。',
+      '「次へ」で1手ずつ進み、「前へ」で戻ります。',
+      '「続けて再生」で最後の手順まで進み、「止める」でその場で止まります。',
+      '交点の番号と上下の列を、手順の文と見比べてください。'
+    ], [
+      'The open bowline is shown first, before tightening.', 'Press “Start” to return to the untied form.',
+      'Press “Next” to advance one step or “Back” to go back.',
+      '“Play through” runs to the last step; “Stop” pauses at the current position.',
+      'Compare the crossing numbers and sequence with the step text.'
+    ]],
+    helpCompareBody: [[
+      '「比べる相手」で、標準のもやい結びと比べる形を選びます。',
+      '狭い画面では、図の上のボタンで標準と別の形を切り替えます。',
+      '「交点を選ぶ」の番号を押すと、2つの図の同じ交点に印が付きます。',
+      '正面では、上下が違う交点にも印が付きます。', '交点を選び、横からも重なりを確かめてください。'
+    ], [
+      'Use “Compare with” to choose a form to compare with the standard bowline.',
+      'On a narrow screen, use the buttons above the diagram to switch between the standard and other form.',
+      'Press a number under “Pick a crossing” to mark the same crossing in both diagrams.',
+      'The front view also marks crossings whose over-and-under order differs.',
+      'Select a crossing and inspect its overlap from the side as well.'
+    ]],
+    helpFreehandBody: [[
+      '枠の中をなぞるか、マウスで押したまま動かすと、線を描けます。',
+      '交点を押すと、上を通る線と下をくぐる線が入れ替わります。',
+      '交点の番号のボタンでも、キーボードで上下を入れ替えられます。',
+      '「1つ戻す」で直前の操作を取り消し、「全部消す」で線を消します。'
+    ], [
+      'Draw a line by dragging a finger or mouse inside the frame.',
+      'Press a crossing to swap which strand passes over.',
+      'The numbered crossing buttons also let you swap crossings with the keyboard.',
+      '“Undo” reverses the last action; “Clear all” removes the line.'
+    ]],
+    helpReferenceBody: [[
+      'ジャンルの見出しを押すと、中のカードの一覧が開きます。', 'カードの見出しを押すと、そのカードが開きます。',
+      '「すべて開く」で、全部のカードをまとめて読めます。',
+      'カードの番号は、READMEと対応する通し番号なので、飛び番になっています。',
+      '数学的な結び目の考え方は、「判定のしくみ」のカード11で読めます。'
+    ], [
+      'Press a section heading to show its cards.', 'Press a card heading to open that card.',
+      '“Open all” opens every card together.', 'Card numbers match the README, so there are gaps in the numbering.',
+      'For the mathematical view of knots, read card 11 under “How the check works”.'
+    ]]
+  });
+
+
   const genres = Object.freeze([
     { id: 'a', key: 'genreA' }, { id: 'b', key: 'genreB' }, { id: 'c', key: 'genreC' },
     { id: 'd', key: 'genreD' }, { id: 'e', key: 'genreE' }, { id: 'f', key: 'genreF' }, { id: 'g', key: 'genreG' }
@@ -371,12 +491,12 @@
     { number: 6, genre: 'b', sources: false }, { number: 7, genre: 'c', sources: true },
     { number: 11, genre: 'd', sources: true }, { number: 13, genre: 'e', sources: false },
     { number: 20, genre: 'f', sources: false }, { number: 29, genre: 'g', sources: false }
-  ].map((card, index) => Object.freeze({ ...card, displayNumber: index + 1, key: `ref${card.number}` })));
+  ].map(card => Object.freeze({ ...card, key: `ref${card.number}` })));
   Object.assign(entries, {
     genreA: ['はじめに', 'Getting started'],
     genreB: ['図の読み方と呼び名', 'Reading the diagrams'],
     genreC: ['もやい結びを知る', 'About the bowline'],
-    genreD: ['数学と結び目', 'Mathematics and knots'],
+    genreD: ['判定のしくみ', 'How the check works'],
     genreE: ['確かめることと備え', 'Checking and preparedness'],
     genreF: ['錠前と封印', 'Locks and seals'],
     genreG: ['ロープワークの雑学', 'Knot trivia'],
@@ -427,8 +547,10 @@
       { type: 'term', term: '★交点（crossing）', sentences: ['ロープが重なって交わる所です。', '「交点」は、このツールでの呼び名です。'] }
     ], [
       { type: 'p', sentences: ['A star marks a term used in this tool.', 'Follow each label and its line to find the part it names.'] },
-      { type: 'term', term: '★ Working end', sentences: ['The tip moved while tying.'] },
-      { type: 'term', term: '★ Standing part', sentences: ['The long section kept still while tying.'] },
+      { type: 'term', term: '★ Working end', sentences: ['The tip moved while tying.',
+        'Some Japanese sources call it “hashi”.'] },
+      { type: 'term', term: '★ Standing part', sentences: ['The long section kept still while tying.',
+        'Some Japanese sources call it “moto”.'] },
       { type: 'term', term: '★ Tail', sentences: ['The remaining working end beyond the finished knot.'] },
       { type: 'term', term: 'Bight', sentences: ['A U-shaped bend that does not cross itself.'] },
       { type: 'term', term: 'Loop', sentences: ['A curve in the rope that crosses itself.', 'Either strand can be on top.'] },

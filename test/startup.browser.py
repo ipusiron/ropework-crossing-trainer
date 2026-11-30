@@ -52,13 +52,14 @@ def run(args):
                       theme:document.documentElement.dataset.theme,scroll:scrollY,
                       overflow:document.documentElement.scrollWidth>innerWidth,
                       active:document.querySelector('[role=tab][aria-selected=true]').id,
-                      intro:document.querySelector('#intro').open,
+                      introRemoved:!document.querySelector('#intro,.conventions'),
+                      tabsFirst:document.querySelector('main').firstElementChild.id==='tabs',
                       genres:document.querySelectorAll('.genre[open]').length,
                       cards:document.querySelectorAll('.study-card[open]').length,
                       undo:document.querySelector('#freehand-undo').getAttribute('aria-disabled'),
                       step:document.querySelector('#panel-steps .knot-stage').dataset.step})""")
                     expected={'lang':case['lang'],'theme':case['theme'],'scroll':0,'overflow':False,'active':'steps',
-                              'intro':width>=600,'genres':1,'cards':0,'undo':'true','step':'4'}
+                              'introRemoved':True,'tabsFirst':True,'genres':1,'cards':0,'undo':'true','step':'4'}
                     report['cases'].append({'engine':engine,'width':width,'case':case['name'],'actual':actual,
                                             'expected':expected,'errors':list(errors),'external':list(external),
                                             'pass':actual==expected and not errors and not external})

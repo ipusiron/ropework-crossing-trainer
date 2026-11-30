@@ -241,6 +241,8 @@ test('強調の7番号は正面イラストと回した図で文が替わる', (
 test('使わない呼び名を含まず、画面用の説明は1文ずつ保存する', () => {
   const forbidden = /層|3D|高さの差|手前|奥|木を表示|木を隠す|イラスト表示|立体表示/;
   for (const [name, text] of leaves(M.ja)) assert.doesNotMatch(text, forbidden, name);
+  const figureSource = fs.readFileSync(path.join(__dirname, '../app.js'), 'utf8');
+  assert.doesNotMatch(figureSource, /手前|奥/, 'Reference figure labels and captions');
   assert.equal(M.ja.drawIllust, 'イラスト風');
   assert.equal(M.ja.drawReal, '実写風');
   const attributeOnly = new Set(['stageLabel', 'freehandLabel']);
@@ -257,7 +259,8 @@ test('使わない呼び名を含まず、画面用の説明は1文ずつ保存�
 
 test('日英の残りは言語ボタンと固有名のみに限る', () => {
   const enAllowed = new Set(['languageButton']);
-  const jaAllowed = new Set(['title', 'languageButton', 'githubLink']);
+  const jaAllowed = new Set(['title', 'languageButton', 'githubLink',
+    'helpSourceAshley', 'helpSourceAnimated', 'helpSeal', 'helpKeys', 'helpPattern']);
   for (const lang of M.LANGS) for (const [key, value] of Object.entries(M[lang])) {
     for (const [part, text] of leaves(value)) {
       if (part.endsWith('.type')) continue;
