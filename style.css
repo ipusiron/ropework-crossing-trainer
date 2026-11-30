@@ -617,7 +617,7 @@ noscript { display: block; padding: 24px; }
 .ref-gap { fill: none; stroke: var(--panel); stroke-width: 20; stroke-linecap: butt; }
 .ref-leader { fill: none; stroke: var(--muted); stroke-width: 1.8; }
 .ref-label { fill: var(--ink); font-size: 18px; }
-.ref-dot { fill: var(--ink); stroke: none; }
+.ref-dot { fill: var(--ink); stroke: var(--panel); stroke-width: 2; paint-order: stroke fill; }
 .ref-shape { fill: none; stroke: var(--ink); stroke-width: 3; }
 .ref-dashed { fill: none; stroke: var(--accent); stroke-width: 6; stroke-dasharray: 6 6; }
 .ref-stripe { fill: none; stroke: var(--ink); stroke-width: 2; }
