@@ -1315,8 +1315,10 @@ function setupPanels(ctx) {
         }
       });
       // One figure floats beside the text; two or more go below the text in a row.
-      if (figures && figures.querySelectorAll(':scope > figure:not(.ref-combinations)').length > 1) {
+      const count = figures ? figures.querySelectorAll(':scope > figure:not(.ref-combinations)').length : 0;
+      if (count > 1) {
         figures.classList.add('is-multi');
+        figures.dataset.count = String(count);
         body.append(figures);
       }
       if (card.number === 1) referenceFigures.addTerms(body, card.key + 'Body');
@@ -2015,7 +2017,7 @@ function setupReferenceFigures(ctx) {
     arrow(tight, 170, 30, 220, 30);
     label(tight, 130, 316, '締めた形', 'Tightened');
     const builds = figure(parent, 'ロープの作り', 'Rope constructions',
-      '撚り索、編索、カーンマントルの3種のロープを並べています。',
+      '左から、撚り索、編索、カーンマントルの3種のロープの図です。',
       'Three rope constructions side by side: laid, braided, and kernmantle.');
     path(builds, 'M30 70L30 190M70 70L70 190', 'ref-shape');
     for (let y = 70; y < 190; y += 12) path(builds, `M30 ${y}L70 ${y + 12}`, 'ref-stripe');
