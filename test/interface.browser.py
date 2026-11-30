@@ -502,8 +502,11 @@ def run(args):
                                 check(key+'/rope-clear/issues',clear['issues'],[])
                                 # Every photo loads from the local folder and carries its credit line.
                                 page.evaluate("document.querySelectorAll('#panel-reference img').forEach(i => i.loading = 'eager')")
-                                page.wait_for_function("[...document.querySelectorAll('#panel-reference img')].every(i => i.complete)",
-                                                       timeout=20000)
+                                # Poll from here: wait_for_function would evaluate a string, which the page's CSP forbids.
+                                for _ in range(200):
+                                    if page.evaluate("[...document.querySelectorAll('#panel-reference img')].every(i => i.complete)"):
+                                        break
+                                    page.wait_for_timeout(50)
                                 photos = page.evaluate("""[...document.querySelectorAll('#panel-reference .reference-photo img')]
                                   .map(i => ({src: i.getAttribute('src'), loaded: i.naturalWidth > 0, alt: !!i.alt,
                                     credit: !!i.closest('figure').querySelector('.reference-photo-credit a[href*="wikimedia.org"]')}))""")

@@ -1619,15 +1619,20 @@ function setupReferenceFigures(ctx) {
       const [name, href] = photo.licence;
       credit.replaceChildren();
       // Each part keeps to one line ('credit-part' does not wrap); a line may break
-      // only between parts or between the words of the photographer's name.
-      const part = value => { const span = el('span', 'credit-part', credit); span.textContent = value; return span; };
-      part(english ? 'Photo:' : '写真：');
+      // only between parts (each followed by <wbr>, as Firefox finds no break
+      // between two unwrapped boxes) or between the words of the photographer's name.
+      const part = () => {
+        const span = el('span', 'credit-part', credit);
+        credit.append(document.createElement('wbr'));
+        return span;
+      };
+      part().textContent = english ? 'Photo:' : '写真：';
       if (english) credit.append(' ');
       credit.append(photo.author + comma);
-      const source = el('span', 'credit-part', credit);
+      const source = part();
       creditLink(source, 'Wikimedia Commons', photo.page);
       source.append(comma);
-      const licence = el('span', 'credit-part', credit);
+      const licence = part();
       creditLink(licence, Array.isArray(name) ? name[english ? 1 : 0] : name, href);
       if (photo.resized) licence.append(english ? ', resized' : '、縮小');
     });
