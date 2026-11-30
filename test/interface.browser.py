@@ -495,8 +495,20 @@ def run(args):
                                 check(key+'/term/issues',term['issues'],[])
                                 clear = page.evaluate(ROPE_CLEAR)
                                 report['layouts'].append({'case':key+'/rope-clear','issues':clear})
-                                check(key+'/rope-clear/figures',clear['figures']>=40)
+                                # 20 drawn figures and the 8 term tiles of card 1. Cards 2, 3, 18
+                                # and 19 show photos and cards 4 and 10 are text only, so their
+                                # drawings are no longer counted.
+                                check(key+'/rope-clear/figures',clear['figures'],28)
                                 check(key+'/rope-clear/issues',clear['issues'],[])
+                                # Every photo loads from the local folder and carries its credit line.
+                                page.evaluate("document.querySelectorAll('#panel-reference img').forEach(i => i.loading = 'eager')")
+                                page.wait_for_function("[...document.querySelectorAll('#panel-reference img')].every(i => i.complete)",
+                                                       timeout=20000)
+                                photos = page.evaluate("""[...document.querySelectorAll('#panel-reference .reference-photo img')]
+                                  .map(i => ({src: i.getAttribute('src'), loaded: i.naturalWidth > 0, alt: !!i.alt,
+                                    credit: !!i.closest('figure').querySelector('.reference-photo-credit a[href*="wikimedia.org"]')}))""")
+                                check(key+'/photos/count',len(photos),13)
+                                check(key+'/photos/loaded',[p for p in photos if not (p['loaded'] and p['alt'] and p['credit'])],[])
                                 # The pass under the crossing in the steps is the earlier one; the
                                 # reversed twist puts the later one under. The drawing must agree.
                                 check(key+'/twist-match',page.evaluate(TWIST_MATCH),
