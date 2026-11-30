@@ -241,7 +241,9 @@
     genreCount: ['{name}（{n}枚）', '{name} ({n} cards)'],
     genreCountOne: ['{name}（{n}枚）', '{name} ({n} card)'],
     sourcesTitle: ['出典', 'Sources'],
-    termUsed: ['このツールの呼び名', 'Term used in this tool']
+    termUsed: ['このツールの呼び名', 'Term used in this tool'],
+    compareOpen: ['「見比べる」タブで並べる', 'Compare side by side'],
+    compareOpenAria: ['「見比べる」タブで{name}と並べる', 'Open the Compare tab with {name}']
   };
 
   const sentencePairs = {

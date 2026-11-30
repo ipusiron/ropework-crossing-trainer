@@ -773,8 +773,22 @@
   window.addEventListener('resize', requestRender);
   I.init(document);
   lang = I.lang;
+  function openCompareWith(shape) {
+    variant = shape;
+    selectTab('compare');
+    requestRender();
+    // Shift focus to the compare tab heading so screen readers hear the target,
+    // and scroll so the heading is visible. preventScroll keeps the viewport
+    // from jumping before the explicit scrollIntoView below.
+    const heading = document.querySelector('#panel-compare h2, #panel-compare .panel-heading');
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: 'nearest' });
+    }
+  }
   const extraPanels = setupPanels({ words, text, paragraphs, el, button, svg, M, I, F,
-    keepDisclosurePosition, selectTab, getLang: () => lang });
+    keepDisclosurePosition, selectTab, openCompareWith, getLang: () => lang });
   renderLanguage();
   document.querySelectorAll('details > summary').forEach(summary => {
     summary.parentElement.classList.add('accordion');
@@ -1259,6 +1273,15 @@ function setupPanels(ctx) {
         }
       });
       if (card.number === 1) referenceFigures.addTerms(body, card.key + 'Body');
+      if (card.number === 8 || card.number === 9) {
+        const shape = card.number === 8 ? 'cowboy' : 'reversed-loop';
+        const jump = el('div', 'card-jump', body);
+        const node = control(jump, 'compareOpen',
+          () => ctx.openCompareWith(shape), 'card-jump-button');
+        bind(node, 'compareOpenAria',
+          () => ({ name: tr(shape === 'cowboy' ? 'shapeCowboy' : 'shapeReversed') }),
+          'aria-label');
+      }
       if (card.sources) {
         const sources = el('div', 'card-sources', body);
         label('h5', '', sources, 'sourcesTitle');
@@ -1929,6 +1952,54 @@ function setupReferenceFigures(ctx) {
     rope(twist, 'M200 85L180 115');
     label(twist, 80, 220, '手順どおり', 'As in the steps');
     label(twist, 180, 220, '逆', 'Reversed');
+    twistCombinations(parent);
+  }
+  function twistCombinations(parent) {
+    // At narrow widths, a compact list is easier to read than the pair of
+    // SVG twists above; `ref-combinations` is hidden above 600 CSS px.
+    const panel = el('figure', 'reference-figure ref-combinations', parent);
+    const caption = el('figcaption', '', panel);
+    bind(el('span', '', caption), '3つの選び方の8通り', 'Eight combinations of three choices');
+    const list = el('ol', 'ref-combinations-list', panel);
+    // Each row carries three binary picks (twist / working-end pass / standing-part path)
+    // plus a short outcome word: "closed" means the main loop stays, "open" means it opens.
+    const rows = [
+      ['手順どおり', '手順どおり', '手順どおり', '標準', 'standard', 'A'],
+      ['手順どおり', '手順どおり', '逆', '標準の裏', 'standard (mirror)', 'A'],
+      ['逆', '逆', '手順どおり', 'カウボーイ', 'cowboy', 'A'],
+      ['逆', '逆', '逆', 'カウボーイの裏', 'cowboy (mirror)', 'A'],
+      ['手順どおり', '逆', '手順どおり', '開く', 'main loop opens', 'B'],
+      ['手順どおり', '逆', '逆', '開く', 'main loop opens', 'B'],
+      ['逆', '手順どおり', '手順どおり', '開く', 'main loop opens', 'B'],
+      ['逆', '手順どおり', '逆', '開く', 'main loop opens', 'B']
+    ];
+    const headings = [['ひねり', 'Twist'], ['通し', 'Pass'], ['回り', 'Path'], ['結果', 'Result']];
+    const table = el('table', 'ref-combinations-table', panel);
+    const thead = el('thead', '', table);
+    const headRow = el('tr', '', thead);
+    const num = el('th', '', headRow);
+    num.setAttribute('scope', 'col');
+    bind(num, '#', '#');
+    headings.forEach(pair => {
+      const th = el('th', '', headRow);
+      th.setAttribute('scope', 'col');
+      bind(th, pair[0], pair[1]);
+    });
+    const tbody = el('tbody', '', table);
+    rows.forEach((row, index) => {
+      const tr = el('tr', 'ref-combination-' + row[5].toLowerCase(), tbody);
+      const n = el('th', '', tr);
+      n.setAttribute('scope', 'row');
+      text(n, String(index + 1));
+      [0, 1, 2].forEach(column => {
+        const td = el('td', '', tr);
+        bind(td, row[column] === '逆' ? '逆' : '手順', row[column] === '逆' ? 'reverse' : 'as steps');
+      });
+      const result = el('td', '', tr);
+      bind(result, row[3], row[4]);
+    });
+    // Keep the list and the pair of twist SVGs from both appearing at once.
+    list.hidden = true;
   }
   function safety(parent) {
     const compare = figure(parent, '画面と実物', 'Diagram and real rope',
@@ -1975,23 +2046,69 @@ function setupReferenceFigures(ctx) {
     svg('circle', { cx: 220, cy: 90, r: 4, class: 'ref-dot' }, list);
   }
   function tallyTable(parent) {
-    const table = figure(parent, '5つの資料と結び', 'Five sources and knots',
-      '横に5つの資料、縦に3つの結びを並べた丸印の表の例です。',
-      'A five-column, three-row grid of marks showing which knots each source mentions.', 240);
-    const rowsJa = ['もやい結び', '巻き結び', '本結び'];
-    const rowsEn = ['Bowline', 'Clove hitch', 'Square knot'];
-    for (let col = 0; col < 5; col++) {
-      label(table, 70 + col * 32, 50, String(col + 1), String(col + 1));
-    }
-    for (let row = 0; row < 3; row++) {
-      label(table, 30, 90 + row * 40, rowsJa[row], rowsEn[row]);
-      for (let col = 0; col < 5; col++) {
-        const cx = 70 + col * 32, cy = 85 + row * 40;
-        const filled = row < 2 || col !== 1;
-        if (filled) svg('circle', { cx, cy, r: 8, class: 'ref-block' }, table);
-        else svg('circle', { cx, cy, r: 8, class: 'ref-shape' }, table);
-      }
-    }
+    const figureNode = el('figure', 'reference-figure reference-tally', parent);
+    const id = 'reference-tally-' + ++serial;
+    const captionJa = '5つの資料と結び';
+    const captionEn = 'Five sources and knots';
+    const descJa = '横に5つの資料、縦に3つの結び、丸印でどの資料がどの結びを載せているかを示します。';
+    const descEn = 'Five source columns and three knot rows show which source mentions each knot.';
+    const table = el('table', 'tally-table', figureNode);
+    table.setAttribute('aria-labelledby', id + '-caption');
+    table.setAttribute('aria-describedby', id + '-desc');
+    const caption = el('caption', '', table);
+    caption.id = id + '-caption';
+    const described = el('p', 'tally-desc sr-only', figureNode);
+    described.id = id + '-desc';
+    // Column headers use digits only so the table fits a 320 px viewport.
+    // The source names appear in the caption / description instead.
+    const columns = [
+      ['沼津', 'Numazu'], ['横浜', 'Yokohama'], ['藤沢', 'Fujisawa'],
+      ['神奈川', 'Kanagawa'], ['ポートランド', 'Portland']
+    ];
+    const rows = [
+      ['もやい結び', 'Bowline', [1, 1, 1, 1, 1]],
+      ['巻き結び', 'Clove hitch', [1, 1, 1, 1, 1]],
+      ['本結び', 'Square knot', [1, 0, 1, 1, 1]]
+    ];
+    const thead = el('thead', '', table);
+    const headRow = el('tr', '', thead);
+    const corner = el('th', '', headRow);
+    corner.setAttribute('scope', 'col');
+    bind(corner, '結び', 'Knot');
+    columns.forEach((pair, index) => {
+      const th = el('th', '', headRow);
+      th.setAttribute('scope', 'col');
+      th.textContent = String(index + 1);
+      bindings.push(() => th.setAttribute('aria-label',
+        (index + 1) + '. ' + (getLang() === 'en' ? pair[1] : pair[0])));
+    });
+    const tbody = el('tbody', '', table);
+    rows.forEach(row => {
+      const tr = el('tr', '', tbody);
+      const th = el('th', '', tr);
+      th.setAttribute('scope', 'row');
+      bind(th, row[0], row[1]);
+      row[2].forEach((filled, index) => {
+        const td = el('td', filled ? 'tally-yes' : 'tally-no', tr);
+        td.textContent = filled ? '○' : '×';
+        bindings.push(() => {
+          const name = getLang() === 'en' ? columns[index][1] : columns[index][0];
+          const marker = filled ? (getLang() === 'en' ? 'yes' : '載せている') : (getLang() === 'en' ? 'no' : '載せていない');
+          td.setAttribute('aria-label', name + ': ' + marker);
+        });
+      });
+    });
+    // Legend tying column numbers to source names for sighted readers.
+    const legend = el('ol', 'tally-legend', figureNode);
+    columns.forEach((pair, index) => {
+      const li = el('li', '', legend);
+      bind(li, (index + 1) + '. ' + pair[0], (index + 1) + '. ' + pair[1]);
+    });
+    bindings.push(() => {
+      const english = getLang() === 'en';
+      text(caption, english ? captionEn : captionJa);
+      text(described, english ? descEn : descJa);
+    });
   }
   function tailRuler(parent) {
     const ruler = figure(parent, '余りの長さ', 'Tail length',

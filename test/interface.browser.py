@@ -375,7 +375,9 @@ def exercise(page,key,check,stable_click):
     check(key+'/language retains card',card.evaluate('(node)=>node.isConnected && node.open'))
     page.locator('#language').click()
     check(key+'/no card close button',page.locator('.card-close').count(),0)
-    check(key+'/no section action buttons',page.locator('.genre button').count(),0)
+    # Card bodies include compare-jump buttons on cards 8 and 9; genres themselves have no action buttons.
+    check(key+'/no section action buttons',page.locator('.genre > summary button, .genre > .genre-content > div > button').count(),0)
+    check(key+'/compare jump buttons',page.locator('.card-jump-button').count(),2)
     stable_click(page,'#card-1 > summary',key+'/card close')
     check(key+'/card closed',page.locator('#card-1').evaluate('(node)=>node.open'),False)
     check(key+'/card close focus',page.evaluate("document.activeElement===document.querySelector('#card-1 > summary')"))
