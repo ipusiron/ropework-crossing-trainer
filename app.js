@@ -2327,19 +2327,7 @@ function setupReferenceFigures(ctx) {
     photoFigure(parent, photos.damage);
   }
   function paracord(parent) {
-    const slice = figure(parent, 'パラコードの切り口', 'Cross-section of paracord',
-      '外の編んだ皮の中に、芯の糸が7本入っています。',
-      'The braided sheath wraps seven inner yarns.', 240);
-    svg('circle', { cx: 100, cy: 110, r: 60, class: 'ref-shape' }, slice);
-    for (let n = 0; n < 7; n++) {
-      const angle = n * Math.PI / 3.5, cx = 100 + 20 * Math.cos(angle), cy = 110 + 20 * Math.sin(angle);
-      svg('circle', { cx, cy, r: 8, class: 'ref-paper' }, slice);
-    }
-    label(slice, 100, 30, '切り口', 'Cross-section');
-    label(slice, 100, 200, '芯7本', 'Seven inner yarns');
-    rope(slice, 'M180 60L240 60');
-    path(slice, 'M200 55L220 65M200 65L220 55', 'ref-stripe');
-    label(slice, 210, 100, '芯の糸', 'Inner yarn');
+    photoFigure(parent, photos.paracord);
   }
   function add(parent, number) {
     const group = el('div', 'reference-figures', parent);
