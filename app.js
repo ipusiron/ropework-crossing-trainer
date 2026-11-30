@@ -2132,16 +2132,37 @@ function setupReferenceFigures(ctx) {
   }
   function twistShapes(parent) {
     const twist = figure(parent, '2通りのひねり', 'Two twists',
-      '小さなループのひねり方の2通りです。左が手順どおり、右が逆です。',
-      'The two ways to twist the small loop: as in the steps on the left, reversed on the right.', 240);
-    rope(twist, 'M40 170L90 100C100 50 60 50 70 100L120 170');
-    path(twist, 'M80 85L100 115', 'ref-gap');
-    rope(twist, 'M80 85L100 115');
-    rope(twist, 'M140 170L190 100C200 50 160 50 170 100L220 170');
-    path(twist, 'M200 85L180 115', 'ref-gap');
-    rope(twist, 'M200 85L180 115');
-    label(twist, 80, 220, '手順どおり', 'As in the steps');
-    label(twist, 180, 220, '逆', 'Reversed');
+      '小さなループのひねり方の2通りです。左が手順どおり、右が逆です。切れ目のある側が下をくぐります。',
+      'The two ways to twist the small loop: as in the steps on the left, reversed on the right.'
+        + ' The strand with a gap passes under.', 250);
+    // Both loops are cut from the shared knot data: the standing part comes
+    // down from its end at the top, goes round the small loop, crosses itself
+    // once and carries on down. Only which pass lies on top differs, and that
+    // is read from the data too (the plain bowline and the reversed loop).
+    [['standard', 70, '手順どおり', 'As in the steps'], ['reversed-loop', 190, '逆', 'Reversed']]
+      .forEach(([shape, centre, ja, en]) => {
+        const frame = C.build(D.get('bowline'), { position: 4, shape });
+        const cross = frame.crossings.find(value => value.id === 'loop-cross');
+        const all = frame.points.filter(point => point.u >= 1);
+        const first = all[0].len, last = cross.b.len + 130;
+        const points = all.filter(point => point.len <= last);
+        const xs = points.map(point => point.x), ys = points.map(point => point.y);
+        const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys);
+        const scale = Math.min(105 / (right - left), 170 / (bottom - top));
+        const x = centre - (left + right) / 2 * scale, y = 20 - top * scale;
+        const group = svg('g', { transform: `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${scale.toFixed(4)})`,
+          class: 'ref-bowline ref-twist', 'data-shape': shape }, twist);
+        const half = (frame.radius + 2.5) / Math.max(.2, cross.sin);
+        const cut = [cross.under.len - half, cross.under.len + half];
+        [[first, cut[0]], [cut[1], last]].forEach(([from, to]) => {
+          const run = [C.atLength(all, from), ...points.filter(p => p.len > from && p.len < to), C.atLength(all, to)];
+          const d = run.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' ');
+          rope(group, d);
+          group.lastChild.dataset.from = from.toFixed(1);
+          group.lastChild.dataset.to = to.toFixed(1);
+        });
+        label(twist, centre, 20 + (bottom - top) * scale + 36, ja, en);
+      });
     twistCombinations(parent);
   }
   function twistCombinations(parent) {

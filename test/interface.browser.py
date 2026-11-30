@@ -250,6 +250,24 @@ STEPS_CLEAR = r"""(scope) => {
   return out;
 }"""
 
+# Card 9 draws the small loop twice, as in the steps and twisted the other
+# way. For each, read from the knot data which pass of the loop crossing lies
+# underneath, and which pass the drawing leaves a gap in.
+TWIST_MATCH = r"""() => {
+  const result = {};
+  for (const group of document.querySelectorAll('#card-9 .ref-twist')) {
+    const shape = group.dataset.shape;
+    const frame = KnotCore.build(KnotData.get('bowline'), {position: 4, shape});
+    const cross = frame.crossings.find(value => value.id === 'loop-cross');
+    const pass = len => len === Math.min(cross.a.len, cross.b.len) ? 'earlier' : 'later';
+    const runs = [...group.querySelectorAll('[data-from]')].map(node => [+node.dataset.from, +node.dataset.to]);
+    const drawn = len => runs.some(([from, to]) => len >= from && len <= to);
+    const gapped = [cross.a.len, cross.b.len].filter(len => !drawn(len)).map(pass);
+    result[shape] = {dataUnder: pass(cross.under.len), drawnUnder: gapped.length === 1 ? gapped[0] : gapped};
+  }
+  return result;
+}"""
+
 TABLE_FIT = r"""() => {
   // FIGURE_FIT only looks at SVG figures, so it never saw an HTML table cut
   // off by its frame. Here: headings stay on one line, and a table may be
@@ -475,6 +493,11 @@ def run(args):
                                 report['layouts'].append({'case':key+'/rope-clear','issues':clear})
                                 check(key+'/rope-clear/figures',clear['figures']>=40)
                                 check(key+'/rope-clear/issues',clear['issues'],[])
+                                # The pass under the crossing in the steps is the earlier one; the
+                                # reversed twist puts the later one under. The drawing must agree.
+                                check(key+'/twist-match',page.evaluate(TWIST_MATCH),
+                                      {'standard':{'dataUnder':'earlier','drawnUnder':'earlier'},
+                                       'reversed-loop':{'dataUnder':'later','drawnUnder':'later'}})
                                 figures = page.evaluate(FIGURE_FIT)
                                 report['layouts'].append({'case':key+'/figure-fit','issues':figures})
                                 check(key+'/figure-fit/issues',figures['issues'],[])
