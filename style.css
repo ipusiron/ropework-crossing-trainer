@@ -656,7 +656,7 @@ noscript { display: block; padding: 24px; }
 .reference-figures.is-multi > .reference-figure { max-width: 420px; }
 @media (min-width: 720px) {
   .card-body > .reference-figures.is-multi { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
-  .card-body > .reference-figures.is-multi:is(:has(> .reference-photo), [data-count="2"]) { max-width: 820px; }
+  .card-body > .reference-figures.is-multi:is([data-count="2"], [data-count="4"]) { max-width: 820px; }
   .reference-figures.is-multi > .reference-figure { max-width: none; margin: 0; }
 }
 @media (min-width: 1000px) {

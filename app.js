@@ -1854,6 +1854,17 @@ function setupReferenceFigures(ctx) {
     }
     const tip = points.at(-1), previous = C.atLength(points, tip.len - 14);
     arrow(scene, previous.x, previous.y, tip.x, tip.y);
+    // Where the standing part ends, in the figure's own units, and the way
+    // it points out of the knot; a pull arrow can carry straight on from it.
+    const [, x, y, scale] = transform.match(/translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)/).map(Number);
+    const start = points[0], inner = C.atLength(points, start.len + 6);
+    const size = Math.hypot(start.x - inner.x, start.y - inner.y) || 1;
+    return { x: x + start.x * scale, y: y + start.y * scale,
+      dx: (start.x - inner.x) / size, dy: (start.y - inner.y) / size };
+  }
+  function pullArrow(drawing, end, length = 40) {
+    // Starts just beyond the rope's cut end so it reads as the same rope pulled.
+    arrow(drawing, end.x + end.dx * 2, end.y + end.dy * 2, end.x + end.dx * length, end.y + end.dy * length);
   }
   function bowline(parent) {
     const drawing = figure(parent, '手順の図での位置', 'Locations in the step diagram',
@@ -2074,28 +2085,17 @@ function setupReferenceFigures(ctx) {
   function states(parent) {
     const loose = figure(parent, 'ゆるい形', 'Loose form',
       'もやい結びの、締める前のゆるい形です。固定端を引く矢印があります。',
-      'The loose form of a bowline, before tightening; an arrow shows the pull on the standing part.', 330);
-    drawBowline(loose, 4, 'translate(-10 10) scale(.6)');
-    arrow(loose, 170, 30, 220, 30);
-    label(loose, 130, 316, 'ゆるい形', 'Loose');
+      'The loose form of a bowline, before tightening; an arrow shows the pull on the standing part.', 360);
+    pullArrow(loose, drawBowline(loose, 4, 'translate(-10 40) scale(.6)'));
+    label(loose, 130, 348, 'ゆるい形', 'Loose');
+    // The tightened knot is small, so both the standing part and the tail are
+    // carried on past their cut ends to read as the long side and the tail.
     const tight = figure(parent, '締め終えた形', 'Tightened form',
       'もやい結びを締め終えた形です。固定端を引く矢印があります。',
-      'The tightened bowline after pulling the standing part.', 330);
-    drawBowline(tight, 5, 'translate(-10 10) scale(.6)');
-    arrow(tight, 170, 30, 220, 30);
-    label(tight, 130, 316, '締めた形', 'Tightened');
-    const builds = figure(parent, 'ロープの作り', 'Rope constructions',
-      '左から、撚り索、編索、カーンマントルの3種のロープの図です。',
-      'Three rope constructions side by side: laid, braided, and kernmantle.');
-    path(builds, 'M30 70L30 190M70 70L70 190', 'ref-shape');
-    for (let y = 70; y < 190; y += 12) path(builds, `M30 ${y}L70 ${y + 12}`, 'ref-stripe');
-    label(builds, 50, 220, '撚り索', 'Laid');
-    path(builds, 'M110 70L110 190M150 70L150 190', 'ref-shape');
-    for (let y = 70; y < 190; y += 10) path(builds, `M110 ${y}L150 ${y + 10}M150 ${y}L110 ${y + 10}`, 'ref-stripe');
-    label(builds, 130, 220, '編索', 'Braided');
-    path(builds, 'M190 70L190 190M230 70L230 190', 'ref-shape');
-    svg('rect', { x: 196, y: 75, width: 28, height: 110, class: 'ref-paper' }, builds);
-    label(builds, 210, 220, '芯と外皮', 'Kernmantle');
+      'The tightened bowline after pulling the standing part.', 360);
+    pullArrow(tight, drawBowline(tight, 5, 'translate(-10 42) scale(.6)', 1, 50, 'standard', 80));
+    label(tight, 130, 348, '締めた形', 'Tightened');
+    [photos.laid, photos.braid, photos.kernmantle].forEach(photo => photoFigure(parent, photo));
   }
   function scenes(parent) {
     const items = [
