@@ -1435,22 +1435,28 @@ function setupReferenceFigures(ctx) {
   function bracket(parent, box, labelAt) {
     // Draw a square bracket spanning the range's bounding box on the side
     // nearest the label, then connect the bracket mid-point to just outside
-    // the label text so the whole figure reads as one annotation.
-    const arm = 9, gap = 6, textPad = 14;
+    // the label text so the whole figure reads as one annotation. Elongated
+    // ranges (a tall-and-narrow or wide-and-short box) force the bracket
+    // onto the long side so its length matches the dark portion.
+    const arm = 9, gap = 6, textPad = 20;
     const cx = (box.x1 + box.x2) / 2, cy = (box.y1 + box.y2) / 2;
+    const w = box.x2 - box.x1, h = box.y2 - box.y1;
     const dx = labelAt[0] - cx, dy = labelAt[1] - cy;
+    let orientation;
+    if (h > w * 1.8) orientation = dx < 0 ? 'left' : 'right';
+    else if (w > h * 1.8) orientation = dy < 0 ? 'top' : 'bottom';
+    else if (Math.abs(dy) >= Math.abs(dx)) orientation = dy < 0 ? 'top' : 'bottom';
+    else orientation = dx < 0 ? 'left' : 'right';
     let d, start;
-    if (Math.abs(dy) >= Math.abs(dx)) {
-      if (dy < 0) {
-        const y = box.y1 - gap;
-        d = `M${box.x1} ${y + arm}L${box.x1} ${y}L${box.x2} ${y}L${box.x2} ${y + arm}`;
-        start = { x: cx, y };
-      } else {
-        const y = box.y2 + gap;
-        d = `M${box.x1} ${y - arm}L${box.x1} ${y}L${box.x2} ${y}L${box.x2} ${y - arm}`;
-        start = { x: cx, y };
-      }
-    } else if (dx < 0) {
+    if (orientation === 'top') {
+      const y = box.y1 - gap;
+      d = `M${box.x1} ${y + arm}L${box.x1} ${y}L${box.x2} ${y}L${box.x2} ${y + arm}`;
+      start = { x: cx, y };
+    } else if (orientation === 'bottom') {
+      const y = box.y2 + gap;
+      d = `M${box.x1} ${y - arm}L${box.x1} ${y}L${box.x2} ${y}L${box.x2} ${y - arm}`;
+      start = { x: cx, y };
+    } else if (orientation === 'left') {
       const x = box.x1 - gap;
       d = `M${x + arm} ${box.y1}L${x} ${box.y1}L${x} ${box.y2}L${x + arm} ${box.y2}`;
       start = { x, y: cy };
@@ -1459,12 +1465,14 @@ function setupReferenceFigures(ctx) {
       d = `M${x - arm} ${box.y1}L${x} ${box.y1}L${x} ${box.y2}L${x - arm} ${box.y2}`;
       start = { x, y: cy };
     }
-    path(parent, d, 'ref-leader');
+    const shape = path(parent, d, 'ref-leader');
+    shape.setAttribute('data-bracket', '');
     const length = Math.hypot(labelAt[0] - start.x, labelAt[1] - start.y);
     if (length <= textPad + 2) return;
     const ux = (labelAt[0] - start.x) / length, uy = (labelAt[1] - start.y) / length;
     const end = { x: labelAt[0] - ux * textPad, y: labelAt[1] - uy * textPad };
-    path(parent, `M${start.x} ${start.y}L${end.x} ${end.y}`, 'ref-leader');
+    const link = path(parent, `M${start.x} ${start.y}L${end.x} ${end.y}`, 'ref-leader');
+    link.setAttribute('data-bracket-link', '');
   }
   function rangeBounds(points, ranges, transform) {
     // Compute the display bounding box of the rope sections whose arc length
@@ -1672,7 +1680,7 @@ function setupReferenceFigures(ctx) {
   const termCards = {
     ref1Body: [
       { english: 'working end', diagram: 'bowline', emphasis: 'working', label: ['動端', 'Working end'],
-        point: 36, nameAt: [130, 295], englishLines: ['Working', 'end'], via: [[130, 274], [130, 267]],
+        point: 36, nameAt: [130, 295], via: [[130, 278], [130, 267]],
         alt: ['動端を濃くした、締める前のもやい結びです。矢じりがロープの先を示します。',
           'The working end is emphasized in the loose bowline; the arrowhead marks its tip.'] },
       { english: 'standing part', diagram: 'bowline', emphasis: 'standing', label: ['固定端', 'Standing part'],
@@ -1680,7 +1688,7 @@ function setupReferenceFigures(ctx) {
         alt: ['固定端を濃くした、締める前のもやい結びです。青い無地の長い側です。',
           'The standing part is emphasized in the loose bowline; it is the long, plain blue section.'] },
       { english: 'tail', diagram: 'bowline', emphasis: 'tail', label: ['余り', 'Tail'],
-        bracket: true, nameAt: [130, 335],
+        bracket: true, nameAt: [130, 290],
         alt: ['余りを濃くした、締める前のもやい結びです。結び目から出た短い先の部分です。',
           'The tail is emphasized in the loose bowline; it is the short end extending beyond the knot.'] },
       { english: 'bight', diagram: 'bight', emphasis: 'all', label: ['バイト', 'Bight'],
@@ -1688,11 +1696,11 @@ function setupReferenceFigures(ctx) {
         alt: ['1本のロープを、交わらせずにU字に折り返したバイトです。',
           'A bight is one rope bent into a U without crossing itself.'] },
       { english: 'loop', diagram: 'loop', emphasis: 'all', label: ['ループ', 'Loop'],
-        bracket: true, nameAt: [130, 28],
+        bracket: true, nameAt: [130, 28], bracketRange: [[123, 415]],
         alt: ['1本のロープが1回交わるループです。下をくぐる側に切れ目があります。',
           'A loop has one self-crossing; the strand passing under has a gap.'] },
       { english: 'small loop', diagram: 'bowline', emphasis: 'small-loop', label: ['小さなループ', 'Small loop'],
-        bracket: true, nameAt: [130, 28],
+        bracket: true, nameAt: [70, 50],
         alt: ['小さなループを濃くした、締める前のもやい結びです。固定端の途中に作った輪です。',
           'The small loop is emphasized in the loose bowline; it was formed in the standing part.'] },
       { english: 'eye', diagram: 'bowline', emphasis: 'main-loop', label: ['大きなループ', 'Main loop'],
@@ -1700,7 +1708,7 @@ function setupReferenceFigures(ctx) {
         alt: ['大きなループを濃くした、締める前のもやい結びです。結んでできる大きな輪です。',
           'The main loop is emphasized in the loose bowline; it is the large eye formed by the knot.'] },
       { english: 'crossing', diagram: 'bowline', emphasis: 'crossing', label: ['交点', 'Crossing'],
-        crossing: 'loop-cross', nameAt: [130, 28], via: [[130, 40], [220, 40], [220, 162], [164, 162]],
+        crossing: 'loop-cross', nameAt: [210, 115], via: [[210, 128], [185, 142]],
         alt: ['交点の2本を濃くした、締める前のもやい結びです。切れ目のある側が下をくぐります。',
           'The two strands at a crossing are emphasized in the loose bowline; the gapped strand passes under.'] }
     ]
@@ -1769,11 +1777,11 @@ function setupReferenceFigures(ctx) {
       const ranges = {
         working: [[at(18).len, at(36).len]], standing: [[at(1).len, at(18).len]],
         tail: [[at(32.5).len, at(36).len]], 'small-loop': [[smallLoop.a.len, smallLoop.b.len]],
-        'main-loop': [[at(14).len, at(22).len]],
+        'main-loop': [[at(13).len, at(23).len]],
         crossing: crossing ? [crossing.a, crossing.b].map(point => [point.len - 25, point.len + 25]) : []
       }[entry.emphasis];
       termRope(drawing, points, frame.crossings, ranges, 'translate(-10 18) scale(.7)', .7);
-      if (entry.bracket) bracketBox = rangeBounds(points, ranges, { sx: .7, sy: .7, tx: -10, ty: 18 });
+      if (entry.bracket) bracketBox = rangeBounds(points, entry.bracketRange || ranges, { sx: .7, sy: .7, tx: -10, ty: 18 });
       if (!entry.bracket) {
         const point = crossing || at(entry.point);
         target = { x: point.x * .7 - 10, y: point.y * .7 + 18 };
@@ -1787,7 +1795,7 @@ function setupReferenceFigures(ctx) {
       const crossings = C.findCrossings(points);
       const wholeRange = [[0, points.at(-1).len]];
       termRope(drawing, points, crossings, wholeRange, 'translate(0 0)');
-      if (entry.bracket) bracketBox = rangeBounds(points, wholeRange, { sx: 1, sy: 1, tx: 0, ty: 0 });
+      if (entry.bracket) bracketBox = rangeBounds(points, entry.bracketRange || wholeRange, { sx: 1, sy: 1, tx: 0, ty: 0 });
       target = entry.diagram === 'bight' ? { x: 130, y: 225 } : { x: 130, y: 63 };
     }
     const name = label(drawing, ...entry.nameAt, ...entry.label);
