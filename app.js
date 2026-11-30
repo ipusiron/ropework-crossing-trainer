@@ -1480,6 +1480,34 @@ function setupReferenceFigures(ctx) {
     });
     return drawing;
   }
+  // Photograph figure scaffold. Reserved for later use when real photos
+  // (Wikimedia Commons, then the author's own photos) are loaded in. The
+  // signature is: parent, title/desc as [ja, en] pairs, { src, alt: [ja, en],
+  // licence, credit }. No image is placed yet; the caller passes a source
+  // URL when wiring in a photo. Keeps the DOM shape consistent with figure().
+  function photoFigure(parent, ja, en, detailJa, detailEn, options = {}) {
+    const item = el('figure', 'reference-figure reference-photo', parent);
+    const id = 'reference-photo-' + ++serial;
+    const img = el('img', 'reference-photo-image', item);
+    if (options.src) img.src = options.src;
+    const alt = options.alt || [detailJa, detailEn];
+    img.id = id + '-img';
+    bindings.push(() => img.setAttribute('alt', alt[getLang() === 'en' ? 1 : 0]));
+    const caption = el('figcaption', 'panel-prose', item);
+    bindings.push(() => {
+      const english = getLang() === 'en', value = english ? detailEn : detailJa;
+      caption.replaceChildren();
+      value.split(english ? /(?<=[.!?])\s+/ : /(?<=。)/).filter(Boolean).forEach(sentence => {
+        text(el('span', 'sentence', caption), sentence);
+      });
+    });
+    const credit = el('p', 'reference-photo-credit', item);
+    const licence = options.licence || ['（出典とライセンスは、写真を入れたときに書きます）',
+      '(Source and licence will be filled in when the photo is placed.)'];
+    bind(credit, ...licence);
+    void ja; void en;
+    return item;
+  }
   function path(parent, d, className = 'ref-shape') { return svg('path', { d, class: className }, parent); }
   function rope(parent, d, highlight = false) {
     path(parent, d, 'ref-rope');

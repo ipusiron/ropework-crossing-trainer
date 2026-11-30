@@ -755,6 +755,10 @@ noscript { display: block; padding: 24px; }
 .ref-gap { fill: none; stroke: var(--panel); stroke-width: 20; stroke-linecap: butt; }
 /* Leader lines use a neutral grey distinct from the rope's ink colour so the
    two never blend together. Light theme: medium grey; dark theme: light grey. */
+.reference-photo { margin-block: .75rem; }
+.reference-photo-image { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+.reference-photo-image:not([src]) { display: none; }
+.reference-photo-credit { margin-top: .25rem; color: var(--muted); font-size: .85rem; }
 .ref-leader { fill: none; stroke: #6b7580; stroke-width: 1.8; }
 :root[data-theme="dark"] .ref-leader { stroke: #c7cfd6; }
 .ref-label { fill: var(--ink); font-size: 18px; }
