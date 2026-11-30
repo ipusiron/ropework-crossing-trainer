@@ -1392,8 +1392,59 @@ function setupReferenceFigures(ctx) {
       'font-family': "Meiryo, 'Yu Gothic', sans-serif" }, parent), ja, en);
   }
   function leader(parent, d, x, y) {
+    // Always drive the leader all the way to the dot so a stray hand-set gap
+    // between the last waypoint and the point it labels never slips in.
+    const line = path(parent, `${d}L${x} ${y}`, 'ref-leader');
+    line.setAttribute('data-anchor-leader', '');
+    const dot = svg('circle', { cx: x, cy: y, r: 3.5, class: 'ref-dot' }, parent);
+    dot.setAttribute('data-anchor-dot', '');
+    return line;
+  }
+  function bracket(parent, box, labelAt) {
+    // Draw a square bracket spanning the range's bounding box on the side
+    // nearest the label, then connect the bracket mid-point to just outside
+    // the label text so the whole figure reads as one annotation.
+    const arm = 9, gap = 6, textPad = 14;
+    const cx = (box.x1 + box.x2) / 2, cy = (box.y1 + box.y2) / 2;
+    const dx = labelAt[0] - cx, dy = labelAt[1] - cy;
+    let d, start;
+    if (Math.abs(dy) >= Math.abs(dx)) {
+      if (dy < 0) {
+        const y = box.y1 - gap;
+        d = `M${box.x1} ${y + arm}L${box.x1} ${y}L${box.x2} ${y}L${box.x2} ${y + arm}`;
+        start = { x: cx, y };
+      } else {
+        const y = box.y2 + gap;
+        d = `M${box.x1} ${y - arm}L${box.x1} ${y}L${box.x2} ${y}L${box.x2} ${y - arm}`;
+        start = { x: cx, y };
+      }
+    } else if (dx < 0) {
+      const x = box.x1 - gap;
+      d = `M${x + arm} ${box.y1}L${x} ${box.y1}L${x} ${box.y2}L${x + arm} ${box.y2}`;
+      start = { x, y: cy };
+    } else {
+      const x = box.x2 + gap;
+      d = `M${x - arm} ${box.y1}L${x} ${box.y1}L${x} ${box.y2}L${x - arm} ${box.y2}`;
+      start = { x, y: cy };
+    }
     path(parent, d, 'ref-leader');
-    svg('circle', { cx: x, cy: y, r: 3.5, class: 'ref-dot' }, parent);
+    const length = Math.hypot(labelAt[0] - start.x, labelAt[1] - start.y);
+    if (length <= textPad + 2) return;
+    const ux = (labelAt[0] - start.x) / length, uy = (labelAt[1] - start.y) / length;
+    const end = { x: labelAt[0] - ux * textPad, y: labelAt[1] - uy * textPad };
+    path(parent, `M${start.x} ${start.y}L${end.x} ${end.y}`, 'ref-leader');
+  }
+  function rangeBounds(points, ranges, transform) {
+    // Compute the display bounding box of the rope sections whose arc length
+    // falls inside any emphasized range; the bracket is sized from this.
+    const inRange = l => ranges.some(r => l >= r[0] && l <= r[1]);
+    const samples = ranges.flatMap(r => [C.atLength(points, r[0]), C.atLength(points, r[1])]);
+    points.forEach(p => { if (inRange(p.len)) samples.push(p); });
+    const xs = samples.map(p => transform.sx * p.x + transform.tx);
+    const ys = samples.map(p => transform.sy * p.y + transform.ty);
+    const pad = transform.sx > .9 ? 8 : 6;
+    return { x1: Math.min(...xs) - pad, x2: Math.max(...xs) + pad,
+      y1: Math.min(...ys) - pad, y2: Math.max(...ys) + pad };
   }
   function arrow(parent, x1, y1, x2, y2) {
     const length = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / length, uy = (y2 - y1) / length;
@@ -1597,23 +1648,23 @@ function setupReferenceFigures(ctx) {
         alt: ['固定端を濃くした、締める前のもやい結びです。青い無地の長い側です。',
           'The standing part is emphasized in the loose bowline; it is the long, plain blue section.'] },
       { english: 'tail', diagram: 'bowline', emphasis: 'tail', label: ['余り', 'Tail'],
-        point: 35.65, nameAt: [130, 295], via: [[130, 274], [130, 260]],
+        bracket: true, nameAt: [130, 335],
         alt: ['余りを濃くした、締める前のもやい結びです。結び目から出た短い先の部分です。',
           'The tail is emphasized in the loose bowline; it is the short end extending beyond the knot.'] },
       { english: 'bight', diagram: 'bight', emphasis: 'all', label: ['バイト', 'Bight'],
-        nameAt: [130, 28], via: [[130, 40], [130, 205]],
+        bracket: true, nameAt: [130, 28],
         alt: ['1本のロープを、交わらせずにU字に折り返したバイトです。',
           'A bight is one rope bent into a U without crossing itself.'] },
       { english: 'loop', diagram: 'loop', emphasis: 'all', label: ['ループ', 'Loop'],
-        nameAt: [130, 28], via: [[130, 40], [130, 54]],
+        bracket: true, nameAt: [130, 28],
         alt: ['1本のロープが1回交わるループです。下をくぐる側に切れ目があります。',
           'A loop has one self-crossing; the strand passing under has a gap.'] },
       { english: 'small loop', diagram: 'bowline', emphasis: 'small-loop', label: ['小さなループ', 'Small loop'],
-        point: 9, nameAt: [130, 28], via: [[61, 41], [40, 41], [40, 188], [53, 188]],
+        bracket: true, nameAt: [130, 28],
         alt: ['小さなループを濃くした、締める前のもやい結びです。固定端の途中に作った輪です。',
           'The small loop is emphasized in the loose bowline; it was formed in the standing part.'] },
       { english: 'eye', diagram: 'bowline', emphasis: 'main-loop', label: ['大きなループ', 'Main loop'],
-        point: 18, nameAt: [130, 357], via: [[130, 338], [140.5, 338]],
+        bracket: true, nameAt: [130, 357],
         alt: ['大きなループを濃くした、締める前のもやい結びです。結んでできる大きな輪です。',
           'The main loop is emphasized in the loose bowline; it is the large eye formed by the knot.'] },
       { english: 'crossing', diagram: 'bowline', emphasis: 'crossing', label: ['交点', 'Crossing'],
@@ -1674,21 +1725,27 @@ function setupReferenceFigures(ctx) {
     bind(svg('title', { id: id + '-title' }, drawing), ...entry.label);
     bind(svg('desc', { id: id + '-desc' }, drawing), ...entry.alt);
     bindings.push(() => drawing.setAttribute('aria-label', entry.alt[getLang() === 'en' ? 1 : 0]));
-    let target;
+    let target, bracketBox;
     if (isBowline) {
       const frame = C.build(D.get('bowline'), { position: 4 });
       const points = frame.points.filter(point => point.u >= 1), at = u => C.atU(points, u);
       const crossing = entry.crossing && frame.crossings.find(value => value.id === entry.crossing);
       const smallLoop = frame.crossings.find(value => value.id === 'loop-cross');
+      // Start the tail range before the last under-pass so the bracketed
+      // portion is visibly longer than the arrow tip and points past the
+      // knot, well away from the working-end label which covers the same tip.
       const ranges = {
         working: [[at(18).len, at(36).len]], standing: [[at(1).len, at(18).len]],
-        tail: [[at(35.15).len, at(36).len]], 'small-loop': [[smallLoop.a.len, smallLoop.b.len]],
+        tail: [[at(32.5).len, at(36).len]], 'small-loop': [[smallLoop.a.len, smallLoop.b.len]],
         'main-loop': [[at(14).len, at(22).len]],
         crossing: crossing ? [crossing.a, crossing.b].map(point => [point.len - 25, point.len + 25]) : []
       }[entry.emphasis];
       termRope(drawing, points, frame.crossings, ranges, 'translate(-10 18) scale(.7)', .7);
-      const point = crossing || at(entry.point);
-      target = { x: point.x * .7 - 10, y: point.y * .7 + 18 };
+      if (entry.bracket) bracketBox = rangeBounds(points, ranges, { sx: .7, sy: .7, tx: -10, ty: 18 });
+      if (!entry.bracket) {
+        const point = crossing || at(entry.point);
+        target = { x: point.x * .7 - 10, y: point.y * .7 + 18 };
+      }
     } else {
       const controls = entry.diagram === 'bight'
         ? [[64, 70], [64, 169], [83, 210], [130, 225], [177, 210], [196, 169], [196, 70]]
@@ -1696,7 +1753,9 @@ function setupReferenceFigures(ctx) {
       const points = C.sample(controls, 0, controls.length - 1, 24,
         [{ from: 0, role: 'standing' }, { from: controls.length / 2, role: 'working' }]);
       const crossings = C.findCrossings(points);
-      termRope(drawing, points, crossings, [[0, points.at(-1).len]], 'translate(0 0)');
+      const wholeRange = [[0, points.at(-1).len]];
+      termRope(drawing, points, crossings, wholeRange, 'translate(0 0)');
+      if (entry.bracket) bracketBox = rangeBounds(points, wholeRange, { sx: 1, sy: 1, tx: 0, ty: 0 });
       target = entry.diagram === 'bight' ? { x: 130, y: 225 } : { x: 130, y: 63 };
     }
     const name = label(drawing, ...entry.nameAt, ...entry.label);
@@ -1708,8 +1767,12 @@ function setupReferenceFigures(ctx) {
         part.textContent = line;
       });
     });
-    const d = entry.via.map(([x, y], index) => `${index ? 'L' : 'M'}${x} ${y}`).join(' ');
-    leader(drawing, d, target.x, target.y);
+    if (entry.bracket) {
+      bracket(drawing, bracketBox, entry.nameAt);
+    } else {
+      const d = entry.via.map(([x, y], index) => `${index ? 'L' : 'M'}${x} ${y}`).join(' ');
+      leader(drawing, d, target.x, target.y);
+    }
     return drawing;
   }
 
