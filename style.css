@@ -791,7 +791,14 @@ noscript { display: block; padding: 24px; }
   font-weight: 700;
   cursor: pointer;
   }
-.card-jump-button:hover, .card-jump-button:focus-visible { filter: brightness(1.1); }
+/* Keep the filled look on hover and focus; the plain button:hover rule would
+   otherwise paint a pale background under the white label. */
+.card-jump-button:hover, .card-jump-button:focus-visible {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--panel);
+  filter: brightness(1.1);
+  }
 .ref-rope, .ref-core {
   fill: none;
   stroke-linecap: round;

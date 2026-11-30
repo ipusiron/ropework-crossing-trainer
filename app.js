@@ -1733,9 +1733,19 @@ function setupReferenceFigures(ctx) {
     label(drawing, 272, 136, '帆', 'Sail');
     leader(drawing, 'M249 130', 185, 130);
   }
-  function drawBowline(drawing, position, transform, from = 1, extend = 0, shape = 'standard') {
+  function drawBowline(drawing, position, transform, from = 1, extend = 0, shape = 'standard', lead = 0) {
     const frame = C.build(D.get('bowline'), { position, shape });
     const points = frame.points.filter(point => point.u >= from);
+    if (lead) {
+      // Carry the standing part straight back past its cut end, so that the
+      // rope above the knot reads as the long side; the knot is unchanged.
+      const start = points[0], next = C.atLength(points, start.len + 6);
+      const size = Math.hypot(start.x - next.x, start.y - next.y) || 1;
+      for (let step = 2; step <= lead; step += 2) {
+        points.unshift({ ...start, x: start.x + (start.x - next.x) / size * step,
+          y: start.y + (start.y - next.y) / size * step, len: start.len - step });
+      }
+    }
     if (extend) {
       // Carry the tail straight on past its tip so that a short tail can be
       // seen and measured; the knot itself is unchanged.
@@ -2217,21 +2227,22 @@ function setupReferenceFigures(ctx) {
   function tailRuler(parent) {
     const ruler = figure(parent, '余りの長さ', 'Tail length',
       'もやい結びの締め終えた形に、余りの脇へものさしを当てた図です。目盛りの数は書いていません。',
-      'A ruler is held beside the tail of the tightened bowline; the scale has no numbers.', 310);
-    ruler.setAttribute('viewBox', '0 0 300 310');
+      'A ruler is held beside the tail of the tightened bowline; the scale has no numbers.', 340);
+    ruler.setAttribute('viewBox', '0 0 300 340');
     // Tightened bowline drawn from the shared data. Its tail hangs down into
-    // the main loop; the ruler stands right beside it, inside the loop.
-    drawBowline(ruler, 5, 'translate(-80 -95) scale(.9)', 1, 40);
-    svg('rect', { x: 116, y: 146, width: 9, height: 54, class: 'ref-shape' }, ruler);
-    for (let y = 150; y < 200; y += 5) {
+    // the main loop; the ruler stands right beside it, inside the loop. The
+    // standing part is carried up past the knot.
+    drawBowline(ruler, 5, 'translate(-80 -65) scale(.9)', 1, 40, 'standard', 34);
+    svg('rect', { x: 116, y: 176, width: 9, height: 54, class: 'ref-shape' }, ruler);
+    for (let y = 180; y < 230; y += 5) {
       path(ruler, `M116 ${y}H${y % 10 === 0 ? 123 : 120}`, 'ref-stripe');
     }
     // The knot's label is on the open right side; the tail's label sits in
     // the main loop below the tail and its leader meets the tail's tip.
-    label(ruler, 228, 44, '結び目', 'Knot');
-    leader(ruler, 'M196 38', 141, 38);
-    label(ruler, 106, 254, '余り', 'Tail');
-    leader(ruler, 'M106 234', 106.4, 198.5);
+    label(ruler, 228, 74, '結び目', 'Knot');
+    leader(ruler, 'M196 68', 141, 68);
+    label(ruler, 106, 284, '余り', 'Tail');
+    leader(ruler, 'M106 264', 106.4, 228.5);
   }
   function materials(parent) {
     // No suitable photo of Kuremona (vinylon) rope yet: keep its place with words only.
