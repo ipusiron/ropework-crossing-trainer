@@ -371,23 +371,23 @@
     { number: 6, genre: 'b', sources: false }, { number: 7, genre: 'c', sources: true },
     { number: 11, genre: 'd', sources: true }, { number: 13, genre: 'e', sources: false },
     { number: 20, genre: 'f', sources: false }, { number: 29, genre: 'g', sources: false }
-  ].map((card) => Object.freeze({ ...card, key: `ref${card.number}` })));
+  ].map((card, index) => Object.freeze({ ...card, displayNumber: index + 1, key: `ref${card.number}` })));
   Object.assign(entries, {
     genreA: ['はじめに', 'Getting started'],
     genreB: ['図の読み方と呼び名', 'Reading the diagrams'],
     genreC: ['もやい結びを知る', 'About the bowline'],
-    genreD: ['判定のしくみ', 'How the check works'],
+    genreD: ['数学と結び目', 'Mathematics and knots'],
     genreE: ['確かめることと備え', 'Checking and preparedness'],
     genreF: ['錠前と封印', 'Locks and seals'],
     genreG: ['ロープワークの雑学', 'Knot trivia'],
     genreALine: ['ロープワークで使う言葉をまとめました。', 'Terms used in ropework.'],
     genreBLine: ['このツールの図を読むための、呼び名と決まりです。', 'Names and conventions for reading these diagrams.'],
     genreCLine: ['もやい結びの長所と弱点を説明します。', 'The strengths and limitations of the bowline.'],
-    genreDLine: ['結び目を調べる考え方の入口です。', 'An introduction to studying knots.'],
+    genreDLine: ['結び目を数学で調べる考え方の入口です。', 'An introduction to studying knots mathematically.'],
     genreELine: ['結び目を確かめるときの考え方です。', 'A way to approach checking a knot.'],
     genreFLine: ['錠は人を止め、封は開けられたことを知らせます。', 'Locks block access, while seals indicate opening.'],
     genreGLine: ['結びの名前にまつわる話です。', 'Stories behind knot names.'],
-    ref1Title: ['ロープワークの基本用語1：ロープの部分と形', 'Ropework terms 1: parts and shapes'],
+    ref1Title: ['ロープワークの基本用語：ロープの部分と形', 'Ropework terms: parts and shapes'],
     ref1Line: ['動端・固定端・余り・ループなど、ロープの部分と形の呼び名です。',
       'Names for rope parts and shapes, including the working end, standing part, tail, and loop.'],
     ref5Title: ['このツールの図での呼び名', 'Names used in these diagrams'],
@@ -416,7 +416,7 @@
   const bodyPairs = {
     ref1Body: [[
       { type: 'p', sentences: ['★は、このツールで使う呼び名です。',
-        'このツールの図での場所は、「図の読み方と呼び名」のカード5で示します。'] },
+        '図のラベルと線をたどると、その呼び名が指す場所を確かめられます。'] },
       { type: 'term', term: '★動端（working end）', sentences: ['結ぶときに動かす側の、ロープの先です。', '「端」と書く資料もあります。'] },
       { type: 'term', term: '★固定端（standing part）', sentences: ['結ぶあいだ動かさない、長い側です。', '「元」と書く資料もあります。'] },
       { type: 'term', term: '★余り（tail）', sentences: ['結び終わったあと、結び目から出ている動端の残りです。'] },
@@ -426,7 +426,7 @@
       { type: 'term', term: '★大きなループ（eye）', sentences: ['結んでできた、大きさの変わらない輪です。'] },
       { type: 'term', term: '★交点（crossing）', sentences: ['ロープが重なって交わる所です。', '「交点」は、このツールでの呼び名です。'] }
     ], [
-      { type: 'p', sentences: ['A star marks a term used in this tool.', 'Card 5 shows where these names apply in the diagrams.'] },
+      { type: 'p', sentences: ['A star marks a term used in this tool.', 'Follow each label and its line to find the part it names.'] },
       { type: 'term', term: '★ Working end', sentences: ['The tip moved while tying.'] },
       { type: 'term', term: '★ Standing part', sentences: ['The long section kept still while tying.'] },
       { type: 'term', term: '★ Tail', sentences: ['The remaining working end beyond the finished knot.'] },

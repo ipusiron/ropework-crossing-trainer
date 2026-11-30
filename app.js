@@ -1107,6 +1107,7 @@ function setupPanels(ctx) {
   else window.addEventListener('resize', queuePaint);
 
   const reference = document.getElementById('panel-reference');
+  const referenceFigures = setupReferenceFigures(ctx);
   label('h2', 'panel-heading', reference, 'tabReference');
   const intro = el('div', 'panel-prose', reference);
   ['referenceIntro1', 'referenceIntro2', 'referenceIntro3'].forEach(key => label('span', 'sentence', intro, key));
@@ -1148,10 +1149,11 @@ function setupPanels(ctx) {
       cardNode.id = 'card-' + card.number;
       const cardSummary = el('summary', 'card-summary', cardNode);
       const no = el('span', 'no', cardSummary);
-      no.textContent = String(card.number);
+      no.textContent = String(card.displayNumber);
       label('span', 'card-title', cardSummary, card.key + 'Title');
       label('span', 'card-line', cardSummary, card.key + 'Line');
       const body = el('div', 'card-body', cardNode);
+      referenceFigures.add(body, card.number);
       const bodyData = M.ja[card.key + 'Body'];
       bodyData.forEach((block, index) => {
         if (block.type === 'term') {
@@ -1213,10 +1215,253 @@ function setupPanels(ctx) {
 
   function render() {
     bindings.forEach(apply => apply());
+    referenceFigures.render();
     update();
   }
   render();
   return { render, cancel };
+}
+
+function setupReferenceFigures(ctx) {
+  const { svg, el, getLang, text } = ctx;
+  const bindings = [];
+  let serial = 0;
+  function bind(node, ja, en) {
+    bindings.push(() => {
+      const value = getLang() === 'en' ? en : ja;
+      if (node.namespaceURI === 'http://www.w3.org/2000/svg') node.textContent = value;
+      else text(node, value);
+    });
+    return node;
+  }
+  function figure(parent, ja, en, detailJa, detailEn, height = 230) {
+    const item = el('figure', 'reference-figure', parent);
+    const id = 'reference-figure-' + ++serial;
+    const drawing = svg('svg', { viewBox: `0 0 260 ${height}`, role: 'img',
+      'aria-labelledby': id + '-title ' + id + '-desc', focusable: 'false' }, item);
+    bind(svg('title', { id: id + '-title' }, drawing), ja, en);
+    bind(svg('desc', { id: id + '-desc' }, drawing), detailJa, detailEn);
+    bind(el('figcaption', '', item), detailJa, detailEn);
+    return drawing;
+  }
+  function path(parent, d, className = 'ref-shape') { return svg('path', { d, class: className }, parent); }
+  function rope(parent, d, highlight = false) {
+    path(parent, d, 'ref-rope');
+    path(parent, d, highlight ? 'ref-core ref-highlight' : 'ref-core');
+  }
+  function label(parent, x, y, ja, en) {
+    return bind(svg('text', { x, y, class: 'ref-label', 'text-anchor': 'middle',
+      'font-family': "Meiryo, 'Yu Gothic', sans-serif" }, parent), ja, en);
+  }
+  function leader(parent, d, x, y) {
+    path(parent, d, 'ref-leader');
+    svg('circle', { cx: x, cy: y, r: 3.5, class: 'ref-dot' }, parent);
+  }
+  function arrow(parent, x1, y1, x2, y2) {
+    const length = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / length, uy = (y2 - y1) / length;
+    const bx = x2 - 10 * ux, by = y2 - 10 * uy;
+    path(parent, `M${x1} ${y1}L${bx} ${by}`, 'ref-leader');
+    const points = `${x2},${y2} ${bx - 5 * uy},${by + 5 * ux} ${bx + 5 * uy},${by - 5 * ux}`;
+    svg('polygon', { points, class: 'ref-dot' }, parent);
+  }
+  function parts(parent, patterned = false) {
+    const drawing = figure(parent, '固定端と動端', 'Standing part and working end',
+      '長い側が固定端、結ぶときに動かす先が動端です。',
+      'The standing part is the long section; the working end is the tip moved while tying.');
+    rope(drawing, 'M25 92C65 92 88 92 112 115S177 150 225 140');
+    if (patterned) {
+      for (let x = 153; x <= 209; x += 14) path(drawing, `M${x} 138l-3 10`, 'ref-stripe');
+      svg('polygon', { points: '220,131 238,137 223,149', class: 'ref-dot' }, drawing);
+    }
+    label(drawing, 85, 31, '固定端', 'Standing part');
+    leader(drawing, 'M85 43V80', 85, 92);
+    label(drawing, 155, 209, '動端', 'Working end');
+    leader(drawing, 'M194 190V172H225V151', 225, 140);
+  }
+  function bight(parent) {
+    const drawing = figure(parent, 'バイト', 'Bight', '途中をU字に折り返します。交点はありません。',
+      'A U-shaped bend in the rope has no crossing.');
+    rope(drawing, 'M62 52V134C62 210 198 210 198 134V52');
+    label(drawing, 130, 27, 'バイト', 'Bight');
+    label(drawing, 130, 115, '交わらない', 'No crossing');
+  }
+  function loop(parent) {
+    const drawing = figure(parent, 'ループと交点', 'Loop and crossing',
+      'もやい結びでは、はじめに固定端に作るこの輪を「小さなループ」と呼びます。',
+      'In this bowline, the loop first formed in the standing part is called the small loop.', 250);
+    rope(drawing, 'M40 190L180 70C220 15 40 15 80 70L220 190');
+    path(drawing, 'M111 97L150 130', 'ref-gap');
+    rope(drawing, 'M111 97L150 130');
+    label(drawing, 130, 22, '小さなループ', 'Small loop');
+    leader(drawing, 'M130 34V48', 130, 59);
+    label(drawing, 130, 234, '交点', 'Crossing');
+    leader(drawing, 'M130 215V133', 130, 113);
+  }
+  function fixedEye(parent, strength = false) {
+    const drawing = figure(parent, strength ? '輪と結び目' : '余りと大きなループ',
+      strength ? 'Loop and knot' : 'Tail and main loop',
+      strength ? '概念図です。結び目の構造は省略しています。大きなループは締まる輪ではありません。'
+        : '結び目の構造を省略した位置の図です。余りは結び目から出た動端の残りです。',
+      strength ? 'Concept diagram: the knot structure is omitted. The main loop is a fixed eye, not a sliding loop.'
+        : 'Location diagram with the knot structure omitted. The tail is the remaining working end beyond the knot.', 305);
+    rope(drawing, 'M85 34V99');
+    rope(drawing, 'M105 125C70 165 70 250 130 250S190 165 155 125');
+    rope(drawing, 'M155 105L209 74', true);
+    svg('rect', { x: 66, y: 92, width: 128, height: 37, rx: 6, class: 'ref-block' }, drawing);
+    label(drawing, 130, 117, '結び目は省略', 'Knot omitted');
+    if (strength) {
+      label(drawing, 158, 28, '引く側', 'Pulling side');
+      leader(drawing, 'M150 39V52H98', 85, 52);
+      arrow(drawing, 45, 82, 45, 39);
+      label(drawing, 130, 286, '大きさが一定', 'Fixed eye');
+    } else {
+      label(drawing, 180, 28, '余り', 'Tail');
+      leader(drawing, 'M180 39V67', 184, 88);
+      label(drawing, 130, 285, '大きなループ', 'Main loop (eye)');
+    }
+    leader(drawing, 'M130 267V260', 130, 250);
+  }
+  function crossing(parent, back = false, compare = false) {
+    const top = back ? 'B' : 'A';
+    const drawing = figure(parent, compare ? '交点を比べる' : back ? '裏からの交点' : '正面の交点',
+      compare ? 'Compare a crossing' : back ? 'Crossing from the back' : 'Crossing from the front',
+      compare ? `${top}が上の例です。同じ輪郭でも、切れ目の位置が違います。`
+        : back ? '裏から見ると、AとBの左右の位置と手前・奥が入れ替わります。'
+          : '切れ目があるBは奥を通ります。切れ目は、ロープを切ったという意味ではありません。',
+      compare ? `${top} passes over. The outlines match, but the gap changes position.`
+        : back ? 'From the back, A and B swap left and right, and nearer and farther are reversed.'
+          : 'B, shown with a gap, passes farther away. The gap does not mean that the rope is cut.');
+    const rising = 'M55 170L205 65', falling = 'M55 65L205 170';
+    rope(drawing, rising);
+    rope(drawing, falling);
+    const over = back && compare ? 'M107 101L153 134' : 'M107 134L153 101';
+    path(drawing, over, 'ref-gap');
+    rope(drawing, over);
+    label(drawing, 130, 26, compare ? `${top}が上` : back ? '裏から見る' : '正面',
+      compare ? `${top} over` : back ? 'Back view' : 'Front view');
+    label(drawing, 41, 56, back && !compare ? 'A' : 'B', back && !compare ? 'A' : 'B');
+    label(drawing, 219, 56, back && !compare ? 'B' : 'A', back && !compare ? 'B' : 'A');
+    label(drawing, 130, 214, `${top}が手前`, `${top} is nearer`);
+    if (compare) svg('circle', { cx: 130, cy: 117.5, r: 32, class: 'ref-callout' }, drawing);
+  }
+  function math(parent) {
+    const close = figure(parent, '両端をつなぐ', 'Join the ends',
+      '点線部分で両端をつないだと考え、端のない閉じた線を調べます。',
+      'Imagine joining the two ends along the dashed section to study a closed line.');
+    rope(close, 'M103 62C25 74 45 186 130 186S235 74 157 62');
+    path(close, 'M103 62Q130 46 157 62', 'ref-dashed');
+    label(close, 130, 28, '両端をつなぐ', 'Join the ends');
+    leader(close, 'M130 38V47', 130, 55);
+    const deform = figure(parent, '切らずに形を変える', 'Deform without cutting',
+      '円を細長くしても、切ったり線を通り抜けたりしなければ同じ結び目として扱います。',
+      'A circle can stretch into an oval without cutting or passing through itself, so these represent the same knot.');
+    svg('circle', { cx: 75, cy: 98, r: 39, class: 'ref-rope' }, deform);
+    svg('circle', { cx: 75, cy: 98, r: 39, class: 'ref-core' }, deform);
+    svg('ellipse', { cx: 198, cy: 98, rx: 22, ry: 60, class: 'ref-rope' }, deform);
+    svg('ellipse', { cx: 198, cy: 98, rx: 22, ry: 60, class: 'ref-core' }, deform);
+    arrow(deform, 129, 98, 159, 98);
+    label(deform, 130, 205, '切らずに変形', 'Deform, do not cut');
+  }
+  function protection(parent) {
+    const mark = figure(parent, '境界を示す', 'Mark a boundary',
+      '注連縄は、ここが境界であることを示します。', 'Shimenawa mark a boundary.');
+    path(mark, 'M49 70V188M211 70V188', 'ref-shape');
+    rope(mark, 'M40 89Q130 118 220 89');
+    path(mark, 'M94 104l-10 18 18 6-10 18M162 105l-10 18 18 6-10 18', 'ref-paper');
+    label(mark, 130, 30, '示す', 'Mark');
+    label(mark, 130, 217, '境界', 'Boundary');
+    const reveal = figure(parent, '開封がわかる', 'Reveal opening',
+      '継ぎ目をまたぐ封の破れは、開けられたことを知らせる手がかりです。',
+      'A broken seal across a join can indicate that it has been opened.');
+    svg('rect', { x: 53, y: 65, width: 154, height: 108, rx: 5, class: 'ref-shape' }, reveal);
+    path(reveal, 'M130 65V173', 'ref-leader');
+    path(reveal, 'M79 102H128L119 112L131 125L121 137H79ZM142 102H181V137H135L145 125L133 112Z', 'ref-block');
+    label(reveal, 130, 30, 'わかる', 'Reveal');
+    label(reveal, 130, 217, '破れた封', 'Broken seal');
+    const block = figure(parent, '開けるのを止める', 'Block opening',
+      '錠は、開ける動きを物理的に止めます。', 'A lock physically blocks opening.');
+    path(block, 'M99 114V91A31 31 0 0 1 161 91V114', 'ref-shape');
+    svg('rect', { x: 84, y: 109, width: 92, height: 67, rx: 8, class: 'ref-block' }, block);
+    svg('circle', { cx: 130, cy: 137, r: 7, class: 'ref-dot' }, block);
+    path(block, 'M130 141V156', 'ref-leader');
+    label(block, 130, 30, '止める', 'Block');
+    label(block, 130, 217, '錠', 'Lock');
+  }
+  function sailing(parent) {
+    const drawing = figure(parent, '帆船の綱としてのbowline', 'Bowline as a ship’s rope',
+      '帆船の綱のイメージです。bowlineは、もとは帆船の綱の名前でした。',
+      'An illustration of a sailing ship’s rope. Bowline originally named a line on a sailing ship.', 280);
+    path(drawing, 'M166 53V193M151 67H186', 'ref-shape');
+    path(drawing, 'M78 69H162V174L78 147Z', 'ref-sail');
+    path(drawing, 'M39 198H232L208 225H66Z', 'ref-block');
+    rope(drawing, 'M78 113L48 191', true);
+    label(drawing, 130, 28, '帆', 'Sail');
+    leader(drawing, 'M103 39L78 57', 78, 69);
+    label(drawing, 130, 265, 'bowline（綱）', 'Bowline (rope)');
+    leader(drawing, 'M57 244H25V160H49', 60, 160);
+  }
+  function bowline(parent) {
+    const drawing = figure(parent, '手順の図での位置', 'Locations in the step diagram',
+      '手順と同じ、締める前の形です。A〜Dの印で、呼び名と位置を対応させています。',
+      'This is the open form from the tying steps. Match the A–D marks to the names below.', 360);
+    const frame = C.build(D.get('bowline'), { position: 4 });
+    const points = frame.points.filter(point => point.u >= 1);
+    const cuts = frame.crossings.map(crossing => {
+      const half = (frame.radius + 2.5) / Math.max(.2, crossing.sin);
+      return [crossing.under.len - half, crossing.under.len + half];
+    });
+    const ends = [points[0].len, points.at(-1).len];
+    cuts.forEach(cut => ends.push(...cut));
+    const stops = Array.from(new Set(ends)).sort((a, b) => a - b);
+    const scene = svg('g', { transform: 'translate(-10 20) scale(.68)', class: 'ref-bowline' }, drawing);
+    for (let index = 1; index < stops.length; index++) {
+      const start = stops[index - 1], end = stops[index], middle = (start + end) / 2;
+      if (cuts.some(cut => middle > cut[0] && middle < cut[1])) continue;
+      const run = [C.atLength(points, start), ...points.filter(p => p.len > start && p.len < end), C.atLength(points, end)];
+      const d = run.map((point, i) => `${i ? 'L' : 'M'}${point.x.toFixed(2)} ${point.y.toFixed(2)}`).join(' ');
+      rope(scene, d);
+      for (let length = Math.ceil(start / 16) * 16; length < end; length += 16) {
+        const p = C.atLength(points, length), next = C.atLength(points, length + 1);
+        if (p.role !== 'working') continue;
+        const dx = next.x - p.x, dy = next.y - p.y, size = Math.hypot(dx, dy) || 1;
+        path(scene, `M${p.x - dy / size * 3} ${p.y + dx / size * 3}`
+          + `L${p.x + dy / size * 3} ${p.y - dx / size * 3}`, 'ref-stripe');
+      }
+    }
+    const tip = points.at(-1), previous = C.atLength(points, tip.len - 14);
+    arrow(scene, previous.x, previous.y, tip.x, tip.y);
+    const locations = [
+      ['A', 230, 45, 'M213 45L143.7 54', 143.7, 54, '固定端', 'Standing part'],
+      ['B', 25, 170, 'M42 170H58V210.4H73', 73, 210.4, '小さなループ', 'Small loop'],
+      ['C', 25, 292, 'M42 292L66.2 287.4', 66.2, 287.4, '大きなループになる部分', 'The future main loop'],
+      ['D', 135, 280, 'M135 263L119.5 235', 119.5, 235, '動端（結び終わると余り）', 'Working end (the tail after tying)']
+    ];
+    const names = el('dl', 'reference-part-key', drawing.parentElement);
+    locations.forEach(([letter, x, y, d, targetX, targetY, ja, en]) => {
+      leader(drawing, d, targetX, targetY);
+      svg('circle', { cx: x, cy: y, r: 13, class: 'ref-block' }, drawing);
+      const letterNode = label(drawing, x, y + 6, letter, letter);
+      letterNode.classList.add('ref-letter');
+      const row = el('div', '', names);
+      text(el('dt', '', row), letter);
+      bind(el('dd', '', row), ja, en);
+    });
+  }
+
+  function add(parent, number) {
+    const group = el('div', 'reference-figures', parent);
+    if (number === 1) { parts(group); bight(group); loop(group); fixedEye(group); }
+    if (number === 5) { bowline(group); parts(group, true); loop(group); }
+    if (number === 6) { crossing(group); crossing(group, true); }
+    if (number === 7) fixedEye(group, true);
+    if (number === 11) math(group);
+    if (number === 13) { crossing(group, false, true); crossing(group, true, true); }
+    if (number === 20) protection(group);
+    if (number === 29) sailing(group);
+    return group;
+  }
+  function render() { bindings.forEach(apply => apply()); }
+  return { add, render };
 }
 
 }());

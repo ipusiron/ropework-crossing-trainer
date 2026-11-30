@@ -573,6 +573,57 @@ noscript { display: block; padding: 24px; }
   margin-block: 1rem;
   padding-block-start: .75rem;
   }
+.reference-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 1rem;
+  margin-block: 1rem;
+  align-items: start;
+  }
+.reference-figure {
+  min-width: 0;
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
+  padding: .5rem;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  background: var(--panel);
+  }
+.reference-figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  }
+.reference-figure figcaption {
+  margin-block-start: .5rem;
+  font-size: 1rem;
+  line-height: 1.8;
+  }
+.ref-rope, .ref-core {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  }
+.ref-rope { stroke: var(--ink); stroke-width: 10; }
+.ref-core { stroke: var(--accent); stroke-width: 6; }
+.ref-highlight { stroke: var(--focus); }
+.ref-gap { fill: none; stroke: var(--panel); stroke-width: 20; stroke-linecap: butt; }
+.ref-leader { fill: none; stroke: var(--muted); stroke-width: 1.8; }
+.ref-label { fill: var(--ink); font-size: 18px; }
+.ref-dot { fill: var(--ink); stroke: none; }
+.ref-shape { fill: none; stroke: var(--ink); stroke-width: 3; }
+.ref-dashed { fill: none; stroke: var(--accent); stroke-width: 6; stroke-dasharray: 6 6; }
+.ref-stripe { fill: none; stroke: var(--ink); stroke-width: 2; }
+.ref-block, .ref-sail { fill: var(--soft); stroke: var(--ink); stroke-width: 2; }
+.ref-paper { fill: none; stroke: var(--ink); stroke-width: 4; }
+.ref-callout { fill: none; stroke: var(--focus); stroke-width: 2; stroke-dasharray: 4 4; }
+.ref-bowline .ref-rope, .ref-bowline .ref-core { stroke-linecap: butt; }
+.ref-letter { font-weight: 700; }
+.reference-part-key { margin: .75rem 0 0; }
+.reference-part-key > div { display: flex; gap: .5rem; margin-block: .4rem; }
+.reference-part-key dt { font-weight: 700; color: var(--accent); }
+.reference-part-key dd { margin: 0; line-height: 1.7; }
 .card-sources h5 {
   font-size: 1rem;
   margin-block: 0 .5rem;
