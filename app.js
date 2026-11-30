@@ -1177,8 +1177,40 @@ function setupPanels(ctx) {
   allClose.id = 'ref-close-all';
   const sourceLinks = {
     1: [['sourceTerms', 'https://www.pref.kanagawa.jp/documents/96847/ropework.pdf']],
+    2: [['sourceRopework', 'https://ja.wikipedia.org/wiki/%E3%83%AD%E3%83%BC%E3%83%97%E3%83%AF%E3%83%BC%E3%82%AF'],
+      ['sourceAnimatedTerm', 'https://www.animatedknots.com/terminology'],
+      ['sourceTfd', 'https://www.tfd.metro.tokyo.lg.jp/ts/bfc_manual/instructor/cp15.html']],
+    3: [['sourceAnimatedTerm', 'https://www.animatedknots.com/terminology'],
+      ['sourceRopePedia', 'https://ja.wikipedia.org/wiki/%E3%83%AD%E3%83%BC%E3%83%97'],
+      ['sourceTfd', 'https://www.tfd.metro.tokyo.lg.jp/ts/bfc_manual/instructor/cp15.html']],
+    4: [['sourceBepal', 'https://www.bepal.net/archives/16581'],
+      ['sourceYokohama', 'https://www.city.yokohama.lg.jp/izumi/bosai_bohan/saigai/gakushu-contents.files/ropework.pdf'],
+      ['sourceNumazu', 'https://www.city.numazu.shizuoka.jp/kurashi/anshin/bousai/kunren/doc/rope.pdf'],
+      ['sourceTfd', 'https://www.tfd.metro.tokyo.lg.jp/ts/bfc_manual/instructor/cp15.html']],
     7: [['sourceAnimated', 'https://www.animatedknots.com/bowline-knot']],
-    11: [['sourceKnotInfo', 'https://knotinfo.math.indiana.edu/']]
+    8: [['sourceCowboy', 'https://en.wikipedia.org/wiki/Cowboy_bowline'],
+      ['sourceAbok', 'https://archive.org/details/TheAshleyBookOfKnots'],
+      ['sourceAnimated', 'https://www.animatedknots.com/bowline-knot']],
+    10: [['sourceAnimated', 'https://www.animatedknots.com/bowline-knot'],
+      ['sourceTfd', 'https://www.tfd.metro.tokyo.lg.jp/ts/bfc_manual/instructor/cp15.html']],
+    11: [['sourceKnotInfo', 'https://knotinfo.math.indiana.edu/']],
+    12: [['sourceKnotInfo', 'https://knotinfo.math.indiana.edu/']],
+    14: [['sourceAac', 'https://publications.americanalpineclub.org/articles/13201217363']],
+    15: [['sourcePortland',
+      'https://www.portland.gov/pbem/neighborhood-emergency-teams/documents/net-knots-guidebook/download'],
+      ['sourceScout', 'https://www.scouts.org.uk/'],
+      ['sourceSasebo', 'https://www.mod.go.jp/msdf/sasebo/pdf/kyoiku/koho.pdf']],
+    16: [['sourceNumazu', 'https://www.city.numazu.shizuoka.jp/kurashi/anshin/bousai/kunren/doc/rope.pdf'],
+      ['sourceFujisawa', 'https://www.city.fujisawa.kanagawa.jp/documents/25477/ropukesaku.pdf'],
+      ['sourceKanagawaScene', 'https://www.pref.kanagawa.jp/documents/96847/ropework.pdf'],
+      ['sourcePortland',
+        'https://www.portland.gov/pbem/neighborhood-emergency-teams/documents/net-knots-guidebook/download']],
+    17: [['sourceTesac', 'https://www.tesac.co.jp/products/pdf/fiber_rope.pdf']],
+    18: [['sourcePortland',
+      'https://www.portland.gov/pbem/neighborhood-emergency-teams/documents/net-knots-guidebook/download'],
+      ['sourceFujisawa', 'https://www.city.fujisawa.kanagawa.jp/documents/25477/ropukesaku.pdf'],
+      ['sourceNsw', 'https://www.sl.nsw.gov.au/']],
+    19: [['sourceParacord', 'https://en.wikipedia.org/wiki/Parachute_cord']]
   };
   M.genres.forEach(genre => {
     const node = el('details', 'genre', reference);
@@ -1808,13 +1840,225 @@ function setupReferenceFigures(ctx) {
     return true;
   }
 
+  function knotTypes(parent) {
+    const hitch = figure(parent, 'ヒッチ：物に結び付ける', 'Hitch: attach to an object',
+      '縦の棒にロープを巻き付けて留めた形です。', 'A rope is wrapped around a vertical post.');
+    path(hitch, 'M130 50V190', 'ref-shape');
+    rope(hitch, 'M50 100C100 100 155 110 155 130C155 150 100 160 50 160');
+    label(hitch, 130, 30, 'ヒッチ', 'Hitch');
+    const bend = figure(parent, 'ベンド：ロープをつなぐ', 'Bend: joining ropes',
+      '2本のロープを結び目でつないだ形です。', 'Two ropes are joined at a central knot.');
+    rope(bend, 'M30 120C80 120 110 120 130 120');
+    rope(bend, 'M130 120C150 120 180 120 230 120', true);
+    svg('circle', { cx: 130, cy: 120, r: 16, class: 'ref-block' }, bend);
+    label(bend, 130, 30, 'ベンド', 'Bend');
+    const loopKnot = figure(parent, 'ループノット：輪を作る', 'Loop knot: form a fixed loop',
+      'ロープの先に、大きさの変わらない輪を作った形です。', 'A rope has a fixed loop at its end.');
+    rope(loopKnot, 'M40 120C40 60 180 60 180 120C180 180 40 180 40 120');
+    rope(loopKnot, 'M180 120C210 120 230 120 230 120');
+    svg('circle', { cx: 180, cy: 120, r: 14, class: 'ref-block' }, loopKnot);
+    label(loopKnot, 130, 30, 'ループノット', 'Loop knot');
+  }
+  function states(parent) {
+    const loose = figure(parent, 'ゆるい形', 'Loose form',
+      'もやい結びの、締める前のゆるい形です。固定端を引く矢印があります。',
+      'The loose form of a bowline, before tightening; an arrow shows the pull on the standing part.', 320);
+    drawBowline(loose, 4, 'translate(-10 10) scale(.6)');
+    arrow(loose, 170, 30, 220, 30);
+    label(loose, 130, 300, 'ゆるい形', 'Loose');
+    const tight = figure(parent, '締め終えた形', 'Tightened form',
+      'もやい結びを締め終えた形です。固定端を引く矢印があります。',
+      'The tightened bowline after pulling the standing part.', 320);
+    drawBowline(tight, 5, 'translate(-10 10) scale(.6)');
+    arrow(tight, 170, 30, 220, 30);
+    label(tight, 130, 300, '締めた形', 'Tightened');
+    const builds = figure(parent, 'ロープの作り', 'Rope constructions',
+      '撚り索、編索、カーンマントルの3種のロープを並べています。',
+      'Three rope constructions side by side: laid, braided, and kernmantle.');
+    path(builds, 'M30 70L30 190M70 70L70 190', 'ref-shape');
+    for (let y = 70; y < 190; y += 12) path(builds, `M30 ${y}L70 ${y + 12}`, 'ref-stripe');
+    label(builds, 50, 220, '撚り索', 'Laid');
+    path(builds, 'M110 70L110 190M150 70L150 190', 'ref-shape');
+    for (let y = 70; y < 190; y += 10) path(builds, `M110 ${y}L150 ${y + 10}M150 ${y}L110 ${y + 10}`, 'ref-stripe');
+    label(builds, 130, 220, '編索', 'Braided');
+    path(builds, 'M190 70L190 190M230 70L230 190', 'ref-shape');
+    svg('rect', { x: 196, y: 75, width: 28, height: 110, class: 'ref-paper' }, builds);
+    label(builds, 210, 220, '芯と外皮', 'Kernmantle');
+  }
+  function scenes(parent) {
+    const items = [
+      ['キャンプ', 'Camping'], ['備え', 'Preparedness'], ['救命・救助', 'Rescue'],
+      ['固定', 'Securing'], ['封印', 'Sealing'], ['船', 'Boating'],
+      ['登山', 'Mountaineering'], ['園芸', 'Gardening']
+    ];
+    items.forEach(([ja, en]) => {
+      const scene = figure(parent, ja, en, `場面：${ja}`, `Scene: ${en}`, 180);
+      svg('rect', { x: 50, y: 60, width: 160, height: 90, class: 'ref-shape' }, scene);
+      rope(scene, 'M60 110C100 110 160 110 200 110');
+      label(scene, 130, 30, ja, en);
+    });
+  }
+  function compareShapes(parent) {
+    const twoForms = figure(parent, '2つの形を並べる', 'Two forms side by side',
+      '標準のもやい結びとカウボーイ・ボーラインを左右に並べます。',
+      'The standard bowline and the cowboy bowline are placed side by side.', 320);
+    drawBowline(twoForms, 4, 'translate(-20 0) scale(.5)');
+    drawBowline(twoForms, 4, 'translate(120 0) scale(.5)');
+    label(twoForms, 65, 30, '標準', 'Standard');
+    label(twoForms, 195, 30, 'カウボーイ', 'Cowboy');
+    label(twoForms, 130, 300, '余りの位置が違う', 'Tail position differs');
+  }
+  function twistShapes(parent) {
+    const twist = figure(parent, '2通りのひねり', 'Two twists',
+      '小さなループのひねり方を左右に並べます。',
+      'Two directions of small-loop twist side by side.', 240);
+    rope(twist, 'M40 170L90 100C100 50 60 50 70 100L120 170');
+    path(twist, 'M80 85L100 115', 'ref-gap');
+    rope(twist, 'M80 85L100 115');
+    rope(twist, 'M140 170L190 100C200 50 160 50 170 100L220 170');
+    path(twist, 'M200 85L180 115', 'ref-gap');
+    rope(twist, 'M200 85L180 115');
+    label(twist, 80, 220, '手順どおり', 'As in the steps');
+    label(twist, 180, 220, '逆', 'Reversed');
+  }
+  function safety(parent) {
+    const compare = figure(parent, '画面と実物', 'Diagram and real rope',
+      '画面の図と、実物のロープを並べます。実物には目と虫めがねの記号を添えます。',
+      'A screen diagram next to real rope. The real-rope side carries eye and magnifier marks.', 240);
+    svg('rect', { x: 20, y: 60, width: 100, height: 100, class: 'ref-paper' }, compare);
+    rope(compare, 'M35 110L105 110');
+    label(compare, 70, 180, '画面の図', 'Diagram');
+    svg('circle', { cx: 180, cy: 110, r: 30, class: 'ref-block' }, compare);
+    svg('circle', { cx: 230, cy: 70, r: 10, class: 'ref-shape' }, compare);
+    path(compare, 'M235 75L245 85', 'ref-leader');
+    label(compare, 180, 180, '実物のロープ', 'Real rope');
+    path(compare, 'M160 85C170 75 190 75 200 85C190 95 170 95 160 85Z', 'ref-shape');
+    svg('circle', { cx: 180, cy: 85, r: 4, class: 'ref-dot' }, compare);
+  }
+  function checkFlow(parent) {
+    const flow = figure(parent, '判定の順', 'Order of the check',
+      '判定の5段を、上から下へ箱と矢印で並べます。',
+      'The five tests of the check are stacked top to bottom with arrows.', 360);
+    const steps = [
+      ['1 数える', '1 Count'], ['2 上下の向き', '2 Over or under'],
+      ['3 端の位置', '3 Endpoint'], ['4 2つの動かし方', '4 Two moves'], ['5 行列式', '5 Determinant']
+    ];
+    steps.forEach(([ja, en], index) => {
+      const y = 40 + index * 60;
+      svg('rect', { x: 50, y, width: 160, height: 40, class: 'ref-shape' }, flow);
+      label(flow, 130, y + 25, ja, en);
+      if (index < steps.length - 1) arrow(flow, 130, y + 45, 130, y + 58);
+    });
+  }
+  function checklist(parent) {
+    const list = figure(parent, 'チェックの3行', 'Three checks',
+      '目で見る、手でさわる、相手にも見てもらう。目の記号を1つ添えます。',
+      'Look, feel, and ask the partner to look too. One eye mark is added.', 240);
+    const lines = [['① 目で見る', '1. Look with your eyes'],
+      ['② 手でさわる', '2. Feel with your hands'],
+      ['③ 相手にも見てもらう', '3. Have your partner look']];
+    lines.forEach(([ja, en], index) => {
+      const y = 60 + index * 50;
+      svg('rect', { x: 30, y, width: 20, height: 20, class: 'ref-shape' }, list);
+      label(list, 150, y + 15, ja, en);
+    });
+    path(list, 'M220 70C205 80 205 100 220 110C235 100 235 80 220 70Z', 'ref-shape');
+    svg('circle', { cx: 220, cy: 90, r: 4, class: 'ref-dot' }, list);
+  }
+  function tallyTable(parent) {
+    const table = figure(parent, '5つの資料と結び', 'Five sources and knots',
+      '横に5つの資料、縦に3つの結びを並べた丸印の表の例です。',
+      'A five-column, three-row grid of marks showing which knots each source mentions.', 240);
+    const rowsJa = ['もやい結び', '巻き結び', '本結び'];
+    const rowsEn = ['Bowline', 'Clove hitch', 'Square knot'];
+    for (let col = 0; col < 5; col++) {
+      label(table, 70 + col * 32, 50, String(col + 1), String(col + 1));
+    }
+    for (let row = 0; row < 3; row++) {
+      label(table, 30, 90 + row * 40, rowsJa[row], rowsEn[row]);
+      for (let col = 0; col < 5; col++) {
+        const cx = 70 + col * 32, cy = 85 + row * 40;
+        const filled = row < 2 || col !== 1;
+        if (filled) svg('circle', { cx, cy, r: 8, class: 'ref-block' }, table);
+        else svg('circle', { cx, cy, r: 8, class: 'ref-shape' }, table);
+      }
+    }
+  }
+  function tailRuler(parent) {
+    const ruler = figure(parent, '余りの長さ', 'Tail length',
+      '結び目から出た余りに、ものさしを当てた図です。数は入れません。',
+      'A ruler is laid along the tail extending from the knot; no numbers are shown.', 200);
+    svg('circle', { cx: 80, cy: 110, r: 20, class: 'ref-block' }, ruler);
+    rope(ruler, 'M95 105L220 105');
+    svg('rect', { x: 95, y: 130, width: 125, height: 14, class: 'ref-shape' }, ruler);
+    for (let x = 100; x < 220; x += 10) path(ruler, `M${x} 130V${x % 20 === 0 ? 148 : 140}`, 'ref-stripe');
+    label(ruler, 150, 180, '余り', 'Tail');
+  }
+  function materials(parent) {
+    const items = [['クレモナ', 'Kuremona'], ['ナイロン', 'Nylon'],
+      ['ポリエステル', 'Polyester'], ['マニラ麻', 'Manila']];
+    items.forEach(([ja, en]) => {
+      const sample = figure(parent, ja, en, `ロープの見本：${ja}`, `Rope sample: ${en}`, 180);
+      rope(sample, 'M40 100L220 100');
+      for (let x = 50; x < 220; x += 16) path(sample, `M${x} 95L${x + 8} 105`, 'ref-stripe');
+      label(sample, 130, 30, ja, en);
+    });
+  }
+  function damage(parent) {
+    const row = figure(parent, 'ロープの傷み', 'Signs of damage',
+      '1本のロープに4つの傷みを並べ、下に避ける物3つを示します。',
+      'Four signs of damage along one rope, with three items to keep away below.', 240);
+    rope(row, 'M30 100L230 100');
+    const marks = [['① つや', '1. Shine'], ['② 太さの変化', '2. Thickness'],
+      ['③ 芯が見える', '3. Core shown'], ['④ けば立ち', '4. Fuzz']];
+    marks.forEach(([ja, en], index) => {
+      const x = 50 + index * 50;
+      svg('circle', { cx: x, cy: 100, r: 10, class: 'ref-shape' }, row);
+      label(row, x, 140, ja, en);
+    });
+    const avoid = [['電池と油', 'Batteries'], ['踏む', 'Stepping'], ['日ざし', 'Sunlight']];
+    avoid.forEach(([ja, en], index) => {
+      const x = 60 + index * 70;
+      svg('rect', { x: x - 15, y: 180, width: 30, height: 30, class: 'ref-paper' }, row);
+      path(row, `M${x - 15} 180L${x + 15} 210M${x - 15} 210L${x + 15} 180`, 'ref-leader');
+      label(row, x, 230, ja, en);
+    });
+  }
+  function paracord(parent) {
+    const slice = figure(parent, 'パラコードの切り口', 'Cross-section of paracord',
+      '外の編んだ皮の中に、芯の糸が7本入っています。',
+      'The braided sheath wraps seven inner yarns.', 240);
+    svg('circle', { cx: 100, cy: 110, r: 60, class: 'ref-shape' }, slice);
+    for (let n = 0; n < 7; n++) {
+      const angle = n * Math.PI / 3.5, cx = 100 + 20 * Math.cos(angle), cy = 110 + 20 * Math.sin(angle);
+      svg('circle', { cx, cy, r: 8, class: 'ref-paper' }, slice);
+    }
+    label(slice, 100, 30, '切り口', 'Cross-section');
+    label(slice, 100, 200, '芯7本', 'Seven inner yarns');
+    rope(slice, 'M180 60L240 60');
+    path(slice, 'M200 55L220 65M200 65L220 55', 'ref-stripe');
+    label(slice, 210, 100, '芯の糸', 'Inner yarn');
+  }
   function add(parent, number) {
     const group = el('div', 'reference-figures', parent);
+    if (number === 2) knotTypes(group);
+    if (number === 3) states(group);
+    if (number === 4) scenes(group);
     if (number === 5) { bowline(group); parts(group, true); loop(group); }
     if (number === 6) { crossing(group); crossing(group, true); }
     if (number === 7) fixedEye(group, true);
+    if (number === 8) compareShapes(group);
+    if (number === 9) twistShapes(group);
+    if (number === 10) safety(group);
     if (number === 11) math(group);
+    if (number === 12) checkFlow(group);
     if (number === 13) { crossing(group, false, true); crossing(group, true, true); }
+    if (number === 14) checklist(group);
+    if (number === 15) tallyTable(group);
+    if (number === 16) tailRuler(group);
+    if (number === 17) materials(group);
+    if (number === 18) damage(group);
+    if (number === 19) paracord(group);
     if (number === 20) protection(group);
     if (number === 29) sailing(group);
     return group;
