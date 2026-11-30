@@ -501,17 +501,21 @@
   function annotations(frame, compare, shape) {
     const at = u => frame.points.find(point => point.u >= u) || frame.points[frame.points.length - 1];
     const tail = frame.points[frame.points.length - 1];
+    // Any point along the main loop will do; the label picks one its leader can reach.
+    const loop = [21, 19, 17, 16, 15, 20, 22].map(at);
     if (compare && shape === 'cowboy') return [
-      { x: 260, y: 315, key: 'roleMainLoop', anchor: at(21) }, { x: 112, y: 315, key: 'roleTail', anchor: tail }
+      { x: 260, y: 315, key: 'roleMainLoop', anchor: loop[0], anchors: loop }, { x: 112, y: 315, key: 'roleTail', anchor: tail }
     ];
     if (compare && variant === 'cowboy') return [
-      { x: 112, y: 315, key: 'roleMainLoop', anchor: at(21) }, { x: 260, y: 315, key: 'roleTail', anchor: tail }
+      { x: 112, y: 315, key: 'roleMainLoop', anchor: loop[0], anchors: loop }, { x: 260, y: 315, key: 'roleTail', anchor: tail }
     ];
     if (compare) return [{ x: 115, y: 310, key: 'partToLoop', anchor: at(16) },
       { x: 220, y: 65, key: 'partPulling', anchor: at(2) }];
     const step = currentStep();
-    const names = [{ x: 293, y: 58, key: 'partStanding', anchor: at(2) }];
-    if (step < 5) names.push({ x: 64, y: 337, key: 'partWorking', anchor: at(33) });
+    // Name the free ends (the top of the standing part, the tip of the working
+    // end) so each leader reaches its rope without crossing another strand.
+    const names = [{ x: 293, y: 58, key: 'partStanding', anchor: at(1.1) }];
+    if (step < 5) names.push({ x: 64, y: 337, key: 'partWorking', anchor: tail });
     if (step === 0) return names.concat({ x: 175, y: 390, key: 'labelFutureLoop', anchor: at(18) });
     if (step === 1) return names.concat({ x: 110, y: 185, key: 'labelTwist', anchor: frame.crossings[0] },
       { x: 260, y: 333, key: 'partToLoop', anchor: at(16) }, { x: 260, y: 100, key: 'partPulling', anchor: at(2) });
@@ -1526,62 +1530,6 @@ function setupReferenceFigures(ctx) {
     dot.setAttribute('data-anchor-dot', '');
     return line;
   }
-  function bracket(parent, box, labelAt) {
-    // Draw a square bracket spanning the range's bounding box on the side
-    // nearest the label, then connect the bracket mid-point to just outside
-    // the label text so the whole figure reads as one annotation. Elongated
-    // ranges (a tall-and-narrow or wide-and-short box) force the bracket
-    // onto the long side so its length matches the dark portion.
-    const arm = 6, gap = 5, textPad = 20;
-    const cx = (box.x1 + box.x2) / 2, cy = (box.y1 + box.y2) / 2;
-    const w = box.x2 - box.x1, h = box.y2 - box.y1;
-    const dx = labelAt[0] - cx, dy = labelAt[1] - cy;
-    let orientation;
-    if (h > w * 1.8) orientation = dx < 0 ? 'left' : 'right';
-    else if (w > h * 1.8) orientation = dy < 0 ? 'top' : 'bottom';
-    else if (Math.abs(dy) >= Math.abs(dx)) orientation = dy < 0 ? 'top' : 'bottom';
-    else orientation = dx < 0 ? 'left' : 'right';
-    let d, start;
-    if (orientation === 'top') {
-      const y = box.y1 - gap;
-      d = `M${box.x1} ${y + arm}L${box.x1} ${y}L${box.x2} ${y}L${box.x2} ${y + arm}`;
-      start = { x: cx, y };
-    } else if (orientation === 'bottom') {
-      const y = box.y2 + gap;
-      d = `M${box.x1} ${y - arm}L${box.x1} ${y}L${box.x2} ${y}L${box.x2} ${y - arm}`;
-      start = { x: cx, y };
-    } else if (orientation === 'left') {
-      const x = box.x1 - gap;
-      d = `M${x + arm} ${box.y1}L${x} ${box.y1}L${x} ${box.y2}L${x + arm} ${box.y2}`;
-      start = { x, y: cy };
-    } else {
-      const x = box.x2 + gap;
-      d = `M${x - arm} ${box.y1}L${x} ${box.y1}L${x} ${box.y2}L${x - arm} ${box.y2}`;
-      start = { x, y: cy };
-    }
-    const shape = path(parent, d, 'ref-leader');
-    shape.setAttribute('data-bracket', '');
-    const length = Math.hypot(labelAt[0] - start.x, labelAt[1] - start.y);
-    if (length <= textPad + 2) return;
-    const ux = (labelAt[0] - start.x) / length, uy = (labelAt[1] - start.y) / length;
-    const end = { x: labelAt[0] - ux * textPad, y: labelAt[1] - uy * textPad };
-    const link = path(parent, `M${start.x} ${start.y}L${end.x} ${end.y}`, 'ref-leader');
-    link.setAttribute('data-bracket-link', '');
-  }
-  function rangeBounds(points, ranges, transform) {
-    // Compute the display bounding box of the rope sections whose arc length
-    // falls inside any emphasized range; the bracket is sized from this.
-    const inRange = l => ranges.some(r => l >= r[0] && l <= r[1]);
-    const samples = ranges.flatMap(r => [C.atLength(points, r[0]), C.atLength(points, r[1])]);
-    points.forEach(p => { if (inRange(p.len)) samples.push(p); });
-    const xs = samples.map(p => transform.sx * p.x + transform.tx);
-    const ys = samples.map(p => transform.sy * p.y + transform.ty);
-    // Keep the bracket's extent close to the emphasised range so the
-    // bracket-span check (BRACKET_SLACK) stays tight across browsers.
-    const pad = transform.sx > .9 ? 5 : 3;
-    return { x1: Math.min(...xs) - pad, x2: Math.max(...xs) + pad,
-      y1: Math.min(...ys) - pad, y2: Math.max(...ys) + pad };
-  }
   function arrow(parent, x1, y1, x2, y2) {
     const length = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / length, uy = (y2 - y1) / length;
     const bx = x2 - 10 * ux, by = y2 - 10 * uy;
@@ -1599,7 +1547,7 @@ function setupReferenceFigures(ctx) {
       svg('polygon', { points: '220,131 238,137 223,149', class: 'ref-dot' }, drawing);
     }
     label(drawing, 85, 31, '固定端', 'Standing part');
-    leader(drawing, 'M85 43V80', 85, 92);
+    leader(drawing, 'M85 43V80', 85, 95);
     label(drawing, 155, 209, '動端', 'Working end');
     leader(drawing, 'M194 190V172H225V151', 225, 140);
   }
@@ -1613,14 +1561,16 @@ function setupReferenceFigures(ctx) {
   function loop(parent) {
     const drawing = figure(parent, 'ループと交点', 'Loop and crossing',
       'もやい結びでは、はじめに固定端に作るこの輪を「小さなループ」と呼びます。',
-      'In this bowline, the loop first formed in the standing part is called the small loop.', 250);
-    rope(drawing, 'M40 190L180 70C220 15 40 15 80 70L220 190');
-    path(drawing, 'M111 97L150 130', 'ref-gap');
-    rope(drawing, 'M111 97L150 130');
-    label(drawing, 130, 22, '小さなループ', 'Small loop');
-    leader(drawing, 'M130 34V48', 130, 59);
-    label(drawing, 130, 234, '交点', 'Crossing');
-    leader(drawing, 'M130 215V133', 130, 113);
+      'In this bowline, the loop first formed in the standing part is called the small loop.', 280);
+    // The loop sits 30 units lower than the labels' row so the top label
+    // keeps its distance from the rope; both leaders run through open space.
+    rope(drawing, 'M40 220L180 100C220 45 40 45 80 100L220 220');
+    path(drawing, 'M111 127L150 160', 'ref-gap');
+    rope(drawing, 'M111 127L150 160');
+    label(drawing, 130, 24, '小さなループ', 'Small loop');
+    leader(drawing, 'M130 34V48', 130, 56.5);
+    label(drawing, 130, 268, '交点', 'Crossing');
+    leader(drawing, 'M130 248V150', 130, 147);
   }
   function fixedEye(parent, strength = false) {
     const drawing = figure(parent, strength ? '輪と結び目' : '余りと大きなループ',
@@ -1661,8 +1611,8 @@ function setupReferenceFigures(ctx) {
     rope(drawing, over);
     label(drawing, 130, 26, compare ? `${top}が上` : back ? '裏から見る' : '正面',
       compare ? `${top} over` : back ? 'Back view' : 'Front view');
-    label(drawing, 41, 56, back && !compare ? 'A' : 'B', back && !compare ? 'A' : 'B');
-    label(drawing, 219, 56, back && !compare ? 'B' : 'A', back && !compare ? 'B' : 'A');
+    label(drawing, 32, 52, back && !compare ? 'A' : 'B', back && !compare ? 'A' : 'B');
+    label(drawing, 228, 52, back && !compare ? 'B' : 'A', back && !compare ? 'B' : 'A');
     label(drawing, 130, 214, `${top}が上`, `${top} passes over`);
     if (compare) svg('circle', { cx: 130, cy: 117.5, r: 32, class: 'ref-callout' }, drawing);
   }
@@ -1716,26 +1666,39 @@ function setupReferenceFigures(ctx) {
       '横帆の船を横から描いた図です。帆の風上側のふちから、船首の方へ伸びる1本の綱を、色を変えて示します。この綱がbowlineです。結びそのものは描いていません。',
       'A side view of a square-rigged ship. A single rope — the bowline — runs from the sail’s windward edge toward the bow;'
         + ' the knot itself is not drawn.', 240);
-    drawing.setAttribute('viewBox', '0 0 300 240');
+    drawing.setAttribute('viewBox', '0 0 300 260');
     // Hull along the bottom.
-    path(drawing, 'M40 190H260L230 215H70Z', 'ref-block');
+    path(drawing, 'M40 210H260L230 235H70Z', 'ref-block');
     // Mast going up from the deck.
-    path(drawing, 'M150 40V190', 'ref-shape');
+    path(drawing, 'M150 60V210', 'ref-shape');
     // Yard (horizontal spar) across the mast.
-    path(drawing, 'M75 70H225', 'ref-shape');
+    path(drawing, 'M75 90H225', 'ref-shape');
     // Square sail hanging from the yard.
-    path(drawing, 'M80 72H220L205 150H95Z', 'ref-sail');
+    path(drawing, 'M80 92H220L205 170H95Z', 'ref-sail');
     // Bowline: from the sail's leading (left) edge forward to the bow (left).
-    rope(drawing, 'M82 72C55 90 45 150 55 185', true);
-    label(drawing, 150, 28, '横帆の船', 'Square-rigged ship');
-    leader(drawing, 'M250 28L225 50', 225, 60);
-    label(drawing, 250, 18, '帆', 'Sail');
-    label(drawing, 230, 228, 'bowline（綱）', 'Bowline (rope)');
-    leader(drawing, 'M165 220L80 150', 80, 150);
+    rope(drawing, 'M82 92C55 110 45 170 55 205', true);
+    label(drawing, 150, 26, '横帆の船', 'Square-rigged ship');
+    // The rope's label sits above its upper end; the leader drops down the
+    // open left margin and meets the rope from the side.
+    label(drawing, 68, 64, 'bowline（綱）', 'Bowline (rope)');
+    leader(drawing, 'M30 72V118', 59.5, 118);
+    // The sail's leader comes in from the right and ends inside the sail.
+    label(drawing, 272, 136, '帆', 'Sail');
+    leader(drawing, 'M249 130', 185, 130);
   }
-  function drawBowline(drawing, position, transform, from = 1) {
+  function drawBowline(drawing, position, transform, from = 1, extend = 0) {
     const frame = C.build(D.get('bowline'), { position });
     const points = frame.points.filter(point => point.u >= from);
+    if (extend) {
+      // Carry the tail straight on past its tip so that a short tail can be
+      // seen and measured; the knot itself is unchanged.
+      const end = points.at(-1), back = C.atLength(points, end.len - 6);
+      const size = Math.hypot(end.x - back.x, end.y - back.y) || 1;
+      for (let step = 2; step <= extend; step += 2) {
+        points.push({ ...end, x: end.x + (end.x - back.x) / size * step,
+          y: end.y + (end.y - back.y) / size * step, len: end.len + step });
+      }
+    }
     const cuts = frame.crossings.map(crossing => {
       const half = (frame.radius + 2.5) / Math.max(.2, crossing.sin);
       return [crossing.under.len - half, crossing.under.len + half];
@@ -1768,9 +1731,9 @@ function setupReferenceFigures(ctx) {
     drawBowline(drawing, 4, 'translate(-10 20) scale(.68)');
     const locations = [
       ['A', 230, 45, 'M213 45L143.7 54', 143.7, 54, '固定端', 'Standing part'],
-      ['B', 25, 170, 'M42 170H58V210.4H73', 73, 210.4, '小さなループ', 'Small loop'],
+      ['B', 25, 185, 'M38 185H53', 60, 185, '小さなループ', 'Small loop'],
       ['C', 25, 292, 'M42 292L66.2 287.4', 66.2, 287.4, '大きなループになる部分', 'The future main loop'],
-      ['D', 135, 280, 'M135 263L119.5 235', 119.5, 235, '動端（結び終わると余り）', 'Working end (the tail after tying)']
+      ['D', 150, 254, 'M138.6 247.7', 122, 236, '動端（結び終わると余り）', 'Working end (the tail after tying)']
     ];
     const names = el('dl', 'reference-part-key', drawing.parentElement);
     locations.forEach(([letter, x, y, d, targetX, targetY, ja, en]) => {
@@ -1784,10 +1747,15 @@ function setupReferenceFigures(ctx) {
     });
   }
 
+  // Each tile names one part with a leader. The leader runs through open
+  // space only: it never crosses a rope, and its dot sits just inside the
+  // edge of the rope it names (`inset` units from the centre line, towards
+  // the leader). `point` is a u value on the bowline, `crossing` a crossing
+  // id, and `target` a fixed point on the rope in tile units.
   const termCards = {
     ref1Body: [
       { english: 'working end', diagram: 'bowline', emphasis: 'working', label: ['動端', 'Working end'],
-        point: 36, nameAt: [130, 295], via: [[130, 278], [130, 267]],
+        point: 25, nameAt: [54, 36], via: [[40, 48], [40, 130]],
         alt: ['動端を濃くした、締める前のもやい結びです。矢じりがロープの先を示します。',
           'The working end is emphasized in the loose bowline; the arrowhead marks its tip.'] },
       { english: 'standing part', diagram: 'bowline', emphasis: 'standing', label: ['固定端', 'Standing part'],
@@ -1795,27 +1763,27 @@ function setupReferenceFigures(ctx) {
         alt: ['固定端を濃くした、締める前のもやい結びです。青い無地の長い側です。',
           'The standing part is emphasized in the loose bowline; it is the long, plain blue section.'] },
       { english: 'tail', diagram: 'bowline', emphasis: 'tail', label: ['余り', 'Tail'],
-        point: 34, nameAt: [210, 270], via: [[200, 258], [180, 248]],
+        target: [123.5, 246], inset: 1, nameAt: [155, 272], via: [[143, 254]],
         alt: ['余りを濃くした、締める前のもやい結びです。結び目から出た短い先の部分です。',
           'The tail is emphasized in the loose bowline; it is the short end extending beyond the knot.'] },
       { english: 'bight', diagram: 'bight', emphasis: 'all', label: ['バイト', 'Bight'],
-        bracket: true, nameAt: [130, 28],
+        target: [130, 225], nameAt: [130, 28], via: [[130, 40]],
         alt: ['1本のロープを、交わらせずにU字に折り返したバイトです。',
           'A bight is one rope bent into a U without crossing itself.'] },
       { english: 'loop', diagram: 'loop', emphasis: 'all', label: ['ループ', 'Loop'],
-        bracket: true, nameAt: [130, 28], bracketRange: [[123, 415]],
+        target: [130, 64], inset: 5, nameAt: [130, 28], via: [[130, 40]],
         alt: ['1本のロープが1回交わるループです。下をくぐる側に切れ目があります。',
           'A loop has one self-crossing; the strand passing under has a gap.'] },
       { english: 'small loop', diagram: 'bowline', emphasis: 'small-loop', label: ['小さなループ', 'Small loop'],
-        crossing: 'loop-cross', nameAt: [55, 45], via: [[80, 60]],
+        point: 9, nameAt: [62, 28], via: [[30, 40], [30, 189]],
         alt: ['小さなループを濃くした、締める前のもやい結びです。固定端の途中に作った輪です。',
           'The small loop is emphasized in the loose bowline; it was formed in the standing part.'] },
       { english: 'eye', diagram: 'bowline', emphasis: 'main-loop', label: ['大きなループ', 'Main loop'],
-        point: 18, nameAt: [70, 362], via: [[80, 345], [90, 320]],
+        target: [130, 326], nameAt: [130, 380], via: [[130, 360]],
         alt: ['大きなループを濃くした、締める前のもやい結びです。結んでできる大きな輪です。',
           'The main loop is emphasized in the loose bowline; it is the large eye formed by the knot.'] },
       { english: 'crossing', diagram: 'bowline', emphasis: 'crossing', label: ['交点', 'Crossing'],
-        crossing: 'loop-cross', nameAt: [210, 115], via: [[210, 128], [185, 142]],
+        crossing: 'loop-cross', nameAt: [222, 150], via: [[190, 142]], inset: 3.5,
         alt: ['交点の2本を濃くした、締める前のもやい結びです。切れ目のある側が下をくぐります。',
           'The two strands at a crossing are emphasized in the loose bowline; the gapped strand passes under.'] }
     ]
@@ -1865,22 +1833,21 @@ function setupReferenceFigures(ctx) {
   function termDrawing(parent, entry) {
     const figureNode = el('figure', 'reference-term-figure', parent);
     const id = 'reference-term-' + ++serial;
-    const isBowline = entry.diagram === 'bowline', height = isBowline ? 370 : 280;
+    const isBowline = entry.diagram === 'bowline', height = isBowline ? 390 : 280;
     const drawing = svg('svg', { viewBox: `0 0 260 ${height}`, role: 'img', focusable: 'false',
       'aria-labelledby': id + '-title ' + id + '-desc', 'data-diagram': entry.diagram,
       'data-emphasis': entry.emphasis }, figureNode);
     bind(svg('title', { id: id + '-title' }, drawing), ...entry.label);
     bind(svg('desc', { id: id + '-desc' }, drawing), ...entry.alt);
     bindings.push(() => drawing.setAttribute('aria-label', entry.alt[getLang() === 'en' ? 1 : 0]));
-    let target, bracketBox;
+    let target = entry.target && { x: entry.target[0], y: entry.target[1] };
     if (isBowline) {
       const frame = C.build(D.get('bowline'), { position: 4 });
       const points = frame.points.filter(point => point.u >= 1), at = u => C.atU(points, u);
       const crossing = entry.crossing && frame.crossings.find(value => value.id === entry.crossing);
       const smallLoop = frame.crossings.find(value => value.id === 'loop-cross');
-      // Start the tail range before the last under-pass so the bracketed
-      // portion is visibly longer than the arrow tip and points past the
-      // knot, well away from the working-end label which covers the same tip.
+      // Start the tail range before the last under-pass so the emphasised
+      // portion is visibly longer than the arrow tip.
       const ranges = {
         working: [[at(18).len, at(36).len]], standing: [[at(1).len, at(18).len]],
         tail: [[at(32.5).len, at(36).len]], 'small-loop': [[smallLoop.a.len, smallLoop.b.len]],
@@ -1888,8 +1855,7 @@ function setupReferenceFigures(ctx) {
         crossing: crossing ? [crossing.a, crossing.b].map(point => [point.len - 25, point.len + 25]) : []
       }[entry.emphasis];
       termRope(drawing, points, frame.crossings, ranges, 'translate(-10 18) scale(.7)', .7);
-      if (entry.bracket) bracketBox = rangeBounds(points, entry.bracketRange || ranges, { sx: .7, sy: .7, tx: -10, ty: 18 });
-      if (!entry.bracket) {
+      if (!target) {
         const point = crossing || at(entry.point);
         target = { x: point.x * .7 - 10, y: point.y * .7 + 18 };
       }
@@ -1902,49 +1868,40 @@ function setupReferenceFigures(ctx) {
       const crossings = C.findCrossings(points);
       const wholeRange = [[0, points.at(-1).len]];
       termRope(drawing, points, crossings, wholeRange, 'translate(0 0)');
-      if (entry.bracket) bracketBox = rangeBounds(points, entry.bracketRange || wholeRange, { sx: 1, sy: 1, tx: 0, ty: 0 });
-      target = entry.diagram === 'bight' ? { x: 130, y: 225 } : { x: 130, y: 63 };
     }
+    // Pull the dot from the centre line towards the leader so that the line
+    // stays clear of the rope right up to the dot, which still sits on it.
+    const [lastX, lastY] = entry.via.at(-1), inset = entry.inset ?? 3;
+    const reach = Math.hypot(lastX - target.x, lastY - target.y) || 1;
+    target = { x: target.x + (lastX - target.x) / reach * inset, y: target.y + (lastY - target.y) / reach * inset };
     const name = label(drawing, ...entry.nameAt, ...entry.label);
-    if (entry.englishLines) bindings.push(() => {
-      if (getLang() !== 'en') return;
-      name.replaceChildren();
-      entry.englishLines.forEach((line, index) => {
-        const part = svg('tspan', { x: entry.nameAt[0], y: entry.nameAt[1] - 15 + index * 30 }, name);
-        part.textContent = line;
-      });
-    });
-    if (entry.bracket) {
-      bracket(drawing, bracketBox, entry.nameAt);
-    } else {
-      const d = entry.via.map(([x, y], index) => `${index ? 'L' : 'M'}${x} ${y}`).join(' ');
-      const line = leader(drawing, d, target.x, target.y);
-      // Shift the leader's start to the nearest edge of the label's bbox so the
-      // start-tolerance check does not depend on font metrics (which differ
-      // between Chrome and Firefox). Runs on every language change via the
-      // bindings callback so switching JA/EN re-aligns the start.
-      const settle = () => {
-        let box;
-        try { box = name.getBBox(); } catch (error) { return; }
-        if (!box || !box.width) return;
-        const via = entry.via, [vx, vy] = via[0];
-        // Parametrize the line from the label centre through the first via
-        // point, then clip it to the label bbox so the start sits on the edge.
-        const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
-        const dx = vx - cx, dy = vy - cy, len = Math.hypot(dx, dy) || 1;
-        const ux = dx / len, uy = dy / len;
-        // Distance from the centre to the label box edge in direction (ux, uy).
-        const tx = Math.abs(ux) > 1e-6 ? (box.width / 2) / Math.abs(ux) : Infinity;
-        const ty = Math.abs(uy) > 1e-6 ? (box.height / 2) / Math.abs(uy) : Infinity;
-        const half = Math.min(tx, ty);
-        const sx = cx + ux * half, sy = cy + uy * half;
-        // Nudge one pixel out so the start sits just outside the label box.
-        const nx = sx + ux * 1.2, ny = sy + uy * 1.2;
-        const rest = via.slice(1).map(([x, y]) => `L${x} ${y}`).join(' ');
-        line.setAttribute('d', `M${nx} ${ny} ${rest} L${target.x} ${target.y}`);
-      };
-      bindings.push(settle);
-    }
+    const d = entry.via.map(([x, y], index) => `${index ? 'L' : 'M'}${x} ${y}`).join(' ');
+    const line = leader(drawing, d, target.x, target.y);
+    // Shift the leader's start to the nearest edge of the label's bbox so the
+    // start-tolerance check does not depend on font metrics (which differ
+    // between Chrome and Firefox). Runs on every language change via the
+    // bindings callback so switching JA/EN re-aligns the start.
+    const settle = () => {
+      let box;
+      try { box = name.getBBox(); } catch (error) { return; }
+      if (!box || !box.width) return;
+      const via = entry.via, [vx, vy] = via[0];
+      // Parametrize the line from the label centre through the first via
+      // point, then clip it to the label bbox so the start sits on the edge.
+      const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+      const dx = vx - cx, dy = vy - cy, len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len, uy = dy / len;
+      // Distance from the centre to the label box edge in direction (ux, uy).
+      const tx = Math.abs(ux) > 1e-6 ? (box.width / 2) / Math.abs(ux) : Infinity;
+      const ty = Math.abs(uy) > 1e-6 ? (box.height / 2) / Math.abs(uy) : Infinity;
+      const half = Math.min(tx, ty);
+      const sx = cx + ux * half, sy = cy + uy * half;
+      // Nudge one pixel out so the start sits just outside the label box.
+      const nx = sx + ux * 1.2, ny = sy + uy * 1.2;
+      const rest = via.slice(1).map(([x, y]) => `L${x} ${y}`).join(' ');
+      line.setAttribute('d', `M${nx} ${ny} ${rest} L${target.x} ${target.y}`);
+    };
+    bindings.push(settle);
     return drawing;
   }
 
@@ -2002,16 +1959,16 @@ function setupReferenceFigures(ctx) {
   function states(parent) {
     const loose = figure(parent, 'ゆるい形', 'Loose form',
       'もやい結びの、締める前のゆるい形です。固定端を引く矢印があります。',
-      'The loose form of a bowline, before tightening; an arrow shows the pull on the standing part.', 320);
+      'The loose form of a bowline, before tightening; an arrow shows the pull on the standing part.', 330);
     drawBowline(loose, 4, 'translate(-10 10) scale(.6)');
     arrow(loose, 170, 30, 220, 30);
-    label(loose, 130, 300, 'ゆるい形', 'Loose');
+    label(loose, 130, 316, 'ゆるい形', 'Loose');
     const tight = figure(parent, '締め終えた形', 'Tightened form',
       'もやい結びを締め終えた形です。固定端を引く矢印があります。',
-      'The tightened bowline after pulling the standing part.', 320);
+      'The tightened bowline after pulling the standing part.', 330);
     drawBowline(tight, 5, 'translate(-10 10) scale(.6)');
     arrow(tight, 170, 30, 220, 30);
-    label(tight, 130, 300, '締めた形', 'Tightened');
+    label(tight, 130, 316, '締めた形', 'Tightened');
     const builds = figure(parent, 'ロープの作り', 'Rope constructions',
       '撚り索、編索、カーンマントルの3種のロープを並べています。',
       'Three rope constructions side by side: laid, braided, and kernmantle.');
@@ -2118,11 +2075,11 @@ function setupReferenceFigures(ctx) {
       'A screen diagram next to real rope. The real-rope side carries eye and magnifier marks.', 240);
     svg('rect', { x: 20, y: 60, width: 100, height: 100, class: 'ref-paper' }, compare);
     rope(compare, 'M35 110L105 110');
-    label(compare, 70, 180, '画面の図', 'Diagram');
+    label(compare, 70, 188, '画面の図', 'Diagram');
     svg('circle', { cx: 180, cy: 110, r: 30, class: 'ref-block' }, compare);
     svg('circle', { cx: 230, cy: 70, r: 10, class: 'ref-shape' }, compare);
     path(compare, 'M235 75L245 85', 'ref-leader');
-    label(compare, 180, 180, '実物のロープ', 'Real rope');
+    label(compare, 180, 188, '実物のロープ', 'Real rope');
     path(compare, 'M160 85C170 75 190 75 200 85C190 95 170 95 160 85Z', 'ref-shape');
     svg('circle', { cx: 180, cy: 85, r: 4, class: 'ref-dot' }, compare);
   }
@@ -2155,8 +2112,8 @@ function setupReferenceFigures(ctx) {
       ['② 手でさわる', '2. Feel with your hands']];
     lines.forEach(([ja, en], index) => {
       const y = 100 + index * 55;
-      svg('rect', { x: 70, y, width: 22, height: 22, class: 'ref-shape' }, list);
-      label(list, 190, y + 16, ja, en);
+      svg('rect', { x: 58, y, width: 22, height: 22, class: 'ref-shape' }, list);
+      label(list, 195, y + 16, ja, en);
     });
   }
   function tallyTable(parent) {
@@ -2221,21 +2178,21 @@ function setupReferenceFigures(ctx) {
   function tailRuler(parent) {
     const ruler = figure(parent, '余りの長さ', 'Tail length',
       'もやい結びの締め終えた形に、余りの脇へものさしを当てた図です。数は入れません。',
-      'A ruler is placed beside the tail of the tightened bowline; no numbers are shown.', 260);
-    ruler.setAttribute('viewBox', '0 0 300 260');
-    // Tightened bowline at the left, with the tail emphasised; draws from the
-    // shared bowline data so the figure matches the tool's standard shape.
-    drawBowline(ruler, 5, 'translate(-30 -10) scale(.55)');
-    // Simple ruler next to the tail: a bar with ticks, no numbers.
-    svg('rect', { x: 170, y: 160, width: 110, height: 14, class: 'ref-shape' }, ruler);
-    for (let x = 180; x < 280; x += 10) {
-      path(ruler, `M${x} 160V${x % 20 === 0 ? 180 : 170}`, 'ref-stripe');
+      'A ruler is placed beside the tail of the tightened bowline; no numbers are shown.', 310);
+    ruler.setAttribute('viewBox', '0 0 300 310');
+    // Tightened bowline drawn from the shared data. Its tail hangs down into
+    // the main loop; the ruler stands right beside it, inside the loop.
+    drawBowline(ruler, 5, 'translate(-80 -95) scale(.9)', 1, 40);
+    svg('rect', { x: 116, y: 146, width: 9, height: 54, class: 'ref-shape' }, ruler);
+    for (let y = 150; y < 200; y += 5) {
+      path(ruler, `M116 ${y}H${y % 10 === 0 ? 123 : 120}`, 'ref-stripe');
     }
-    // Leader lines mark the knot and the tail.
-    leader(ruler, 'M100 40L95 90', 95, 90);
-    label(ruler, 100, 28, '結び目', 'Knot');
-    leader(ruler, 'M220 140L225 155', 225, 155);
-    label(ruler, 220, 130, '余り', 'Tail');
+    // The knot's label is on the open right side; the tail's label sits in
+    // the main loop below the tail and its leader meets the tail's tip.
+    label(ruler, 228, 44, '結び目', 'Knot');
+    leader(ruler, 'M196 38', 141, 38);
+    label(ruler, 106, 254, '余り', 'Tail');
+    leader(ruler, 'M106 234', 106.4, 198.5);
   }
   function materials(parent) {
     const items = [['クレモナ', 'Kuremona'], ['ナイロン', 'Nylon'],
@@ -2262,8 +2219,8 @@ function setupReferenceFigures(ctx) {
     const avoid = [['電池と油', 'Batteries'], ['踏む', 'Stepping'], ['日ざし', 'Sunlight']];
     avoid.forEach(([ja, en], index) => {
       const x = 60 + index * 70;
-      svg('rect', { x: x - 15, y: 180, width: 30, height: 30, class: 'ref-paper' }, row);
-      path(row, `M${x - 15} 180L${x + 15} 210M${x - 15} 210L${x + 15} 180`, 'ref-leader');
+      svg('rect', { x: x - 15, y: 172, width: 30, height: 30, class: 'ref-paper' }, row);
+      path(row, `M${x - 15} 172L${x + 15} 202M${x - 15} 202L${x + 15} 172`, 'ref-leader');
       label(row, x, 230, ja, en);
     });
   }

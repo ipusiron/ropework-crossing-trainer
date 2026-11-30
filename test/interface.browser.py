@@ -11,8 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 NAMES = ['FreehandCore', 'KnotCore', 'KnotData', 'KnotDiagram', 'KnotI18n', 'KnotMessages', 'KnotTube']
 TERM_CHECK = r"""() => {
   // Verify card 1 term tiles: labels do not geometrically cross rope strokes,
-  // bracket extents match the highlighted range, and each leader has valid
-  // start/end anchors aligned with the label text and its rope dot.
+  // and each leader has valid start/end anchors aligned with the label text
+  // and its rope dot.
   const issues = [];
   const rows = [...document.querySelectorAll('.reference-term-row')];
   if (!rows.length) return {rows:0, issues};
@@ -20,8 +20,6 @@ TERM_CHECK = r"""() => {
 
   const LEADER_START_TOLERANCE = 3;     // leader must start right at the label edge
   const DOT_TOLERANCE = 3;              // leader tip to dot centre
-  const BRACKET_SLACK = 0.25;           // allow stroke/pad on top of range bbox
-  const LEADER_CROSS_ROPE_PAD = 6;      // distance beyond endpoints exempt from the rope-cross check
   function shrink(rect, px) {
     return {left: rect.left + px, right: rect.right - px, top: rect.top + px, bottom: rect.bottom - px};
   }
@@ -59,11 +57,8 @@ TERM_CHECK = r"""() => {
     if (!svg) { issues.push({term, type: 'no-svg'}); continue; }
     const labels = [...svg.querySelectorAll('.ref-label')];
     const leaders = [...svg.querySelectorAll('[data-anchor-leader]')];
-    const bracketShapes = [...svg.querySelectorAll('[data-bracket]')];
-    const bracketLinks = [...svg.querySelectorAll('[data-bracket-link]')];
     const dots = [...svg.querySelectorAll('[data-anchor-dot]')];
     const ropes = [...svg.querySelectorAll('.flat-color, .tip-arrow')];
-    const highlightRopes = [...svg.querySelectorAll('.reference-term-highlight .flat-color')];
     if (!labels.length) { issues.push({term, type: 'no-label'}); continue; }
     // Labels must not cross through a rope-stroke sample.
     for (const label of labels) {
@@ -75,7 +70,7 @@ TERM_CHECK = r"""() => {
           break;
         }
       }
-      for (const lead of [...leaders, ...bracketLinks]) {
+      for (const lead of leaders) {
         if (pathHitsRect(lead, probe, 60)) {
           issues.push({term, type: 'label-crosses-leader', label: label.textContent});
           break;
@@ -98,29 +93,161 @@ TERM_CHECK = r"""() => {
       });
       if (!nearDot) issues.push({term, type: 'leader-end-off-dot'});
     }
-    // Bracket's long side should track the highlighted range along the SAME axis
-    // (both widths or both heights) within BRACKET_SLACK. The bracket's short
-    // side is a fixed arm length and is not a span claim, so skip it.
-    for (const shape of bracketShapes) {
-      const br = shape.getBoundingClientRect();
-      if (!highlightRopes.length) continue;
-      let hx1 = Infinity, hx2 = -Infinity, hy1 = Infinity, hy2 = -Infinity;
-      for (const rope of highlightRopes) {
-        const rr = rope.getBoundingClientRect();
-        hx1 = Math.min(hx1, rr.left); hx2 = Math.max(hx2, rr.right);
-        hy1 = Math.min(hy1, rr.top); hy2 = Math.max(hy2, rr.bottom);
-      }
-      const bw = br.right - br.left, bh = br.bottom - br.top;
-      const hw = hx2 - hx1, hh = hy2 - hy1;
-      const horizontal = bw >= bh;
-      const longB = horizontal ? bw : bh, longH = horizontal ? hw : hh;
-      if (longH > 0 && Math.abs(longB - longH) / longH > BRACKET_SLACK) {
-        issues.push({term, type: 'bracket-span-mismatch',
-          bracket: Math.round(longB), highlight: Math.round(longH)});
-      }
-    }
   }
   return {rows: rows.length, issues};
+}"""
+
+ROPE_CLEAR = r"""() => {
+  // Leaders and brackets keep clear of every rope (faded ones included), and
+  // every label box keeps at least LABEL_GAP from every rope. Distances are in
+  // the figure's own SVG units and are measured from the rope's outer edge
+  // (centre line minus half the stroke width).
+  const LEADER_STEP = 2;            // sample a leader every 2 units
+  const LEADER_CLEAR = 2;           // leader points stay this far outside the rope edge
+  const LEADER_END_EXEMPT = 6;      // only the last 6 units before the dot may touch the rope
+  const LABEL_GAP = 8;              // label boxes stay this far from the rope edge
+  const SHAPE_GAP = 2;              // label boxes do not touch other drawn lines (hull, mast, frames)
+  const issues = [];
+  const figures = [...document.querySelectorAll('#panel-reference .reference-figure svg, #panel-reference .reference-term-figure svg')];
+  const round = value => Math.round(value * 10) / 10;
+  function toRoot(svg, node) {
+    const root = svg.getScreenCTM(), own = node.getScreenCTM();
+    if (!root || !own) return null;
+    return root.inverse().multiply(own);
+  }
+  function apply(matrix, x, y) {
+    return {x: matrix.a * x + matrix.c * y + matrix.e, y: matrix.b * x + matrix.d * y + matrix.f};
+  }
+  function samples(svg, node, step) {
+    const matrix = toRoot(svg, node); if (!matrix || !node.getTotalLength) return [];
+    const scale = Math.sqrt(Math.abs(matrix.a * matrix.d - matrix.b * matrix.c)) || 1;
+    const total = node.getTotalLength(); if (!total) return [];
+    const count = Math.max(2, Math.ceil(total * scale / step));
+    const points = [];
+    for (let i = 0; i <= count; i++) {
+      const p = node.getPointAtLength(total * i / count);
+      points.push(apply(matrix, p.x, p.y));
+    }
+    const width = parseFloat(getComputedStyle(node).strokeWidth) || 0;
+    const nonScaling = getComputedStyle(node).vectorEffect === 'non-scaling-stroke';
+    return {points, half: (nonScaling ? width : width * scale) / 2, node};
+  }
+  function boxOf(svg, node) {
+    const matrix = toRoot(svg, node), box = node.getBBox();
+    const corners = [[box.x, box.y], [box.x + box.width, box.y], [box.x, box.y + box.height],
+      [box.x + box.width, box.y + box.height]].map(([x, y]) => apply(matrix, x, y));
+    return {left: Math.min(...corners.map(c => c.x)), right: Math.max(...corners.map(c => c.x)),
+      top: Math.min(...corners.map(c => c.y)), bottom: Math.max(...corners.map(c => c.y))};
+  }
+  function toRect(point, rect) {
+    const dx = Math.max(rect.left - point.x, 0, point.x - rect.right);
+    const dy = Math.max(rect.top - point.y, 0, point.y - rect.bottom);
+    return Math.hypot(dx, dy);
+  }
+  function title(svg) {
+    return svg.querySelector('title')?.textContent || '?';
+  }
+  for (const svg of figures) {
+    if (!svg.getScreenCTM() || !svg.getBoundingClientRect().width) continue;
+    const name = title(svg);
+    const ropes = [...svg.querySelectorAll('.ref-rope, .ref-dashed, .flat-edge, .tip-arrow, .ref-bowline polygon')]
+      .map(node => samples(svg, node, 1)).filter(rope => rope.points && rope.points.length);
+    const shapes = [...svg.querySelectorAll('.ref-shape, .ref-block, .ref-sail, .ref-paper, .ref-stripe')]
+      .filter(node => !node.closest('.ref-bowline'))
+      .map(node => samples(svg, node, 1)).filter(shape => shape.points && shape.points.length);
+    const edge = point => Math.min(...ropes.map(rope =>
+      Math.min(...rope.points.map(q => Math.hypot(point.x - q.x, point.y - q.y))) - rope.half));
+    for (const line of svg.querySelectorAll('[data-anchor-leader], [data-bracket], [data-bracket-link]')) {
+      const run = samples(svg, line, LEADER_STEP);
+      if (!run.points || !run.points.length) continue;
+      const end = run.points.at(-1);
+      let worst = Infinity, at = null;
+      for (const point of run.points) {
+        if (line.hasAttribute('data-anchor-leader') && Math.hypot(point.x - end.x, point.y - end.y) <= LEADER_END_EXEMPT) continue;
+        const gap = edge(point);
+        if (gap < worst) { worst = gap; at = point; }
+      }
+      if (worst < LEADER_CLEAR) {
+        issues.push({figure: name, type: 'leader-crosses-rope', gap: round(worst), at: [round(at.x), round(at.y)]});
+      }
+      if (line.hasAttribute('data-anchor-leader')) {
+        // The dot must sit on the thing it names: on a rope, or inside a filled shape.
+        const onRope = edge(end) <= 0;
+        const svgPoint = svg.createSVGPoint();
+        const inside = [...svg.querySelectorAll('.ref-sail, .ref-block, .tip-arrow, .ref-bowline polygon')].some(node => {
+          if (!node.isPointInFill) return false;
+          const local = toRoot(svg, node).inverse();
+          const p = apply(local, end.x, end.y);
+          svgPoint.x = p.x; svgPoint.y = p.y;
+          return node.isPointInFill(svgPoint);
+        });
+        if (!onRope && !inside) issues.push({figure: name, type: 'leader-end-off-target', gap: round(edge(end)),
+          at: [round(end.x), round(end.y)]});
+      }
+    }
+    for (const label of svg.querySelectorAll('.ref-label')) {
+      if (!label.textContent.trim()) continue;
+      const rect = boxOf(svg, label);
+      let worst = Infinity;
+      for (const rope of ropes) {
+        for (const q of rope.points) worst = Math.min(worst, toRect(q, rect) - rope.half);
+      }
+      if (worst < LABEL_GAP) issues.push({figure: name, type: 'label-near-rope', label: label.textContent, gap: round(worst)});
+      if (label.classList.contains('ref-letter')) continue;
+      let near = Infinity;
+      for (const shape of shapes) {
+        for (const q of shape.points) near = Math.min(near, toRect(q, rect) - shape.half);
+      }
+      if (near < SHAPE_GAP) issues.push({figure: name, type: 'label-touches-shape', label: label.textContent, gap: round(near)});
+    }
+  }
+  return {figures: figures.length, issues};
+}"""
+
+# The steps and compare diagrams follow the same rule: label lines stay 2 px
+# clear of every rope except for their last 6 px, and labels keep 8 px from
+# the rope's edge. Measured in screen pixels on the visible stage.
+STEPS_CLEAR = r"""(scope) => {
+  const out = [];
+  for (const svg of document.querySelectorAll(scope + ' svg')) {
+    if (!svg.getScreenCTM() || !svg.getBoundingClientRect().width || !svg.checkVisibility()) continue;
+    const shown = n => n.checkVisibility() && !n.closest('[display="none"]');
+    const ropes = [...svg.querySelectorAll('.flat-edge')].filter(n => shown(n) && n.getAttribute('d'));
+    if (!ropes.length) continue;
+    const root = svg.getScreenCTM().inverse();
+    const sample = (node, step) => {
+      const m = root.multiply(node.getScreenCTM()), total = node.getTotalLength();
+      const count = Math.max(2, Math.ceil(total / step)), pts = [];
+      for (let i = 0; i <= count; i++) { const p = node.getPointAtLength(total * i / count).matrixTransform(m); pts.push(p); }
+      return pts;
+    };
+    const ropePts = ropes.map(n => ({pts: sample(n, .5), half: parseFloat(n.getAttribute('stroke-width')) / 2}));
+    const edge = p => Math.min(...ropePts.map(r => Math.min(...r.pts.map(q => Math.hypot(p.x - q.x, p.y - q.y))) - r.half));
+    const unit = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width; // px per unit
+    for (const line of svg.querySelectorAll('.label-line')) {
+      if (!shown(line) || !line.getAttribute('d')) continue;
+      const pts = sample(line, 2 / unit), end = pts.at(-1);
+      let worst = Infinity;
+      for (const p of pts) {
+        if (Math.hypot(p.x - end.x, p.y - end.y) * unit <= 6) continue;
+        worst = Math.min(worst, edge(p) * unit);
+      }
+      if (worst < 2) out.push({type: 'label-line', key: line.dataset.labelKey || line.parentNode.getAttribute('class'), gap: Math.round(worst * 10) / 10});
+    }
+    for (const text of svg.querySelectorAll('.figure-label')) {
+      if (!shown(text) || !text.textContent.trim()) continue;
+      const b = text.getBBox(), m = root.multiply(text.getScreenCTM());
+      const c = [[b.x, b.y], [b.x + b.width, b.y + b.height]].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
+      const rect = {l: Math.min(c[0].x, c[1].x), r: Math.max(c[0].x, c[1].x), t: Math.min(c[0].y, c[1].y), b: Math.max(c[0].y, c[1].y)};
+      let worst = Infinity;
+      for (const r of ropePts) for (const q of r.pts) {
+        const dx = Math.max(rect.l - q.x, 0, q.x - rect.r), dy = Math.max(rect.t - q.y, 0, q.y - rect.b);
+        worst = Math.min(worst, (Math.hypot(dx, dy) - r.half) * unit);
+      }
+      if (worst < 8) out.push({type: 'label', text: text.textContent, gap: Math.round(worst * 10) / 10});
+    }
+  }
+  return out;
 }"""
 
 FIGURE_FIT = r"""() => {
@@ -300,9 +427,25 @@ def run(args):
                                 report['layouts'].append({'case':key+'/term-tiles','issues':term})
                                 check(key+'/term/rows',term['rows'],8)
                                 check(key+'/term/issues',term['issues'],[])
+                                clear = page.evaluate(ROPE_CLEAR)
+                                report['layouts'].append({'case':key+'/rope-clear','issues':clear})
+                                check(key+'/rope-clear/figures',clear['figures']>=40)
+                                check(key+'/rope-clear/issues',clear['issues'],[])
                                 figures = page.evaluate(FIGURE_FIT)
                                 report['layouts'].append({'case':key+'/figure-fit','issues':figures})
                                 check(key+'/figure-fit/issues',figures['issues'],[])
+                        if width in (390, 1280):
+                            page.locator('#steps').click()
+                            if page.locator('#step-first').is_enabled(): page.locator('#step-first').click()
+                            for step in range(12):
+                                check(key+f'/steps-clear/{step}',page.evaluate(STEPS_CLEAR,'#panel-steps'),[])
+                                if page.locator('#step-next').is_disabled(): break
+                                page.locator('#step-next').click()
+                                page.wait_for_timeout(60)
+                            page.locator('#compare').click()
+                            page.wait_for_timeout(100)
+                            check(key+'/compare-clear',page.evaluate(STEPS_CLEAR,'#panel-compare'),[])
+                            page.locator('#reference').click()
                         stable_click(page,'#help',key+'/help')
                         issues = page.evaluate(MEASURE)
                         report['layouts'].append({'case':key+'/help','issues':issues})

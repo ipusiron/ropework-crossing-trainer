@@ -59,6 +59,16 @@
     }
     return true;
   }
+  function pointSegment(p, a, b) {
+    const dx = b.x - a.x, dy = b.y - a.y, size = dx * dx + dy * dy;
+    const t = size ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / size)) : 0;
+    return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+  }
+  function segmentDistance(a, b, c, d) {
+    const cross = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+    if (cross(a, b, c) * cross(a, b, d) < 0 && cross(c, d, a) * cross(c, d, b) < 0) return 0;
+    return Math.min(pointSegment(a, c, d), pointSegment(b, c, d), pointSegment(c, a, b), pointSegment(d, a, b));
+  }
   function rectangleEdge(rect, target) {
     const center = { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
     const dx = target.x - center.x, dy = target.y - center.y;
@@ -220,6 +230,25 @@
         return;
       }
       const font = 12 / scale, margin = 4 / scale, clearance = 3 / scale;
+      // Labels keep 8 px from the rope's edge. A leader stays 2 px outside every
+      // rope except for its last 6 px, and ends just inside the edge of the rope
+      // (or post) it names instead of at the centre line.
+      const half = lastFrame.ropeWidth / 2;
+      const lineGap = half + 2.5 / scale, exempt = 6 / scale;
+      const leaderEnd = (job, from) => {
+        const inset = job.inset ?? half - 1.5 / scale;
+        const size = Math.hypot(from.x - job.anchor.x, from.y - job.anchor.y) || 1;
+        return { x: job.anchor.x + (from.x - job.anchor.x) / size * inset,
+          y: job.anchor.y + (from.y - job.anchor.y) / size * inset };
+      };
+      const leaderHits = (job, rect, rope) => {
+        if (!job.line || !job.anchor) return false;
+        const from = rectangleEdge(rect, job.anchor), end = leaderEnd(job, from);
+        const size = Math.hypot(from.x - end.x, from.y - end.y);
+        if (size <= exempt) return false;
+        const stop = { x: end.x + (from.x - end.x) / size * exempt, y: end.y + (from.y - end.y) / size * exempt };
+        return rope.some(([a, b]) => segmentDistance(from, stop, a, b) < lineGap);
+      };
       const obstacles = visibleLabels.map(label => ({ x: label.x - label.r - clearance,
         y: label.y - label.r - clearance, width: 2 * (label.r + clearance), height: 2 * (label.r + clearance) }));
       const rope = projected.lines.flatMap(line => line.points.slice(1).map((b, index) => [line.points[index], b]));
@@ -229,9 +258,19 @@
         obstacles.push({ x: at.x - source.radius - clearance, y: at.y - source.radius - clearance,
           width: 2 * (source.radius + clearance), height: 2 * (source.radius + clearance) });
       });
-      const bounds = { left: box[0] + margin, top: box[1] + margin,
-        right: box[0] + box[2] - margin, bottom: box[1] + box[3] - margin };
-      if (hintVisible) bounds.top += 25 / scale;
+      // Labels may use the whole stage, including the bands beside the viewBox
+      // that `meet` leaves empty.
+      const frame = host.getBoundingClientRect();
+      const spareX = (frame.width - box[2] * scale) / 2 / scale, spareY = (frame.height - box[3] * scale) / 2 / scale;
+      const bounds = { left: box[0] - spareX + margin, top: box[1] - spareY + margin,
+        right: box[0] + box[2] + spareX - margin, bottom: box[1] + box[3] + spareY - margin };
+      if (hintVisible) {
+        // Keep clear of the rotate hint itself rather than the whole top strip.
+        const note = hint.getBoundingClientRect();
+        obstacles.push({ x: box[0] - spareX + (note.left - frame.left) / scale - margin,
+          y: box[1] - spareY + (note.top - frame.top) / scale - margin,
+          width: note.width / scale + 2 * margin, height: note.height / scale + 2 * margin });
+      }
       jobs.forEach(job => {
         const text = String(job.text || '');
         attribute(job.node, 'data-label-key', job.key || '');
@@ -240,9 +279,12 @@
         const layouts = new Set();
         const distance = at => Math.hypot(at.x - job.at.x, at.y - job.at.y) * .35
           + Math.hypot(at.x - (job.anchor || job.at).x, at.y - (job.anchor || job.at).y) * .65;
-        for (const maxPixels of [150, 108, 78]) {
+        // Only when no clear place exists at 12 px, try again at 10.5 px.
+        for (const size of [12, 10.5]) for (const maxPixels of [150, 108, 78, 56]) {
+          if (size < 12 && best && !best.collisions) break;
+          const font = size / scale, gap = half + 8 / scale + font * .2;
           const layout = layoutText(job.node, text, font, maxPixels / scale);
-          const layoutKey = JSON.stringify(layout);
+          const layoutKey = JSON.stringify([size, layout]);
           if (layouts.has(layoutKey)) continue;
           layouts.add(layoutKey);
           const width = layout.width + 2 * margin, height = layout.height + 2 * margin;
@@ -262,14 +304,25 @@
           for (const at of candidates) {
             const rect = { x: at.x - width / 2, y: at.y - height / 2 - above, width, height: height + above };
             let collisions = obstacles.reduce((n, obstacle) => n + Number(overlaps(rect, obstacle)), 0);
-            for (const [a, b] of rope) if (segmentHits(a, b, rect, projected.radius + clearance)) { collisions++; break; }
-            const score = collisions * 100000 + at.distance + (layout.lines.length - 1) * 10 / scale;
-            if (!best || score < best.score) best = { at, rect, layout, score, collisions };
+            const text = { x: rect.x + margin, y: rect.y + rect.height - height + margin,
+              width: width - 2 * margin, height: height - 2 * margin };
+            for (const [a, b] of rope) {
+              if (segmentHits(a, b, text, gap) || segmentHits(a, b, rect, projected.radius + clearance)) { collisions++; break; }
+            }
+            // A label may name any of several points on the same part; take the
+            // first one its leader reaches without crossing a rope.
+            let anchor = job.anchor;
+            if (job.line && job.anchor) {
+              anchor = (job.anchors || [job.anchor]).find(value => !leaderHits({ ...job, anchor: value }, rect, rope));
+              if (!anchor) { anchor = job.anchor; collisions++; }
+            }
+            const score = collisions * 100000 + at.distance + (layout.lines.length - 1) * 10 / scale + (size < 12 ? 50 / scale : 0);
+            if (!best || score < best.score) best = { at, rect, layout, score, collisions, font, anchor };
             if (!collisions) break;
           }
         }
         if (!best) return;
-        const { at, rect, layout } = best;
+        const { at, rect, layout, font, anchor } = best;
         job.node.replaceChildren(...layout.lines.map((line, index) => {
           const span = job.node.ownerDocument.createElementNS(NS, 'tspan');
           span.textContent = line;
@@ -282,7 +335,10 @@
         attribute(job.node, 'data-label-lines', layout.lines.length);
         attribute(job.node, 'x', number(at.x));
         attribute(job.node, 'y', number(at.y));
-        if (job.line) attribute(job.line, 'd', job.anchor ? path([rectangleEdge(rect, job.anchor), job.anchor]) : '');
+        if (job.line) {
+          const from = anchor && rectangleEdge(rect, anchor);
+          attribute(job.line, 'd', anchor ? path([from, leaderEnd({ ...job, anchor }, from)]) : '');
+        }
         job.placed = at;
         obstacles.push(rect);
       });
@@ -458,7 +514,7 @@
         const source = frame.props.find(value => value.id === prop.id);
         const anchor = Core.project({ x: source.at[0], y: source.at[1], z: 0 }, options);
         displayNotes.push({ x: anchor.x + source.radius + font * 1.5, y: anchor.y, anchor,
-          key: 'labelPost', text: options.texts.labelPost || '' });
+          inset: source.radius - 1.5 / scale, key: 'labelPost', text: options.texts.labelPost || '' });
       });
       let twist = null;
       displayNotes.forEach((note, index) => {
@@ -466,8 +522,9 @@
         show(item.group, true);
         const at = note.world ? Core.project(note, options) : note;
         const anchor = note.anchor && note.world ? Core.project(note.anchor, options) : note.anchor;
+        const anchors = note.anchors && (note.world ? note.anchors.map(value => Core.project(value, options)) : note.anchors);
         attribute(item.group, 'data-label-key', note.key || '');
-        labelJobs.push({ node: item.text, line: item.line, key: note.key, at, anchor,
+        labelJobs.push({ node: item.text, line: item.line, key: note.key, at, anchor, anchors, inset: note.inset,
           text: note.text || options.texts[note.key] || '' });
       });
       notes.slice(displayNotes.length).forEach(item => show(item.group, false));
