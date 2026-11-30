@@ -787,10 +787,21 @@ noscript { display: block; padding: 24px; }
 .ref-gap { fill: none; stroke: var(--panel); stroke-width: 20; stroke-linecap: butt; }
 /* Leader lines use a neutral grey distinct from the rope's ink colour so the
    two never blend together. Light theme: medium grey; dark theme: light grey. */
-.reference-photo { margin-block: .75rem; }
-.reference-photo-image { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
-.reference-photo-image:not([src]) { display: none; }
-.reference-photo-credit { margin-top: .25rem; color: var(--muted); font-size: .85rem; }
+/* Photos share one frame size; the whole photo shows inside it (no cropping). */
+.reference-photo { max-width: 420px; }
+.reference-photo-image, .reference-photo-pending {
+  display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 6px; background: var(--figure-bg);
+}
+.reference-photo-image { object-fit: contain; }
+.reference-photo-pending {
+  display: grid; place-items: center; margin: 0; padding: 1rem; border: 1px dashed var(--line);
+  color: var(--muted); text-align: center; line-height: 1.7;
+}
+.reference-photo figcaption { margin-block-start: .4rem; }
+.reference-photo-label { display: block; font-weight: 700; }
+.reference-photo-credit { margin: .1rem 0 0; color: var(--muted); font-size: .85rem; line-height: 1.5; }
+.reference-photo-credit a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; white-space: nowrap; }
+.reference-checks { grid-column: 1 / -1; margin: 0; padding: 0; list-style: none; font-weight: 700; line-height: 1.9; }
 .ref-leader { fill: none; stroke: #6b7580; stroke-width: 1.8; }
 :root[data-theme="dark"] .ref-leader { stroke: #c7cfd6; }
 .ref-label { fill: var(--ink); font-size: 18px; }

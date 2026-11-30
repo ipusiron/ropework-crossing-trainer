@@ -1484,32 +1484,72 @@ function setupReferenceFigures(ctx) {
     });
     return drawing;
   }
-  // Photograph figure scaffold. Reserved for later use when real photos
-  // (Wikimedia Commons, then the author's own photos) are loaded in. The
-  // signature is: parent, title/desc as [ja, en] pairs, { src, alt: [ja, en],
-  // licence, credit }. No image is placed yet; the caller passes a source
-  // URL when wiring in a photo. Keeps the DOM shape consistent with figure().
-  function photoFigure(parent, ja, en, detailJa, detailEn, options = {}) {
+  // Photographs. Each file name and its credit is kept in this one table so a
+  // photo can be swapped for another one without touching the figures.
+  const BY_SA_25 = ['CC BY-SA 2.5', 'https://creativecommons.org/licenses/by-sa/2.5/'];
+  const BY_SA_30 = ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'];
+  const CC0 = ['CC0 1.0', 'https://creativecommons.org/publicdomain/zero/1.0/'];
+  const photos = {
+    bowlineUnfinished: { src: 'img/card14-bowline-unfinished.jpg', width: 800, height: 681,
+      label: ['結びかけ', 'Partly tied'],
+      alt: ['白いロープで、もやい結びを結んでいる途中の写真です。動端が固定端の後ろを回ったところで、まだ小さなループへ戻していません。',
+        'A bowline being tied in white rope. The working end has gone around behind the standing part'
+          + ' but has not yet gone back through the small loop.'],
+      author: 'Patricio.lorente', page: 'https://commons.wikimedia.org/wiki/File:As_de_guia_3.jpg', licence: BY_SA_25, resized: true },
+    bowlineFinished: { src: 'img/card14-bowline-finished.jpg', width: 800, height: 736,
+      label: ['結び終えた形', 'Finished'],
+      alt: ['同じロープ・同じ机で、もやい結びを結び終えた形の写真です。', 'The finished bowline, in the same rope on the same table.'],
+      author: 'Patricio.lorente', page: 'https://commons.wikimedia.org/wiki/File:As_de_guia_5.jpg', licence: BY_SA_25, resized: true },
+    nylon: { src: 'img/card17-nylon.jpg', width: 800, height: 791,
+      label: ['ナイロン', 'Nylon'],
+      alt: ['赤い筋の入った、白い3つよりのナイロンロープの束の写真です。', 'A coil of white three-strand nylon rope with a red tracer.'],
+      author: 'Angelsharum', page: 'https://commons.wikimedia.org/wiki/File:Nylon_Rope.JPG', licence: BY_SA_30, resized: true },
+    polyester: { src: 'img/card17-polyester.jpg', width: 800, height: 532,
+      label: ['ポリエステル', 'Polyester'],
+      alt: ['青い筋の入った3つよりの係留ロープを、巻いて置いた写真です。', 'A coiled three-strand mooring rope with a blue tracer.'],
+      author: 'Bernard Spragg. NZ', page: 'https://commons.wikimedia.org/wiki/File:The_mooring_rope._(16291085142).jpg',
+      licence: CC0, resized: false },
+    manila: { src: 'img/card17-manila.jpg', width: 800, height: 667,
+      label: ['マニラ麻', 'Manila'],
+      alt: ['茶色のマニラロープの束と、荷札2枚の写真です。', 'Coils of brown manila rope with two tags.'],
+      author: 'Ditlev Petersen', page: 'https://commons.wikimedia.org/wiki/File:Manilavarer.jpg', licence: BY_SA_30, resized: true }
+  };
+  function creditLink(parent, value, href) {
+    const link = el('a', '', parent);
+    link.href = href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    text(link, value);
+  }
+  function photoFigure(parent, photo) {
     const item = el('figure', 'reference-figure reference-photo', parent);
-    const id = 'reference-photo-' + ++serial;
     const img = el('img', 'reference-photo-image', item);
-    if (options.src) img.src = options.src;
-    const alt = options.alt || [detailJa, detailEn];
-    img.id = id + '-img';
-    bindings.push(() => img.setAttribute('alt', alt[getLang() === 'en' ? 1 : 0]));
-    const caption = el('figcaption', 'panel-prose', item);
+    img.src = photo.src;
+    img.width = photo.width;
+    img.height = photo.height;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    bindings.push(() => img.setAttribute('alt', photo.alt[getLang() === 'en' ? 1 : 0]));
+    const caption = el('figcaption', '', item);
+    bind(el('span', 'reference-photo-label', caption), ...photo.label);
+    // "Photo: author, Wikimedia Commons, licence", plus "resized" for CC BY-SA.
+    const credit = el('p', 'reference-photo-credit', caption);
     bindings.push(() => {
-      const english = getLang() === 'en', value = english ? detailEn : detailJa;
-      caption.replaceChildren();
-      value.split(english ? /(?<=[.!?])\s+/ : /(?<=。)/).filter(Boolean).forEach(sentence => {
-        text(el('span', 'sentence', caption), sentence);
-      });
+      const english = getLang() === 'en', comma = english ? ', ' : '、';
+      credit.replaceChildren();
+      credit.append((english ? 'Photo: ' : '写真：') + photo.author + comma);
+      creditLink(credit, 'Wikimedia Commons', photo.page);
+      credit.append(comma);
+      creditLink(credit, photo.licence[0], photo.licence[1]);
+      if (photo.resized) credit.append(english ? ', resized' : '、縮小');
     });
-    const credit = el('p', 'reference-photo-credit', item);
-    const licence = options.licence || ['（出典とライセンスは、写真を入れたときに書きます）',
-      '(Source and licence will be filled in when the photo is placed.)'];
-    bind(credit, ...licence);
-    void ja; void en;
+    return item;
+  }
+  function photoPending(parent, label, message) {
+    const item = el('figure', 'reference-figure reference-photo', parent);
+    bind(el('p', 'reference-photo-pending', item), ...message);
+    const caption = el('figcaption', '', item);
+    bind(el('span', 'reference-photo-label', caption), ...label);
     return item;
   }
   function path(parent, d, className = 'ref-shape') { return svg('path', { d, class: className }, parent); }
@@ -2098,23 +2138,12 @@ function setupReferenceFigures(ctx) {
       if (index < steps.length - 1) arrow(flow, 130, y + 45, 130, y + 58);
     });
   }
-  function checklist(parent) {
-    const list = figure(parent, '確かめ方の2行', 'Two checks',
-      '目で見る、手でさわる。目の記号は、チェック欄の外の左上に置きます。',
-      'Look with eyes, then feel with hands. The eye mark sits above the list.', 220);
-    // Widen the viewBox so the longer English lines (e.g. "Look with your
-    // eyes") fit without being clipped at a text-anchor middle layout.
-    list.setAttribute('viewBox', '0 0 300 220');
-    // Eye mark above the checklist so it never overlaps the text.
-    path(list, 'M35 30C25 40 25 55 35 65C45 55 45 40 35 30Z', 'ref-shape');
-    svg('circle', { cx: 35, cy: 48, r: 4, class: 'ref-dot' }, list);
-    const lines = [['① 目で見る', '1. Look with your eyes'],
-      ['② 手でさわる', '2. Feel with your hands']];
-    lines.forEach(([ja, en], index) => {
-      const y = 100 + index * 55;
-      svg('rect', { x: 58, y, width: 22, height: 22, class: 'ref-shape' }, list);
-      label(list, 195, y + 16, ja, en);
-    });
+  function checkPhotos(parent) {
+    photoFigure(parent, photos.bowlineUnfinished);
+    photoFigure(parent, photos.bowlineFinished);
+    const checks = el('ol', 'reference-checks', parent);
+    bind(el('li', '', checks), '① 目で見る', '1. Look with your eyes');
+    bind(el('li', '', checks), '② 手でさわる', '2. Feel with your hands');
   }
   function tallyTable(parent) {
     const figureNode = el('figure', 'reference-figure reference-tally', parent);
@@ -2195,14 +2224,10 @@ function setupReferenceFigures(ctx) {
     leader(ruler, 'M106 234', 106.4, 198.5);
   }
   function materials(parent) {
-    const items = [['クレモナ', 'Kuremona'], ['ナイロン', 'Nylon'],
-      ['ポリエステル', 'Polyester'], ['マニラ麻', 'Manila']];
-    items.forEach(([ja, en]) => {
-      const sample = figure(parent, ja, en, `ロープの見本：${ja}`, `Rope sample: ${en}`, 180);
-      rope(sample, 'M40 100L220 100');
-      for (let x = 50; x < 220; x += 16) path(sample, `M${x} 95L${x + 8} 105`, 'ref-stripe');
-      label(sample, 130, 30, ja, en);
-    });
+    // No suitable photo of Kuremona (vinylon) rope yet: keep its place with words only.
+    photoPending(parent, ['クレモナ', 'Kuremona'],
+      ['クレモナ（ビニロン）の写真は準備中です。', 'A photo of Kuremona (vinylon) rope is being prepared.']);
+    [photos.nylon, photos.polyester, photos.manila].forEach(photo => photoFigure(parent, photo));
   }
   function damage(parent) {
     const row = figure(parent, 'ロープの傷み', 'Signs of damage',
@@ -2253,7 +2278,7 @@ function setupReferenceFigures(ctx) {
     if (number === 11) math(group);
     if (number === 12) checkFlow(group);
     if (number === 13) { crossing(group, false, true); crossing(group, true, true); }
-    if (number === 14) checklist(group);
+    if (number === 14) checkPhotos(group);
     if (number === 15) tallyTable(group);
     if (number === 16) tailRuler(group);
     if (number === 17) materials(group);
