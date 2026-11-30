@@ -354,6 +354,10 @@ MEASURE = r"""() => {
     }
     if (node.matches('.sentence,p') && /\{[^}]+\}/.test(node.textContent)) issues.placeholders.push(node.textContent);
   }
+  // Each part of a photo credit stays on one line: a wrapped inline box has two rectangles.
+  for (const part of document.querySelectorAll('.credit-part')) {
+    if (visible(part) && part.getClientRects().length > 1) issues.words.push(part.textContent);
+  }
   for (const sentence of document.querySelectorAll('.sentence')) {
     if (!visible(sentence)) continue;
     const next = sentence.nextElementSibling;

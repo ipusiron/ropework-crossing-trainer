@@ -175,6 +175,28 @@ test('交点番号、手順番号、数字と助数詞を途中で分けない',
   }
 });
 
+test('数のすぐあとの単位・助数詞の前で折らず、英語は数と単位をノーブレークスペースでつなぐ', () => {
+  for (const word of ['10交点', '3か所', '8通り', '3インチ', '550ポンド', '250kg', '7.6cm', '12mm', '15倍', '第15章']) {
+    protectWord(`これは${word}です。`, word.replace(/^第/, ''));
+  }
+  assert.deepEqual(I.phrases('行列式1が初めて現れるのは10交点です。').filter(part => part.includes('10')), ['10交点です。']);
+  // Every number with a unit in the card text and in the figure captions.
+  const figureSource = fs.readFileSync(path.join(__dirname, '../app.js'), 'utf8');
+  const captions = [...figureSource.matchAll(/'([^'\n]*[ぁ-んァ-ヶ一-龯][^'\n]*)'/g)].map(match => match[1]);
+  const unit = /\d+(?:\.\d+)?(?:交点|か所|通り|インチ|ポンド|kg|cm|mm|つ|本|枚|倍|章|年)/g;
+  let checked = 0;
+  for (const text of [...leaves(M.ja).map(([, value]) => value), ...captions]) {
+    for (const match of text.matchAll(unit)) { protectWord(text, match[0]); checked++; }
+  }
+  assert.ok(checked > 20, `${checked} numbers with units`);
+  const english = new RegExp('\\b(?:\\d[\\d.]*|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen)'
+    + ' (?:crossings?|steps|degrees|pounds|kg|cm|mm|cord|inch(?:es)?|times)\\b', 'i');
+  for (const [key, value] of leaves(M.en)) assert.doesNotMatch(value, english, key);
+  for (const line of figureSource.split('\n')) if (!/^\s*\/\//.test(line)) assert.doesNotMatch(line, english);
+  assert.ok(M.en.ref12Body.flat(2).some(block => JSON.stringify(block).includes('ten\\u00a0crossings')
+    || JSON.stringify(block).includes('ten crossings')));
+});
+
 test('実辞書の全強調番号とラベルの値差し込みを日英で読む', () => {
   for (const lang of M.LANGS) {
     for (let n = 1; n <= 7; n++) {

@@ -1555,7 +1555,7 @@ function setupReferenceFigures(ctx) {
     paracord: { src: 'img/card19-paracord.jpg', width: 800, height: 742,
       label: ['外皮と芯の糸', 'Sheath and inner yarns'],
       alt: ['パラコード（550コード）の外皮の先から、芯の糸7本を引き出して広げた写真です。',
-        'Paracord (550 cord) with its seven inner yarns pulled out of the sheath and spread apart.'],
+        'Paracord (550\u00a0cord) with its seven inner yarns pulled out of the sheath and spread apart.'],
       detail: ['外の編んだ皮の先から、中の芯の糸7本を引き出しています。',
         'The seven inner yarns are pulled out from the end of the braided sheath.'],
       author: 'Rawkhopper', page: 'https://commons.wikimedia.org/wiki/File:MIL-C-5040_Type_III_550_Paracord.jpg',
@@ -1618,11 +1618,18 @@ function setupReferenceFigures(ctx) {
       const english = getLang() === 'en', comma = english ? ', ' : '、';
       const [name, href] = photo.licence;
       credit.replaceChildren();
-      credit.append((english ? 'Photo: ' : '写真：') + photo.author + comma);
-      creditLink(credit, 'Wikimedia Commons', photo.page);
-      credit.append(comma);
-      creditLink(credit, Array.isArray(name) ? name[english ? 1 : 0] : name, href);
-      if (photo.resized) credit.append(english ? ', resized' : '、縮小');
+      // Each part keeps to one line ('credit-part' does not wrap); a line may break
+      // only between parts or between the words of the photographer's name.
+      const part = value => { const span = el('span', 'credit-part', credit); span.textContent = value; return span; };
+      part(english ? 'Photo:' : '写真：');
+      if (english) credit.append(' ');
+      credit.append(photo.author + comma);
+      const source = el('span', 'credit-part', credit);
+      creditLink(source, 'Wikimedia Commons', photo.page);
+      source.append(comma);
+      const licence = el('span', 'credit-part', credit);
+      creditLink(licence, Array.isArray(name) ? name[english ? 1 : 0] : name, href);
+      if (photo.resized) licence.append(english ? ', resized' : '、縮小');
     });
     return item;
   }

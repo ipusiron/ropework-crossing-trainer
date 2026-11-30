@@ -14,9 +14,13 @@
     '少しずつ回す', '重なりを離す', '強調をやめる', '図の表示', '描き方',
     'イラスト風', '実写風', '棒の表示', '交点の番号', '封泥', '注連縄', '勅封',
     '茶入', '仕覆', 'パラコード', '円筒印章', 'ゴルディオン', 'オデュッセウス', 'アルスランテペ',
+    '8の字結び', 'シート・ベンド', 'クローブ・ヒッチ', '巻き結び', 'カーンマントル', 'ループノット',
     '交点', '余り', '上側', '下側', '左側', '右側', 'しま模様', '矢じり', '結び目理論',
     'ときに使います', 'ために使います', 'ことができます', 'になる所', 'こちら側'
   ].sort((a, b) => b.length - a.length));
+  const UNITS = new RegExp('(?:交点|手順)\\d+(?:[／/]\\d+)?|\\d+(?:\\.\\d+)?(?:'
+    + ['交点', 'か所', '箇所', '通り', 'インチ', 'ポンド', 'kg', 'cm', 'mm', 'px', 'つ', '本', '手', '回', '枚', '個',
+      '度', '倍', '章', '年', '段', '種', '人', '月', '日', '字'].join('|') + ')', 'g');
   const Japanese = /[\u3000-\u30ff\u3400-\u9fff\uff00-\uffef]/;
   const segmenter = typeof Intl.Segmenter === 'function'
     ? new Intl.Segmenter('ja', { granularity: 'word' }) : null;
@@ -39,7 +43,8 @@
         at = text.indexOf(word, at + word.length);
       }
     });
-    for (const match of text.matchAll(/(?:交点|手順)\d+(?:[／/]\d+)?|\d+(?:つ|本|手|回|枚|個|度|px)/g)) {
+    // A number stays on the line of its unit or counter (10交点, 15cm, 8通り).
+    for (const match of text.matchAll(UNITS)) {
       protect(match.index, match[0].length);
     }
     const boundaries = new Set();

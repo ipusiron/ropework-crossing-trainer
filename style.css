@@ -850,6 +850,7 @@ noscript { display: block; padding: 24px; }
 .reference-photo-label { display: block; font-weight: 700; }
 .reference-photo-detail { display: block; line-height: 1.8; }
 .reference-photo-credit { margin: .1rem 0 0; color: var(--muted); font-size: .85rem; line-height: 1.5; }
+.credit-part { white-space: nowrap; }
 .reference-photo-credit a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; white-space: nowrap; }
 .reference-checks { grid-column: 1 / -1; margin: 0; padding: 0; list-style: none; font-weight: 700; line-height: 1.9; }
 .ref-leader { fill: none; stroke: #6b7580; stroke-width: 1.8; }
