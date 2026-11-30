@@ -1189,7 +1189,7 @@ function setupPanels(ctx) {
       ['sourceTfd', 'https://www.tfd.metro.tokyo.lg.jp/ts/bfc_manual/instructor/cp15.html']],
     7: [['sourceAnimated', 'https://www.animatedknots.com/bowline-knot']],
     8: [['sourceCowboy', 'https://en.wikipedia.org/wiki/Cowboy_bowline'],
-      ['sourceAbok', 'https://archive.org/details/TheAshleyBookOfKnots'],
+      ['sourceAbok', 'https://en.wikipedia.org/wiki/The_Ashley_Book_of_Knots'],
       ['sourceAnimated', 'https://www.animatedknots.com/bowline-knot']],
     10: [['sourceAnimated', 'https://www.animatedknots.com/bowline-knot'],
       ['sourceTfd', 'https://www.tfd.metro.tokyo.lg.jp/ts/bfc_manual/instructor/cp15.html']],
@@ -1198,8 +1198,8 @@ function setupPanels(ctx) {
     14: [['sourceAac', 'https://publications.americanalpineclub.org/articles/13201217363']],
     15: [['sourcePortland',
       'https://www.portland.gov/pbem/neighborhood-emergency-teams/documents/net-knots-guidebook/download'],
-      ['sourceScout', 'https://www.scouts.org.uk/'],
-      ['sourceSasebo', 'https://www.mod.go.jp/msdf/sasebo/pdf/kyoiku/koho.pdf']],
+      ['sourceScout', 'https://prod-cms.scouts.org.uk/media/2709/scout-adventures-simple-knots-guide.pdf'],
+      ['sourceSasebo', 'https://www.mod.go.jp/msdf/s-tc/contents/diary/r5aki/5.10.20.26kessaku.pdf']],
     16: [['sourceNumazu', 'https://www.city.numazu.shizuoka.jp/kurashi/anshin/bousai/kunren/doc/rope.pdf'],
       ['sourceFujisawa', 'https://www.city.fujisawa.kanagawa.jp/documents/25477/ropukesaku.pdf'],
       ['sourceKanagawaScene', 'https://www.pref.kanagawa.jp/documents/96847/ropework.pdf'],
@@ -1209,7 +1209,8 @@ function setupPanels(ctx) {
     18: [['sourcePortland',
       'https://www.portland.gov/pbem/neighborhood-emergency-teams/documents/net-knots-guidebook/download'],
       ['sourceFujisawa', 'https://www.city.fujisawa.kanagawa.jp/documents/25477/ropukesaku.pdf'],
-      ['sourceNsw', 'https://www.sl.nsw.gov.au/']],
+      ['sourceNsw', 'https://www.nsw.gov.au/employment/dogging-and-rigging/guide/part-1-general-rigging-principles'
+        + '/lifting-equipment/fibre-rope-and-slings/rope-handling-and-maintenance']],
     19: [['sourceParacord', 'https://en.wikipedia.org/wiki/Parachute_cord']]
   };
   M.genres.forEach(genre => {
