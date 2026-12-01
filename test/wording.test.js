@@ -166,3 +166,10 @@ test('カード9の8通りの表は、回りだけ逆＝カウボーイ、3つ�
   assert.match(app, /'回り：動端が固定端の下をくぐり、上を通る回り方（手順3と4の交点4と5）'/);
   assert.ok(M.ja.ref9Body.flatMap(block => block.sentences).every(line => !line.includes('固定端の回り方')));
 });
+
+test('カウボーイ・ボーラインと見比べるときは、2つの図の余りの先を、違いの印と同じ丸で囲む', () => {
+  const diagram = fs.readFileSync(path.join(__dirname, '..', 'js', 'diagram.js'), 'utf8');
+  assert.match(app, /if \(compare && knot\.id === 'bowline' && \(shape === 'cowboy' \|\| variant === 'cowboy'\)\) \{/);
+  assert.match(app, /guides\.push\(\{ x: tail\.x, y: tail\.y, r: 20, differs: true \}\);/);
+  assert.match(diagram, /attribute\(item\.ring, 'class', value\.differs \? 'difference-ring' : 'picked-ring'\);/);
+});

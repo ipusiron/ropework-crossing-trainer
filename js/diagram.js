@@ -439,6 +439,7 @@
         show(item.ring, Number.isFinite(value.r));
         const at = project(value);
         if (Number.isFinite(value.r)) circle(item.ring, at.x, at.y, value.r);
+        attribute(item.ring, 'class', value.differs ? 'difference-ring' : 'picked-ring');
         let line = value.points ? path(value.points.map(project)) : '';
         const arrow = value.from && value.to;
         show(item.arrow, !!arrow);

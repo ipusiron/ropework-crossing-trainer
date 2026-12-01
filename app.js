@@ -770,6 +770,12 @@
         if (points.length > 1) guides.push({ points });
       });
     }
+    // Beside the cowboy bowline, the tail of each form is ringed in the color of
+    // the differences: it is where the two forms part (inside or outside the main loop).
+    if (compare && knot.id === 'bowline' && (shape === 'cowboy' || variant === 'cowboy')) {
+      const tail = frame.points[frame.points.length - 1];
+      guides.push({ x: tail.x, y: tail.y, r: 20, differs: true });
+    }
     const arrows = [];
     if (!compare && ui().hold && currentStep() === lastStep() && (!ended || looseEnd)) {
       const [upper, lower] = holdPoints(frame);
