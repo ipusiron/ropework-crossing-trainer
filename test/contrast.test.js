@@ -95,6 +95,16 @@ for (const theme of ['light', 'dark']) test(`${theme}: card 35's three strand co
       assert.ok(difference >= 30, `${vision}: ${STRANDS[a]}/${STRANDS[b]} ΔE ${difference.toFixed(1)}`);
     }
   }
+  // The Freehand paint: three colours of its own, each 3:1 against the frame
+  // and apart from one another for every kind of vision above.
+  const paint = ['--paint-1', '--paint-2', '--paint-3'];
+  paint.forEach(name => assert.ok(ratio(values[name], values['--panel']) >= 3, `${name}/--panel`));
+  for (const vision of Object.keys(VISION)) {
+    for (let a = 0; a < 3; a++) for (let b = a + 1; b < 3; b++) {
+      const difference = Math.hypot(...lab(values[paint[a]], vision).map((v, i) => v - lab(values[paint[b]], vision)[i]));
+      assert.ok(difference >= 30, `${vision}: ${paint[a]}/${paint[b]} ΔE ${difference.toFixed(1)}`);
+    }
+  }
   // The third colour also differs in lightness, so it holds without hue.
   for (const other of [0, 1]) {
     const lightness = Math.abs(lab(colours[2], 'normal')[0] - lab(colours[other], 'normal')[0]);

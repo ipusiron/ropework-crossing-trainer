@@ -227,9 +227,10 @@ test('三色で塗る：どの交点でも3つの区間が同じ色か全部違�
   assert.equal(F.analyze(eight.points, eight.flips).tricolor, false);
 });
 
-test('三色で塗る色は、カード35の3本のひもと同じ変数を使う', () => {
+test('三色で塗る色は、塗り専用の変数を使い、図の下の見本も同じ色にする', () => {
   const css = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
-  assert.match(css, /\.freehand-paint-1 \{ stroke: var\(--rope-standing\); \}/);
-  assert.match(css, /\.freehand-paint-2 \{ stroke: var\(--rope-working\); \}/);
-  assert.match(css, /\.freehand-paint-3 \{ stroke: var\(--ref-strand-3\); \}/);
+  for (const n of [1, 2, 3]) {
+    assert.match(css, new RegExp(`\\.freehand-paint-${n} \\{ stroke: var\\(--paint-${n}\\); \\}`));
+    assert.match(css, new RegExp(`\\.freehand-swatch-${n} \\{ background: var\\(--paint-${n}\\); \\}`));
+  }
 });

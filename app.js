@@ -978,6 +978,14 @@ function setupPanels(ctx) {
   noticeHost.id = 'freehand-notice';
   noticeHost.setAttribute('role', 'status');
   const noticeLines = [el('span', 'sentence', noticeHost), el('span', 'sentence', noticeHost)];
+  // The key to the three colours, under the painted drawing.
+  const swatches = el('ul', 'freehand-swatches', below);
+  swatches.id = 'freehand-swatches';
+  [1, 2, 3].forEach(n => {
+    const item = el('li', 'freehand-swatch', swatches);
+    el('span', `freehand-swatch-dot freehand-swatch-${n}`, item).setAttribute('aria-hidden', 'true');
+    label('span', '', item, 'paintSwatch', { n });
+  });
   const check = el('section', 'freehand-check', layout);
   check.id = 'freehand-check';
   const crossingBlock = el('div', 'freehand-crossing-block', layout);
@@ -1001,6 +1009,19 @@ function setupPanels(ctx) {
   label('h4', '', reasonBox, 'reasonTitle');
   const reasonText = el('div', 'panel-prose', reasonBox);
   reasonText.id = 'freehand-reason';
+  // Three-colouring is offered right under the reason, not inside "Details".
+  const paintTools = el('div', 'freehand-paint-tools', check);
+  paintTools.id = 'freehand-paint-tools';
+  const paintLead = el('div', 'panel-prose', paintTools);
+  label('span', 'sentence', paintLead, 'paintLead');
+  const paintButton = control(paintTools, 'paintToggle', () => {
+    painted = !painted;
+    renderCheck();
+    queuePaint();
+  }, 'freehand-paint-toggle');
+  paintButton.id = 'freehand-paint';
+  const paintNote = el('div', 'panel-prose freehand-paint-note', paintTools);
+  label('span', 'sentence', paintNote, 'paintNote');
   const stepsBox = el('div', 'freehand-steps', check);
   stepsBox.id = 'freehand-steps';
   label('h4', '', stepsBox, 'stepsTitle');
@@ -1027,15 +1048,6 @@ function setupPanels(ctx) {
   label('span', 'sentence', detailsLead, 'detailsLead2');
   const detailsNote = el('div', 'panel-prose freehand-details-note', detailsText);
   const detailsList = el('ul', 'freehand-details-list', detailsText);
-  const paintTools = el('div', 'freehand-paint-tools', detailsBody);
-  const paintButton = control(paintTools, 'paintToggle', () => {
-    painted = !painted;
-    renderCheck();
-    queuePaint();
-  }, 'freehand-paint-toggle');
-  paintButton.id = 'freehand-paint';
-  const paintNote = el('div', 'panel-prose freehand-paint-note', paintTools);
-  label('span', 'sentence', paintNote, 'paintNote');
   const caveat = el('div', 'panel-prose freehand-caveat', check);
   ['freehandCaveat1', 'freehandCaveat2', 'freehandCaveat3', 'freehandCaveat4'].forEach(key => label('span', 'sentence', caveat, key));
 
@@ -1121,6 +1133,7 @@ function setupPanels(ctx) {
     paintTools.hidden = !paintable;
     paintButton.setAttribute('aria-pressed', String(painted));
     paintNote.hidden = !painted;
+    swatches.hidden = !painted;
     const steps = drawingNow ? [] : F.stepsOf(result);
     stepsBox.hidden = !steps.length;
     if (stepIndex >= steps.length) stepIndex = 0;
@@ -1256,6 +1269,11 @@ function setupPanels(ctx) {
         y: points[i - 1].y + t * (points[i].y - points[i - 1].y),
         dx: points[i].x - points[i - 1].x, dy: points[i].y - points[i - 1].y };
     };
+    const result = active ? null : analysis();
+    const colours = result && painted ? F.colouring(state.points, state.flips) : null;
+    // A painted rope is wider (12 px of colour inside a 1.5 px edge), so the
+    // gap where it passes under is wider too.
+    const gap = colours ? 26 : 17;
     const encounters = crossings.flatMap(crossing => [crossing.a.length, crossing.b.length]).sort((a, b) => a - b);
     const cuts = crossings.map(crossing => {
       const at = crossing[crossing.under].length;
@@ -1263,7 +1281,7 @@ function setupPanels(ctx) {
       const bv = points[crossing.b.segment + 1], ba = points[crossing.b.segment];
       const ax = av.x - aa.x, ay = av.y - aa.y, bx = bv.x - ba.x, by = bv.y - ba.y;
       const sine = Math.abs(ax * by - ay * bx) / (Math.hypot(ax, ay) * Math.hypot(bx, by));
-      let length = unit(17) / Math.max(0.15, sine);
+      let length = unit(gap) / Math.max(0.15, sine);
       if (crossings.length >= 9) {
         const nearby = encounters.filter(value => Math.abs(value - at) > 1e-7);
         if (nearby.length) length = Math.min(length, Math.min(...nearby.map(value => Math.abs(value - at))) / 3);
@@ -1291,7 +1309,6 @@ function setupPanels(ctx) {
       if (cut[0] > cursor) runs.push([cursor, cut[0]]);
       cursor = Math.max(cursor, cut[1]);
     });
-    const result = active ? null : analysis();
     const steps = result && !painted ? F.stepsOf(result) : [];
     const move = steps[stepIndex] || null;
     const removed = new Set(steps.slice(0, stepIndex).flatMap(item => item.ids));
@@ -1300,16 +1317,15 @@ function setupPanels(ctx) {
       move.spans.forEach(([from, to]) => svg('path', { d: piece(Math.max(0, from), Math.min(total, to)),
         class: 'freehand-step-span', 'stroke-width': unit(24) }, drawing));
     }
-    const colours = result && painted ? F.colouring(state.points, state.flips) : null;
     svg('path', { d: runs.map(([from, to]) => piece(from, to)).join(''),
-      class: colours ? 'freehand-rope is-painted' : 'freehand-rope', 'stroke-width': unit(12) }, drawing);
+      class: colours ? 'freehand-rope is-painted' : 'freehand-rope', 'stroke-width': unit(colours ? 15 : 12) }, drawing);
     if (colours) {
       // Each arc runs from one pass under to the next; the one through the ends
       // wraps round. Only the parts outside the gaps are painted.
       colours.arcs.forEach(arc => arc.spans.forEach(([from, to]) => {
         const d = runs.map(([start, end]) => [Math.max(start, from), Math.min(end, to, total)])
           .filter(([start, end]) => end - start > 1e-6).map(([start, end]) => piece(start, end)).join('');
-        if (d) svg('path', { d, class: `freehand-paint freehand-paint-${arc.colour + 1}`, 'stroke-width': unit(7) }, drawing);
+        if (d) svg('path', { d, class: `freehand-paint freehand-paint-${arc.colour + 1}`, 'stroke-width': unit(12) }, drawing);
       }));
     }
     for (let distance = unit(36); distance < total - unit(24); distance += unit(72)) {

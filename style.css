@@ -391,6 +391,12 @@ noscript { display: block; padding: 24px; }
      this grey, which is far darker than both here and far lighter in the dark
      theme, so the three differ in lightness as well as in hue. */
   --ref-strand-3: #4a4a4a;
+  /* Freehand's three-colour paint: blue, orange and reddish purple, apart in
+     hue and lightness and for each kind of colour vision checked in
+     test/contrast.test.js, each at least 3:1 against the frame. */
+  --paint-1: #3b3b98;
+  --paint-2: #c2410c;
+  --paint-3: #cc79a7;
 }
 :root[data-theme="dark"] {
   --figure-bg: #172330;
@@ -410,6 +416,9 @@ noscript { display: block; padding: 24px; }
   --ref-dot-deep: #0b2a40;
   --ref-halo: #ffffff;
   --ref-strand-3: #d4d4d4;
+  --paint-1: #56b4e9;
+  --paint-2: #f5c342;
+  --paint-3: #d1495b;
 }
 .knot-stage {
   position: relative;
@@ -674,7 +683,7 @@ noscript { display: block; padding: 24px; }
 .freehand-example-note[hidden], .freehand-check [hidden] {
   display: none;
   }
-/* Three colours as in card 35; the rope's own colour gives way to its outline. */
+/* Painted, the rope becomes a thin edge just outside the three colours. */
 .freehand-rope.is-painted {
   stroke: var(--rope-outline);
   }
@@ -683,9 +692,31 @@ noscript { display: block; padding: 24px; }
   stroke-linecap: butt;
   stroke-linejoin: round;
   }
-.freehand-paint-1 { stroke: var(--rope-standing); }
-.freehand-paint-2 { stroke: var(--rope-working); }
-.freehand-paint-3 { stroke: var(--ref-strand-3); }
+.freehand-paint-1 { stroke: var(--paint-1); }
+.freehand-paint-2 { stroke: var(--paint-2); }
+.freehand-paint-3 { stroke: var(--paint-3); }
+.freehand-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-block-end: 0;
+  padding: 0;
+  list-style: none;
+  }
+.freehand-swatch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  }
+.freehand-swatch-dot {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--rope-outline);
+  border-radius: 50%;
+  }
+.freehand-swatch-1 { background: var(--paint-1); }
+.freehand-swatch-2 { background: var(--paint-2); }
+.freehand-swatch-3 { background: var(--paint-3); }
 .freehand-step-span {
   fill: none;
   stroke: var(--focus);
@@ -764,6 +795,7 @@ noscript { display: block; padding: 24px; }
 .freehand-paint-tools {
   flex-direction: column;
   align-items: flex-start;
+  margin-block-start: 0;
   }
 .freehand-caveat {
   color: var(--muted);
