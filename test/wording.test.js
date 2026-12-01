@@ -100,6 +100,11 @@ test('行列式・三色彩色・消した交点の順を、カード12と「く
   assert.ok(card.length <= 14, String(card.length));
   assert.ok(card.some(line => /上を通る部分に2、下で切れた2つの部分に−1/.test(line)));
   assert.ok(card.some(line => /2×2−\(−1\)×\(−1\)＝3です。$/.test(line)));
+  // The determinant is told as steps, never by the determinant of what is left.
+  assert.ok(card.every(line => !/残りの行列式|行列式を求め/.test(line)));
+  assert.ok(card.some(line => /図のa・b・cの3つです。$/.test(line)));
+  assert.ok(card.some(line => /左上と右下を掛けた数から、右上と左下を掛けた数を引く/.test(line)));
+  assert.match(app, /if \(number === 12\) \{ checkFlow\(group\); pieces\(group\); \}/);
   assert.match(M.ja.detailsLead1, /止め結びの形では3、ほどける形では1/);
   assert.match(M.ja.detailsLead2, /カード12/);
   assert.match(M.ja.detailsStepsMeaning, /2つの動かし方で消せた交点を、消した順に並べたもの$/);

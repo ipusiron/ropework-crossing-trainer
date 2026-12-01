@@ -2899,6 +2899,26 @@ function setupReferenceFigures(ctx) {
       if (index < steps.length - 1) arrow(flow, 130, y + 45, 130, y + 58);
     });
   }
+  // Card 12: the overhand knot with its ends joined, cut where the line passes
+  // under a crossing, so its three pieces can be named a, b and c.
+  function pieces(parent) {
+    const drawing = figure(parent, '止め結びの形の3つの部分', 'Three pieces of the overhand shape',
+      '止め結びの両端をつないだ形です。線は交点の下をくぐる所で切れて見え、a・b・cの3つの部分に分かれます。',
+      'The overhand knot with its two ends joined. The line looks cut where it passes under a crossing,'
+        + ' which splits it into three pieces, a, b and c.');
+    [
+      'M112 160L106 152 100 144 96 135 92 126 89 116 87 107 86 98 85 88 86 80 87 71 89 63 92 56 96 49 100 43 104 38 110 34'
+        + ' 115 30 121 28 127 27 133 27 139 28 144 30 150 33 155 37 160 42 164 48 168 55 170 62 173 70 174 79',
+      'M167 127L163 137 159 145 153 154 147 161 141 169 134 175 126 181 118 186 110 190 102 193 94 195 86 197 79 197 72 196'
+        + ' 65 195 59 193 53 189 48 185 45 181 42 176 39 170 38 164 38 158 39 151 41 145 44 138 48 132 53 126 59 120 65 114',
+      'M111 96L121 95 131 94 141 95 151 96 160 98 169 101 178 105 186 109 194 114 201 119 206 125 211 131 216 137 219 144'
+        + ' 221 151 222 157 222 163 221 169 219 175 216 180 212 185 207 189 202 192 196 195 189 196 182 197 174 197 167 196'
+        + ' 159 193 151 190'
+    ].forEach(d => rope(drawing, d));
+    label(drawing, 92, 26, 'a', 'a');
+    label(drawing, 50, 214, 'b', 'b');
+    label(drawing, 240, 150, 'c', 'c');
+  }
   function checkPhotos(parent) {
     photoFigure(parent, photos.bowlineUnfinished);
     photoFigure(parent, photos.bowlineFinished);
@@ -3217,7 +3237,7 @@ function setupReferenceFigures(ctx) {
     if (number === 8) compareShapes(group);
     if (number === 9) twistShapes(group);
     if (number === 11) math(group);
-    if (number === 12) checkFlow(group);
+    if (number === 12) { checkFlow(group); pieces(group); }
     if (number === 13) { crossing(group, false, true); crossing(group, true, true); }
     if (number === 14) checkPhotos(group);
     if (number === 15) tallyTable(group);

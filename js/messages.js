@@ -1642,12 +1642,13 @@
       { type: 'term', term: '4', sentences: ['2つの動かし方だけで、交点がすべてなくなるか。'] },
       { type: 'term', term: '5', sentences: ['行列式が1か。'] },
       { type: 'p', sentences: ['端が線で囲まれていると、外へ出す道で結果が変わるため、判定しません。',
-        '9交点以下の結び目の表には、行列式が1のものはありません。',
-        '行列式1が初めて現れるのは10交点です。',
+        '9交点以下の結び目の表には行列式が1のものがなく、行列式1が初めて現れるのは10交点です。',
         'アレクサンダー多項式が1になる自明でない結び目は、11交点から初めて現れます。'] },
-      { type: 'p', sentences: ['行列式は、交点ごとに1行、交点で区切った線の部分ごとに1列の表（行列）を作って計算する数です。',
-        '交点ごとに、上を通る部分に2、下で切れた2つの部分に−1を書き、表から行と列を1つずつ除いた残りの行列式を求めます。',
-        '止め結びの形（交点3つ）では、残る表が「2、−1」「−1、2」の2行になり、2×2−(−1)×(−1)＝3です。'] },
+      { type: 'p', sentences: [
+        'ここでいう線の部分は、交点の下をくぐって切れて見える所から、次に切れて見える所までで、止め結びの形では図のa・b・cの3つです。',
+        '行列式は、交点ごとに1行、部分ごとに1列の表（行列）を作り、各行の、上を通る部分に2、下で切れた2つの部分に−1、ほかの部分に0を書いて計算します。',
+        '止め結びの形では、この表から最後の行と最後の列を除くと、「2、−1」「−1、2」の2行2列が残ります。',
+        '残った表の左上と右下を掛けた数から、右上と左下を掛けた数を引くと、行列式は2×2−(−1)×(−1)＝3です。'] },
       { type: 'p', sentences: ['判定では、摩擦、短く残った端の抜け、大きなループがそのまま残るかどうかは見ていません。'] }
     ], [
       { type: 'p', sentences: ['The Freehand check goes through five tests from top to bottom.'] },
@@ -1657,14 +1658,16 @@
       { type: 'term', term: '4', sentences: ['Can two moves remove all crossings?'] },
       { type: 'term', term: '5', sentences: ['Is the determinant 1?'] },
       { type: 'p', sentences: ['If an endpoint lies inside the enclosed region, the exit route changes the result, so the check does not apply.',
-        'No knot in the table of knots with nine or fewer crossings has determinant 1.',
-        'Determinant 1 first appears at ten\u00a0crossings.',
+        'No knot in the table of knots with nine or fewer crossings has determinant 1; it first appears at ten\u00a0crossings.',
         'Non-trivial knots with Alexander polynomial 1 first appear at eleven\u00a0crossings.'] },
-      { type: 'p', sentences: ['The determinant is worked out from a table (a matrix) with one row for each crossing'
-        + ' and one column for each piece of the line between crossings.',
-        'For each crossing, write 2 for the piece passing over and −1 for each of the two pieces cut underneath;'
-          + ' then remove one row and one column, and work out the determinant of what is left.',
-        'For the shape of an overhand knot (three crossings), what is left is the rows “2, −1” and “−1, 2”, and 2×2 − (−1)×(−1) = 3.'] },
+      { type: 'p', sentences: [
+        'Here a piece of the line runs from one place where it looks cut, passing under a crossing, to the next;'
+          + ' the overhand shape has three, a, b and c in the figure.',
+        'The determinant is worked out from a table (a matrix) with one row for each crossing and one column for each piece:'
+          + ' in each row, write 2 for the piece passing over, −1 for each of the two pieces cut underneath, and 0 for any other piece.',
+        'For the overhand shape, removing the last row and the last column leaves two rows, “2, −1” and “−1, 2”.',
+        'Multiply the top-left and bottom-right numbers and subtract the product of the top-right and bottom-left:'
+          + ' the determinant is 2×2 − (−1)×(−1) = 3.'] },
       { type: 'p', sentences: ['The check does not consider friction, short tails pulling out, or whether the main loop stays open.'] }
     ]],
     ref14Body: [[
