@@ -1,5 +1,6 @@
 # Ropework Crossing Trainer - MIT (c) 2026 ipusiron.
 import argparse
+import base64
 import copy
 import hashlib
 import json
@@ -548,6 +549,7 @@ def run(args):
                             page.locator('#reference').click()
                         if width in (320, 390, 600, 900, 1280):
                             check_numbers_turned(page,key,check)
+                            check_labels_turned(page,key,check)
                             page.locator('#reference').click()
                         if width in (900, 1280):
                             check_pick_heights(page,key,check)
@@ -657,6 +659,134 @@ def check_numbers_turned(page,key,check):
                   {'count':True,'stages':expected})
         page.locator(panel + '[data-preset="front"]').click()
         page.wait_for_timeout(400)
+
+
+# A turned figure is drawn by WebGL, so STEPS_CLEAR (which reads the SVG rope)
+# does not see it. Here the labels, their lines and the number circles are
+# read from the page, then hidden while the stage is shot, and the shot shows
+# the rope (outline and the tip arrow included) as every pixel unlike the
+# background. The same rule as STEPS_CLEAR holds: a label keeps 8 px from the
+# rope, its line 2 px except for its last 6 px, and neither touches a number
+# circle (2 px). Measured in CSS pixels.
+TURNED_GEOMETRY = r"""(scope) => [...document.querySelectorAll(scope + ' .knot-stage')]
+  .filter(stage => stage.checkVisibility() && stage.getBoundingClientRect().width > 0)
+  .map(stage => {
+    const box = stage.getBoundingClientRect(), svg = stage.querySelector('svg');
+    const shown = node => node.checkVisibility() && !node.closest('[display="none"]');
+    const local = rect => ({l: rect.left - box.left, t: rect.top - box.top, r: rect.right - box.left, b: rect.bottom - box.top});
+    const labels = [...stage.querySelectorAll('.figure-label')].filter(text => shown(text) && text.textContent.trim())
+      .map(text => ({key: text.getAttribute('data-label-key') || '', text: text.textContent, rect: local(text.getBoundingClientRect())}));
+    const lines = [...stage.querySelectorAll('.label-line[data-label-key]')].filter(line => shown(line) && line.getAttribute('d'))
+      .map(line => {
+        const m = line.getScreenCTM(), total = line.getTotalLength(), unit = m.a || 1, points = [];
+        const count = Math.max(2, Math.ceil(total * unit));
+        for (let i = 0; i <= count; i++) {
+          const p = line.getPointAtLength(total * i / count).matrixTransform(m);
+          points.push([p.x - box.left, p.y - box.top]);
+        }
+        return {key: line.getAttribute('data-label-key'), points};
+      });
+    const circles = [...stage.querySelectorAll('.crossing-number')].filter(shown).map(group => {
+      const r = group.querySelector('.number-circle').getBoundingClientRect();
+      return {x: (r.left + r.right) / 2 - box.left, y: (r.top + r.bottom) / 2 - box.top, r: r.width / 2 + 1};
+    });
+    return {turned: !stage.querySelector('canvas').hidden, labels, lines, circles};
+  })"""
+
+TURNED_INK = r"""async ({png, stage}) => {
+  const bytes = Uint8Array.from(atob(png), c => c.charCodeAt(0));
+  const bitmap = await createImageBitmap(new Blob([bytes], {type: 'image/png'}));
+  const canvas = new OffscreenCanvas(bitmap.width, bitmap.height), context = canvas.getContext('2d');
+  context.drawImage(bitmap, 0, 0);
+  const {data, width, height} = context.getImageData(0, 0, bitmap.width, bitmap.height);
+  // The background is the commonest colour; ink is anything clearly unlike it.
+  const counts = new Map();
+  for (let i = 0; i < data.length; i += 4) {
+    const k = (data[i] << 16) | (data[i + 1] << 8) | data[i + 2];
+    counts.set(k, (counts.get(k) || 0) + 1);
+  }
+  const bg = [...counts].sort((a, b) => b[1] - a[1])[0][0], br = bg >> 16, bgg = (bg >> 8) & 255, bb = bg & 255;
+  const ink = (x, y) => {
+    const i = (y * width + x) * 4;
+    return Math.abs(data[i] - br) + Math.abs(data[i + 1] - bgg) + Math.abs(data[i + 2] - bb) > 48;
+  };
+  // Distance from a box to the nearest ink pixel, looked for up to `reach` away.
+  const near = (rect, reach) => {
+    let best = Infinity;
+    for (let y = Math.max(1, Math.floor(rect.t - reach)); y <= Math.min(height - 2, Math.ceil(rect.b + reach)); y++) {
+      for (let x = Math.max(1, Math.floor(rect.l - reach)); x <= Math.min(width - 2, Math.ceil(rect.r + reach)); x++) {
+        if (!ink(x, y)) continue;
+        const dx = Math.max(rect.l - (x + 1), 0, x - rect.r), dy = Math.max(rect.t - (y + 1), 0, y - rect.b);
+        best = Math.min(best, Math.hypot(dx, dy));
+      }
+    }
+    return best;
+  };
+  const toCircle = (rect, c) => Math.hypot(Math.max(rect.l - c.x, 0, c.x - rect.r), Math.max(rect.t - c.y, 0, c.y - rect.b)) - c.r;
+  const round = value => Math.round(value * 10) / 10;
+  const out = [];
+  for (const label of stage.labels) {
+    const rope = near(label.rect, 8);
+    if (rope < 8) out.push({type: 'label-near-rope', key: label.key, text: label.text, gap: round(rope)});
+    for (const c of stage.circles) {
+      const gap = toCircle(label.rect, c);
+      if (gap < 2) out.push({type: 'label-touches-number', key: label.key, text: label.text, gap: round(gap)});
+    }
+  }
+  for (const line of stage.lines) {
+    const end = line.points.at(-1);
+    let rope = Infinity, circle = Infinity;
+    for (const [x, y] of line.points) {
+      if (Math.hypot(x - end[0], y - end[1]) <= 6) continue;
+      rope = Math.min(rope, near({l: x, t: y, r: x, b: y}, 2));
+      for (const c of stage.circles) circle = Math.min(circle, Math.hypot(x - c.x, y - c.y) - c.r);
+    }
+    if (rope < 2) out.push({type: 'line-near-rope', key: line.key, gap: round(rope)});
+    if (circle < 2) out.push({type: 'line-touches-number', key: line.key, gap: round(circle)});
+  }
+  return out;
+}"""
+
+
+def turned_clear(page,scope,reader):
+    stages = page.evaluate(TURNED_GEOMETRY,scope)
+    issues = []
+    nodes = page.locator(scope + ' .knot-stage')
+    visible = [index for index in range(nodes.count()) if nodes.nth(index).is_visible()]
+    hide = """({scope, on}) => document.querySelectorAll(scope + ' .figure-annotations, ' + scope + ' .stage-guidance')
+      .forEach(node => { node.style.visibility = on ? 'hidden' : ''; })"""
+    page.evaluate(hide,{'scope':scope,'on':True})
+    try:
+        for stage,index in zip(stages,visible):
+            if not stage['turned']: continue
+            png = nodes.nth(index).screenshot(scale='css',animations='disabled',caret='hide')
+            issues += reader.evaluate(TURNED_INK,{'png':base64.b64encode(png).decode('ascii'),'stage':stage})
+    finally:
+        page.evaluate(hide,{'scope':scope,'on':False})
+    return {'turned':sum(1 for stage in stages if stage['turned']),'issues':issues}
+
+
+def check_labels_turned(page,key,check):
+    # The pixels are read on a blank page of its own, away from the app's CSP.
+    reader = page.context.browser.new_page()
+    try:
+        for tab in ['compare','steps']:
+            page.locator('#'+tab).click()
+            page.wait_for_timeout(100)
+            panel = f'#panel-{tab} '
+            page.locator(panel + '[data-preset="front"]').click()
+            page.wait_for_timeout(400)
+            for moves in [['turnLeft'],['turnRight','turnRight'],['turnLeft','tiltUp'],['tiltDown','tiltDown']]:
+                for name in moves:
+                    page.locator(panel + f'[data-turn="{name}"]').click()
+                    page.wait_for_timeout(60)
+                result = turned_clear(page,'#panel-'+tab,reader)
+                check(key+f'/labels-turned/{tab}/'+'-'.join(moves),{'turned':result['turned']>0,'issues':result['issues']},
+                      {'turned':True,'issues':[]})
+            page.locator(panel + '[data-preset="front"]').click()
+            page.wait_for_timeout(400)
+    finally:
+        reader.close()
 
 
 def check_pick_heights(page,key,check):

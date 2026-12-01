@@ -564,7 +564,7 @@
       differences: compare && variant === 'reversed-loop' ? frame.crossings.filter(c => c.number === 1).map(c => c.id) : [],
       annotations: annotations(frame, compare, shape).map(note => ({ ...note, text: M.t(note.key, {}, lang), world: true })), guides,
       arrows,
-      texts: Object.fromEntries(['labelTip', 'labelPost', 'labelFrontViewer', 'differsLabel'].map(key => [key, M.t(key, {}, lang)])) };
+      texts: Object.fromEntries(['labelTip', 'labelTipShort', 'labelPost', 'labelFrontViewer', 'differsLabel'].map(key => [key, M.t(key, {}, lang)])) };
     if (item.host.getBoundingClientRect().width > 0) item.renderer.render(frame, opts);
     Object.assign(item.host.dataset, {
       step: compare ? '4' : String(currentStep()), position: String(position), shape, view, draw: actualDraw,

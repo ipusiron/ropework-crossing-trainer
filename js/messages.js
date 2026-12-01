@@ -211,6 +211,8 @@
     labelOutside: ['外側', 'Outside'],
     labelPost: ['棒', 'Post'],
     labelTip: ['動端の先', 'Working end tip'],
+    // Used on a turned figure only when the full label has no clear place.
+    labelTipShort: ['先端', 'Tip'],
     labelFrontViewer: ['正面から見る人は、こちら側', 'A viewer at the front is on this side'],
     labelHold: ['持つ', 'Hold'],
     labelPull: ['引く', 'Pull'],

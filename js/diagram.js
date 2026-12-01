@@ -222,11 +222,14 @@
     function placeNotes(jobs, projected, visibleLabels, options, box, scale) {
       const hint = host.parentElement.querySelector('.rotate-hint');
       const hintVisible = !!hint && !hint.hidden;
-      const key = JSON.stringify([box, scale, options.turn, options.tilt, options.post, hintVisible,
+      const key = JSON.stringify([box, scale, options.turn, options.tilt, options.post, hintVisible, !!options.dragging,
         visibleLabels.map(label => [label.x, label.y, label.r]),
         jobs.map(job => [job.key, job.text, job.at, job.anchor])]);
       if (cachedNotes && cachedNotes.frame === lastFrame && cachedNotes.key === key) {
-        jobs.forEach((job, index) => { job.placed = cachedNotes.positions[index]; });
+        jobs.forEach((job, index) => {
+          job.placed = cachedNotes.positions[index];
+          if (cachedNotes.hidden[index]) { show(job.node, false); if (job.line) show(job.line, false); }
+        });
         return;
       }
       const font = 12 / scale, margin = 4 / scale, clearance = 3 / scale;
@@ -247,11 +250,16 @@
         const size = Math.hypot(from.x - end.x, from.y - end.y);
         if (size <= exempt) return false;
         const stop = { x: end.x + (from.x - end.x) / size * exempt, y: end.y + (from.y - end.y) / size * exempt };
-        return rope.some(([a, b]) => segmentDistance(from, stop, a, b) < lineGap);
+        const left = Math.min(from.x, stop.x) - lineGap, right = Math.max(from.x, stop.x) + lineGap;
+        const top = Math.min(from.y, stop.y) - lineGap, bottom = Math.max(from.y, stop.y) + lineGap;
+        return rope.some(([a, b]) => Math.max(a.x, b.x) >= left && Math.min(a.x, b.x) <= right
+          && Math.max(a.y, b.y) >= top && Math.min(a.y, b.y) <= bottom && segmentDistance(from, stop, a, b) < lineGap);
       };
       const obstacles = visibleLabels.map(label => ({ x: label.x - label.r - clearance,
         y: label.y - label.r - clearance, width: 2 * (label.r + clearance), height: 2 * (label.r + clearance) }));
-      const rope = projected.lines.flatMap(line => line.points.slice(1).map((b, index) => [line.points[index], b]));
+      // A job may add a piece to the rope, as the tip arrow does.
+      const rope = projected.lines.flatMap(line => line.points.slice(1).map((b, index) => [line.points[index], b]))
+        .concat(jobs.flatMap(job => job.extra || []));
       if (options.post) (projected.props || []).forEach(prop => {
         const source = lastFrame.props.find(value => value.id === prop.id);
         const at = Core.project({ x: source.at[0], y: source.at[1], z: 0 }, options);
@@ -276,51 +284,88 @@
         attribute(job.node, 'data-label-key', job.key || '');
         if (job.line) attribute(job.line, 'data-label-key', job.key || '');
         let best = null;
-        const layouts = new Set();
+        const layouts = new Set(), entries = [];
         const distance = at => Math.hypot(at.x - job.at.x, at.y - job.at.y) * .35
           + Math.hypot(at.x - (job.anchor || job.at).x, at.y - (job.anchor || job.at).y) * .65;
-        // Only when no clear place exists at 12 px, try again at 10.5 px.
-        for (const size of [12, 10.5]) for (const maxPixels of [150, 108, 78, 56]) {
-          if (size < 12 && best && !best.collisions) break;
-          const font = size / scale, gap = half + 8 / scale + font * .2;
-          const layout = layoutText(job.node, text, font, maxPixels / scale);
-          const layoutKey = JSON.stringify([size, layout]);
-          if (layouts.has(layoutKey)) continue;
-          layouts.add(layoutKey);
-          const width = layout.width + 2 * margin, height = layout.height + 2 * margin;
-          const above = job.key === 'labelTwist' ? 43 / scale : 0;
-          const clamp = at => ({ x: Math.max(bounds.left + width / 2, Math.min(bounds.right - width / 2, at.x)),
-            y: Math.max(bounds.top + height / 2 + above, Math.min(bounds.bottom - height / 2, at.y)) });
-          const candidates = [clamp(job.at)];
-          for (let y = bounds.top + height / 2 + above; y <= bounds.bottom - height / 2; y += 18 / scale) {
-            for (let x = bounds.left + width / 2; x <= bounds.right - width / 2; x += 24 / scale) candidates.push({ x, y });
+        // A label on a turned figure, drawn by WebGL, also keeps clear of the
+        // light rim round the rope and of the full height of its letters, and
+        // its line keeps clear of the number circles.
+        const rim = job.turned ? 2 / scale : 0;
+        const circleHit = (rect, anchor) => {
+          const from = rectangleEdge(rect, anchor), end = leaderEnd({ ...job, anchor }, from);
+          return visibleLabels.some(label => pointSegment(label, from, end) < label.r + clearance);
+        };
+        const tryAt = (at, entry) => {
+          const { layout, size, font, gap, width, height, above, pad } = entry;
+          const rect = { x: at.x - width / 2, y: at.y - height / 2 - above, width, height: height + above };
+          let collisions = obstacles.reduce((n, obstacle) => n + Number(overlaps(rect, obstacle)), 0);
+          const text = { x: rect.x + margin, y: rect.y + rect.height - height + margin - pad,
+            width: width - 2 * margin, height: height - 2 * margin + 2 * pad };
+          for (const [a, b] of rope) {
+            if (segmentHits(a, b, text, gap) || segmentHits(a, b, rect, projected.radius + clearance + rim)) { collisions++; break; }
+          }
+          // A label may name any of several points on the same part; take the
+          // first one its leader reaches without crossing a rope.
+          let anchor = job.anchor;
+          // A turned label that already collides is not drawn, so its line need not be tried.
+          if (job.line && job.anchor && !(job.turned && collisions)) {
+            anchor = (job.anchors || [job.anchor]).find(value => !leaderHits({ ...job, anchor: value }, rect, rope)
+              && !(job.turned && circleHit(rect, value)));
+            if (!anchor) { anchor = job.anchor; collisions++; }
+          }
+          const score = collisions * 100000 + at.distance + (layout.lines.length - 1) * 10 / scale + (size < 12 ? 50 / scale : 0);
+          if (!best || score < best.score) best = { at, rect, layout, score, collisions, font, anchor };
+          return !collisions;
+        };
+        const grid = (entry, stepX, stepY) => {
+          const { width, height, above } = entry, candidates = [];
+          for (let y = bounds.top + height / 2 + above; y <= bounds.bottom - height / 2; y += stepY) {
+            for (let x = bounds.left + width / 2; x <= bounds.right - width / 2; x += stepX) candidates.push({ x, y });
             candidates.push({ x: bounds.right - width / 2, y });
           }
-          for (let x = bounds.left + width / 2; x <= bounds.right - width / 2; x += 24 / scale) {
+          for (let x = bounds.left + width / 2; x <= bounds.right - width / 2; x += stepX) {
             candidates.push({ x, y: bounds.bottom - height / 2 });
           }
+          return candidates;
+        };
+        const sorted = candidates => {
           candidates.forEach(at => { at.distance = distance(at); });
-          candidates.sort((a, b) => a.distance - b.distance);
-          for (const at of candidates) {
-            const rect = { x: at.x - width / 2, y: at.y - height / 2 - above, width, height: height + above };
-            let collisions = obstacles.reduce((n, obstacle) => n + Number(overlaps(rect, obstacle)), 0);
-            const text = { x: rect.x + margin, y: rect.y + rect.height - height + margin,
-              width: width - 2 * margin, height: height - 2 * margin };
-            for (const [a, b] of rope) {
-              if (segmentHits(a, b, text, gap) || segmentHits(a, b, rect, projected.radius + clearance)) { collisions++; break; }
+          return candidates.sort((a, b) => a.distance - b.distance);
+        };
+        // A shorter wording is tried only when the full one has no clear place.
+        for (const value of job.short && job.short !== text ? [text, job.short] : [text]) {
+          if (best && !best.collisions) break;
+          entries.length = 0;
+          // Only when no clear place exists at 12 px, try again at 10.5 px.
+          for (const size of [12, 10.5]) for (const maxPixels of [150, 108, 78, 56]) {
+            if (size < 12 && best && !best.collisions) break;
+            const font = size / scale, gap = half + 8 / scale + font * .2 + rim;
+            const layout = layoutText(job.node, value, font, maxPixels / scale);
+            const layoutKey = JSON.stringify([size, layout]);
+            if (layouts.has(layoutKey)) continue;
+            layouts.add(layoutKey);
+            const width = layout.width + 2 * margin, height = layout.height + 2 * margin;
+            const above = job.key === 'labelTwist' ? 43 / scale : 0;
+            const entry = { layout, size, font, gap, width, height, above, pad: job.turned ? font * .4 : 0 };
+            entries.push(entry);
+            const clamp = at => ({ x: Math.max(bounds.left + width / 2, Math.min(bounds.right - width / 2, at.x)),
+              y: Math.max(bounds.top + height / 2 + above, Math.min(bounds.bottom - height / 2, at.y)) });
+            for (const at of sorted([clamp(job.at), ...grid(entry, 24 / scale, 18 / scale)])) if (tryAt(at, entry)) break;
+          }
+          // On a turned figure the rope may close round the tip, leaving only a
+          // small clear space. Look for it on a finer grid (not while dragging).
+          if (job.turned && best && best.collisions && !options.dragging) {
+            for (const entry of entries) {
+              if (entry.size < 12 && !best.collisions) break;
+              const reach = 150 / scale, anchor = job.anchor || job.at;
+              const near = grid(entry, 6 / scale, 6 / scale).filter(at => Math.hypot(at.x - anchor.x, at.y - anchor.y) <= reach);
+              for (const at of sorted(near)) if (tryAt(at, entry)) break;
             }
-            // A label may name any of several points on the same part; take the
-            // first one its leader reaches without crossing a rope.
-            let anchor = job.anchor;
-            if (job.line && job.anchor) {
-              anchor = (job.anchors || [job.anchor]).find(value => !leaderHits({ ...job, anchor: value }, rect, rope));
-              if (!anchor) { anchor = job.anchor; collisions++; }
-            }
-            const score = collisions * 100000 + at.distance + (layout.lines.length - 1) * 10 / scale + (size < 12 ? 50 / scale : 0);
-            if (!best || score < best.score) best = { at, rect, layout, score, collisions, font, anchor };
-            if (!collisions) break;
           }
         }
+        // A turned label with no clear place is left out, not drawn over the rope.
+        job.hidden = !!job.turned && (!best || best.collisions > 0);
+        if (job.hidden) { show(job.node, false); if (job.line) show(job.line, false); }
         if (!best) return;
         const { at, rect, layout, font, anchor } = best;
         job.node.replaceChildren(...layout.lines.map((line, index) => {
@@ -340,9 +385,9 @@
           attribute(job.line, 'd', anchor ? path([from, leaderEnd({ ...job, anchor }, from)]) : '');
         }
         job.placed = at;
-        obstacles.push(rect);
+        if (!job.hidden) obstacles.push(rect);
       });
-      cachedNotes = { frame: lastFrame, key, positions: jobs.map(job => job.placed) };
+      cachedNotes = { frame: lastFrame, key, positions: jobs.map(job => job.placed), hidden: jobs.map(job => !!job.hidden) };
     }
 
     function drawGuides(options, frame, plain, scale) {
@@ -496,8 +541,12 @@
       const showTip = !plain;
       show(tipLine, showTip);
       show(tipText, showTip);
-      if (showTip) labelJobs.push({ node: tipText, line: tipLine, key: 'labelTip',
-        at: { x: tip.x + 60 / scale, y: tip.y + 22 / scale }, anchor: tip, text: options.texts.labelTip || '' });
+      // The line points at the tip of the arrow, and the arrow's broad half
+      // counts as rope, so neither the line nor the label runs over it.
+      if (showTip) labelJobs.push({ node: tipText, line: tipLine, key: 'labelTip', turned: true,
+        at: { x: arrowTip.x + 60 / scale, y: arrowTip.y + 22 / scale }, anchor: arrowTip, inset: 0,
+        extra: [[tip, { x: (tip.x + arrowTip.x) / 2, y: (tip.y + arrowTip.y) / 2 }]], text: options.texts.labelTip || '',
+        short: options.texts.labelTipShort || '' });
       const side = options.view === 'right' || options.view === 'left';
       [viewerLine, viewerArrow, viewerText].forEach(node => show(node, side));
       if (side) {
