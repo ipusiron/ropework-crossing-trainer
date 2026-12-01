@@ -92,7 +92,7 @@ test('カード27の図は道具の外形だけで、代わりの文を日英で
   assert.match(figure, /in order from left to right/);
   assert.doesNotMatch(figure, /hand(?!cuff)|wrist|person'|body|手首|人の/i);
   assert.match(app, /if \(number === 27\) restraints\(group\);/);
-  // Metal faces use the post grey, which stays mid grey in both themes, never the ink colour.
+  // Metal faces use the post gray, which stays mid gray in both themes, never the ink color.
   const css = read('style.css');
   assert.match(css, /\.ref-metal \{ stroke: var\(--post-fill\); \}/);
   assert.match(css, /\.ref-metal-link, \.ref-metal-case \{ fill: var\(--post-fill\);/);

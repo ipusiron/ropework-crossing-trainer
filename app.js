@@ -1165,7 +1165,7 @@ function setupPanels(ctx) {
   let frame = 0;
   let notice = [];
   // What the check shows besides the line: the example just loaded (until the
-  // line changes), the move shown step by step, and the three-colour paint.
+  // line changes), the move shown step by step, and the three-color paint.
   let loaded = null;
   let stepIndex = 0;
   let painted = false;
@@ -1210,7 +1210,7 @@ function setupPanels(ctx) {
   noticeHost.id = 'freehand-notice';
   noticeHost.setAttribute('role', 'status');
   const noticeLines = [el('span', 'sentence', noticeHost), el('span', 'sentence', noticeHost)];
-  // The key to the three colours, under the painted drawing.
+  // The key to the three colors, under the painted drawing.
   const swatches = el('ul', 'freehand-swatches', below);
   swatches.id = 'freehand-swatches';
   [1, 2, 3].forEach(n => {
@@ -1241,7 +1241,7 @@ function setupPanels(ctx) {
   label('h4', '', reasonBox, 'reasonTitle');
   const reasonText = el('div', 'panel-prose', reasonBox);
   reasonText.id = 'freehand-reason';
-  // Three-colouring is offered right under the reason, not inside "Details".
+  // Three-coloring is offered right under the reason, not inside "Details".
   const paintTools = el('div', 'freehand-paint-tools', check);
   paintTools.id = 'freehand-paint-tools';
   const paintLead = el('div', 'panel-prose', paintTools);
@@ -1317,7 +1317,7 @@ function setupPanels(ctx) {
   }
 
   // The details: why numbers are left out (as sentences), then the list of
-  // "name: value" items; three-colouring carries its rule and meaning below.
+  // "name: value" items; three-coloring carries its rule and meaning below.
   function detailParts(result) {
     if (result.order === '0b') return { notes: [['detailsNoCrossing']], items: [] };
     if (result.order === '1') return { notes: [['detailsTrouble']], items: [] };
@@ -1359,7 +1359,7 @@ function setupPanels(ctx) {
     sentences(reasonText, reasons.map(([key, values]) => tr(key, values)));
     details.hidden = drawingNow || result.order === '0a';
     if (!details.hidden) renderDetails(result);
-    // Painting is offered only when the line can be three-coloured.
+    // Painting is offered only when the line can be three-colored.
     const paintable = !details.hidden && result.tricolor === true && !result.enclosed;
     if (!paintable) painted = false;
     paintTools.hidden = !paintable;
@@ -1502,10 +1502,10 @@ function setupPanels(ctx) {
         dx: points[i].x - points[i - 1].x, dy: points[i].y - points[i - 1].y };
     };
     const result = active ? null : analysis();
-    const colours = result && painted ? F.colouring(state.points, state.flips) : null;
-    // A painted rope is wider (12 px of colour inside a 1.5 px edge), so the
+    const colors = result && painted ? F.coloring(state.points, state.flips) : null;
+    // A painted rope is wider (12 px of color inside a 1.5 px edge), so the
     // gap where it passes under is wider too.
-    const gap = colours ? 26 : 17;
+    const gap = colors ? 26 : 17;
     const encounters = crossings.flatMap(crossing => [crossing.a.length, crossing.b.length]).sort((a, b) => a - b);
     const cuts = crossings.map(crossing => {
       const at = crossing[crossing.under].length;
@@ -1550,14 +1550,14 @@ function setupPanels(ctx) {
         class: 'freehand-step-span', 'stroke-width': unit(24) }, drawing));
     }
     svg('path', { d: runs.map(([from, to]) => piece(from, to)).join(''),
-      class: colours ? 'freehand-rope is-painted' : 'freehand-rope', 'stroke-width': unit(colours ? 15 : 12) }, drawing);
-    if (colours) {
+      class: colors ? 'freehand-rope is-painted' : 'freehand-rope', 'stroke-width': unit(colors ? 15 : 12) }, drawing);
+    if (colors) {
       // Each arc runs from one pass under to the next; the one through the ends
       // wraps round. Only the parts outside the gaps are painted.
-      colours.arcs.forEach(arc => arc.spans.forEach(([from, to]) => {
+      colors.arcs.forEach(arc => arc.spans.forEach(([from, to]) => {
         const d = runs.map(([start, end]) => [Math.max(start, from), Math.min(end, to, total)])
           .filter(([start, end]) => end - start > 1e-6).map(([start, end]) => piece(start, end)).join('');
-        if (d) svg('path', { d, class: `freehand-paint freehand-paint-${arc.colour + 1}`, 'stroke-width': unit(12) }, drawing);
+        if (d) svg('path', { d, class: `freehand-paint freehand-paint-${arc.color + 1}`, 'stroke-width': unit(12) }, drawing);
       }));
     }
     for (let distance = unit(36); distance < total - unit(24); distance += unit(72)) {
@@ -2062,7 +2062,7 @@ function setupReferenceFigures(ctx) {
   const BY_SA_25 = ['CC BY-SA 2.5', 'https://creativecommons.org/licenses/by-sa/2.5/'];
   const BY_SA_30 = ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'];
   const CC0 = ['CC0 1.0', 'https://creativecommons.org/publicdomain/zero/1.0/'];
-  // Public-domain files have no licence deed, so the link goes to the file page.
+  // Public-domain files have no license deed, so the link goes to the file page.
   const publicDomain = page => [['パブリックドメイン', 'Public domain'], page];
   const photos = {
     hitch: { src: 'img/card2-hitch.jpg', width: 800, height: 533,
@@ -2071,13 +2071,13 @@ function setupReferenceFigures(ctx) {
         'A blue rope tied around a wooden rod with a clove hitch, on a white background.'],
       detail: ['木の丸棒に、ロープを巻き結びで結んだ写真です。', 'A rope tied around a wooden rod with a clove hitch.'],
       author: 'USCG PTC Developer', page: 'https://commons.wikimedia.org/wiki/File:Clove_Hitch_-_ABoK_11_-_USCG.jpg',
-      licence: CC0, resized: false },
+      license: CC0, resized: false },
     bend: { src: 'img/card2-bend.jpg', width: 800, height: 600,
       label: ['ベンド', 'Bend'],
       alt: ['赤と緑の2本のロープを、シート・ベンドでつないだ写真です。', 'A red rope and a green rope joined with a sheet bend.'],
       detail: ['赤と緑の2本のロープを、シート・ベンドでつないだ写真です。', 'Two ropes, red and green, joined with a sheet bend.'],
       author: 'Markus Bärlocher', page: 'https://commons.wikimedia.org/wiki/File:Schotstek_rechts.jpg',
-      licence: publicDomain('https://commons.wikimedia.org/wiki/File:Schotstek_rechts.jpg'), resized: false },
+      license: publicDomain('https://commons.wikimedia.org/wiki/File:Schotstek_rechts.jpg'), resized: false },
     loopKnot: { src: 'img/card2-loop.jpg', width: 800, height: 600,
       label: ['ループノット', 'Loop knot'],
       alt: ['赤いロープの先に、もやい結びで大きさの変わらない輪を作った写真です。',
@@ -2085,37 +2085,37 @@ function setupReferenceFigures(ctx) {
       detail: ['ロープの先に、もやい結びで大きさの変わらない輪を作った写真です。',
         'A bowline forms a loop of fixed size at the end of a rope.'],
       author: 'Markus Bärlocher', page: 'https://commons.wikimedia.org/wiki/File:Palstek_innen.jpg',
-      licence: publicDomain('https://commons.wikimedia.org/wiki/File:Palstek_innen.jpg'), resized: false },
+      license: publicDomain('https://commons.wikimedia.org/wiki/File:Palstek_innen.jpg'), resized: false },
     laid: { src: 'img/card3-laid.jpg', width: 800, height: 791,
       label: ['撚り索', 'Laid rope'],
       alt: ['白い背景に置いた、3本のよりを合わせた麻色の撚りロープ（3つより）の写真です。',
-        'A hemp-coloured three-strand laid rope on a white background.'],
+        'A hemp-colored three-strand laid rope on a white background.'],
       detail: ['3本のよりを合わせた、3つよりのロープです。', 'Three strands twisted together into a three-strand rope.'],
       author: 'The Metropolitan Museum of Art', page: 'https://commons.wikimedia.org/wiki/File:Rope_MET_DP228247.jpg',
-      licence: CC0, resized: false },
+      license: CC0, resized: false },
     braid: { src: 'img/card3-braid.jpg', width: 800, height: 331,
       label: ['編索', 'Braided rope'],
       alt: ['銀色の繊維を交互に組んだ組みロープ（中空の組み）の接写です。',
-        'A close-up of a hollow braided rope; silver fibres cross over and under each other.'],
-      detail: ['繊維の束を、交互に上下させて組んだロープです。', 'Bundles of fibre cross over and under each other in turn.'],
+        'A close-up of a hollow braided rope; silver fibers cross over and under each other.'],
+      detail: ['繊維の束を、交互に上下させて組んだロープです。', 'Bundles of fiber cross over and under each other in turn.'],
       author: 'Justsail', page: 'https://commons.wikimedia.org/wiki/File:LIROS_Dyneema_hollow.jpg',
-      licence: BY_SA_30, resized: true },
+      license: BY_SA_30, resized: true },
     kernmantle: { src: 'img/card3-kernmantle.jpg', width: 800, height: 732,
       label: ['カーンマントル', 'Kernmantle'],
       alt: ['カーンマントルのロープの切り口の写真です。色の付いた外皮の中に、白い芯が詰まっています。',
-        'The cut end of a kernmantle rope: a coloured sheath around a packed white core.'],
+        'The cut end of a kernmantle rope: a colored sheath around a packed white core.'],
       detail: ['切り口を見ると、色の付いた外皮の中に白い芯が詰まっています。',
-        'At the cut end, a white core fills the coloured sheath.'],
+        'At the cut end, a white core fills the colored sheath.'],
       author: 'David J. Fred',
       page: 'https://commons.wikimedia.org/wiki/File:Kernmantle_climbing_rope_dynamic_Sterling_10.7mm_cut_end.jpg',
-      licence: BY_SA_30, resized: true },
+      license: BY_SA_30, resized: true },
     damage: { src: 'img/card18-damage.jpg', width: 800, height: 450,
       label: ['傷んだロープ', 'Damaged rope'],
       alt: ['橙色の3つよりロープの表面がすり切れ、繊維が毛羽立っている所の接写です。',
-        'A close-up of an orange three-strand rope whose surface is worn and fuzzy with broken fibres.'],
-      detail: ['表面の繊維がすり切れて、毛羽立ったロープです。', 'The surface fibres are worn through and stand up as fuzz.'],
+        'A close-up of an orange three-strand rope whose surface is worn and fuzzy with broken fibers.'],
+      detail: ['表面の繊維がすり切れて、毛羽立ったロープです。', 'The surface fibers are worn through and stand up as fuzz.'],
       author: 'Wynand van Poortvliet', page: 'https://commons.wikimedia.org/wiki/File:Frayed_rope_(Unsplash).jpg',
-      licence: CC0, resized: false },
+      license: CC0, resized: false },
     paracord: { src: 'img/card19-paracord.jpg', width: 800, height: 742,
       label: ['外皮と芯の糸', 'Sheath and inner yarns'],
       alt: ['パラコード（550コード）の外皮の先から、芯の糸7本を引き出して広げた写真です。',
@@ -2123,30 +2123,30 @@ function setupReferenceFigures(ctx) {
       detail: ['外の編んだ皮の先から、中の芯の糸7本を引き出しています。',
         'The seven inner yarns are pulled out from the end of the braided sheath.'],
       author: 'Rawkhopper', page: 'https://commons.wikimedia.org/wiki/File:MIL-C-5040_Type_III_550_Paracord.jpg',
-      licence: BY_SA_30, resized: true },
+      license: BY_SA_30, resized: true },
     bowlineUnfinished: { src: 'img/card14-bowline-unfinished.jpg', width: 800, height: 681,
       label: ['結びかけ', 'Partly tied'],
       alt: ['白いロープで、もやい結びを結んでいる途中の写真です。動端が固定端の後ろを回ったところで、まだ小さなループへ戻していません。',
         'A bowline being tied in white rope. The working end has gone around behind the standing part'
           + ' but has not yet gone back through the small loop.'],
-      author: 'Patricio.lorente', page: 'https://commons.wikimedia.org/wiki/File:As_de_guia_3.jpg', licence: BY_SA_25, resized: true },
+      author: 'Patricio.lorente', page: 'https://commons.wikimedia.org/wiki/File:As_de_guia_3.jpg', license: BY_SA_25, resized: true },
     bowlineFinished: { src: 'img/card14-bowline-finished.jpg', width: 800, height: 736,
       label: ['結び終えた形', 'Finished'],
       alt: ['同じロープ・同じ机で、もやい結びを結び終えた形の写真です。', 'The finished bowline, in the same rope on the same table.'],
-      author: 'Patricio.lorente', page: 'https://commons.wikimedia.org/wiki/File:As_de_guia_5.jpg', licence: BY_SA_25, resized: true },
+      author: 'Patricio.lorente', page: 'https://commons.wikimedia.org/wiki/File:As_de_guia_5.jpg', license: BY_SA_25, resized: true },
     nylon: { src: 'img/card17-nylon.jpg', width: 800, height: 791,
       label: ['ナイロン', 'Nylon'],
       alt: ['赤い筋の入った、白い3つよりのナイロンロープの束の写真です。', 'A coil of white three-strand nylon rope with a red tracer.'],
-      author: 'Angelsharum', page: 'https://commons.wikimedia.org/wiki/File:Nylon_Rope.JPG', licence: BY_SA_30, resized: true },
+      author: 'Angelsharum', page: 'https://commons.wikimedia.org/wiki/File:Nylon_Rope.JPG', license: BY_SA_30, resized: true },
     polyester: { src: 'img/card17-polyester.jpg', width: 800, height: 532,
       label: ['ポリエステル', 'Polyester'],
       alt: ['青い筋の入った3つよりの係留ロープを、巻いて置いた写真です。', 'A coiled three-strand mooring rope with a blue tracer.'],
       author: 'Bernard Spragg. NZ', page: 'https://commons.wikimedia.org/wiki/File:The_mooring_rope._(16291085142).jpg',
-      licence: CC0, resized: false },
+      license: CC0, resized: false },
     manila: { src: 'img/card17-manila.jpg', width: 800, height: 667,
       label: ['マニラ麻', 'Manila hemp'],
       alt: ['茶色のマニラロープの束と、荷札2枚の写真です。', 'Coils of brown manila rope with two tags.'],
-      author: 'Ditlev Petersen', page: 'https://commons.wikimedia.org/wiki/File:Manilavarer.jpg', licence: BY_SA_30, resized: true }
+      author: 'Ditlev Petersen', page: 'https://commons.wikimedia.org/wiki/File:Manilavarer.jpg', license: BY_SA_30, resized: true }
   };
   function creditLink(parent, value, href) {
     const link = el('a', '', parent);
@@ -2175,12 +2175,12 @@ function setupReferenceFigures(ctx) {
           .forEach(sentence => text(el('span', 'sentence', detail), sentence));
       });
     }
-    // "Photo: author, Wikimedia Commons, licence", plus "resized" for CC BY
+    // "Photo: author, Wikimedia Commons, license", plus "resized" for CC BY
     // and CC BY-SA (not for CC0 or the public domain).
     const credit = el('p', 'reference-photo-credit', caption);
     bindings.push(() => {
       const english = getLang() === 'en', comma = english ? ', ' : '、';
-      const [name, href] = photo.licence;
+      const [name, href] = photo.license;
       credit.replaceChildren();
       // Each part keeps to one line ('credit-part' does not wrap); a line may break
       // only between parts (each followed by <wbr>, as Firefox finds no break
@@ -2196,9 +2196,9 @@ function setupReferenceFigures(ctx) {
       const source = part();
       creditLink(source, 'Wikimedia Commons', photo.page);
       source.append(comma);
-      const licence = part();
-      creditLink(licence, Array.isArray(name) ? name[english ? 1 : 0] : name, href);
-      if (photo.resized) licence.append(english ? ', resized' : '、縮小');
+      const license = part();
+      creditLink(license, Array.isArray(name) ? name[english ? 1 : 0] : name, href);
+      if (photo.resized) license.append(english ? ', resized' : '、縮小');
     });
     return item;
   }
@@ -2304,8 +2304,8 @@ function setupReferenceFigures(ctx) {
     leader(drawing, 'M130 366V354H115.2', 115.2, 343.5);
   }
   function crossing(parent, back = false, compare = false) {
-    // A is the blue rope and B the orange one, in the colours of the standing
-    // part and the working end, so each keeps its colour when the view flips.
+    // A is the blue rope and B the orange one, in the colors of the standing
+    // part and the working end, so each keeps its color when the view flips.
     const top = back ? 'B' : 'A';
     const named = { A: ['青いロープ（A）', 'the blue rope (A)'], B: ['橙のロープ（B）', 'the orange rope (B)'] };
     const drawing = figure(parent, compare ? '交点を比べる' : back ? '裏からの交点' : '正面の交点',
@@ -2487,7 +2487,7 @@ function setupReferenceFigures(ctx) {
 
   // Each tile names one part with a leader. The leader runs through open
   // space only: it never crosses a rope, and its dot sits just inside the
-  // edge of the rope it names (`inset` units from the centre line, towards
+  // edge of the rope it names (`inset` units from the center line, toward
   // the leader). `point` is a u value on the bowline, `crossing` a crossing
   // id, and `target` a fixed point on the rope in tile units.
   const termCards = {
@@ -2584,7 +2584,7 @@ function setupReferenceFigures(ctx) {
       const points = frame.points.filter(point => point.u >= 1), at = u => C.atU(points, u);
       const crossing = entry.crossing && frame.crossings.find(value => value.id === entry.crossing);
       const smallLoop = frame.crossings.find(value => value.id === 'loop-cross');
-      // Start the tail range before the last under-pass so the emphasised
+      // Start the tail range before the last under-pass so the emphasized
       // portion is visibly longer than the arrow tip.
       const ranges = {
         working: [[at(18).len, at(36).len]], standing: [[at(1).len, at(18).len]],
@@ -2607,7 +2607,7 @@ function setupReferenceFigures(ctx) {
       const wholeRange = [[0, points.at(-1).len]];
       termRope(drawing, points, crossings, wholeRange, 'translate(0 0)');
     }
-    // Pull the dot from the centre line towards the leader so that the line
+    // Pull the dot from the center line toward the leader so that the line
     // stays clear of the rope right up to the dot, which still sits on it.
     const [lastX, lastY] = entry.via.at(-1), inset = entry.inset ?? 3;
     const reach = Math.hypot(lastX - target.x, lastY - target.y) || 1;
@@ -2624,12 +2624,12 @@ function setupReferenceFigures(ctx) {
       try { box = name.getBBox(); } catch (error) { return; }
       if (!box || !box.width) return;
       const via = entry.via, [vx, vy] = via[0];
-      // Parametrize the line from the label centre through the first via
+      // Parametrize the line from the label center through the first via
       // point, then clip it to the label bbox so the start sits on the edge.
       const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
       const dx = vx - cx, dy = vy - cy, len = Math.hypot(dx, dy) || 1;
       const ux = dx / len, uy = dy / len;
-      // Distance from the centre to the label box edge in direction (ux, uy).
+      // Distance from the center to the label box edge in direction (ux, uy).
       const tx = Math.abs(ux) > 1e-6 ? (box.width / 2) / Math.abs(ux) : Infinity;
       const ty = Math.abs(uy) > 1e-6 ? (box.height / 2) / Math.abs(uy) : Infinity;
       const half = Math.min(tx, ty);
@@ -2716,7 +2716,7 @@ function setupReferenceFigures(ctx) {
     // once and carries on down. Only which pass lies on top differs, and that
     // is read from the data too (the plain bowline and the reversed loop).
     [['standard', 70, '手順どおり', 'As in the steps'], ['reversed-loop', 190, '逆', 'Reversed']]
-      .forEach(([shape, centre, ja, en]) => {
+      .forEach(([shape, center, ja, en]) => {
         const frame = C.build(D.get('bowline'), { position: 4, shape });
         const cross = frame.crossings.find(value => value.id === 'loop-cross');
         const all = frame.points.filter(point => point.u >= 1);
@@ -2725,7 +2725,7 @@ function setupReferenceFigures(ctx) {
         const xs = points.map(point => point.x), ys = points.map(point => point.y);
         const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys);
         const scale = Math.min(105 / (right - left), 170 / (bottom - top));
-        const x = centre - (left + right) / 2 * scale, y = 20 - top * scale;
+        const x = center - (left + right) / 2 * scale, y = 20 - top * scale;
         const group = svg('g', { transform: `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${scale.toFixed(4)})`,
           class: 'ref-bowline ref-twist', 'data-shape': shape }, twist);
         const half = (frame.radius + 2.5) / Math.max(.2, cross.sin);
@@ -2737,7 +2737,7 @@ function setupReferenceFigures(ctx) {
           group.lastChild.dataset.from = from.toFixed(1);
           group.lastChild.dataset.to = to.toFixed(1);
         });
-        label(twist, centre, 20 + (bottom - top) * scale + 36, ja, en);
+        label(twist, center, 20 + (bottom - top) * scale + 36, ja, en);
       });
     twistCombinations(parent);
   }
@@ -2972,7 +2972,7 @@ function setupReferenceFigures(ctx) {
   function closedRope(parent, points, colored = false, gap = 8) {
     // A closed curve with a gap in the strand passing under at each crossing,
     // as in card 6. A gap that runs past the start carries on from the end.
-    // `colored` draws each strand of a braid in its own colour: the colour
+    // `colored` draws each strand of a braid in its own color: the color
     // changes where the strand number of the points changes (at a top end).
     // `gap` is how far each cut end stands from the middle of the strand over.
     const total = points.at(-1).len, cuts = [];
@@ -3007,13 +3007,13 @@ function setupReferenceFigures(ctx) {
     const span = (start, end) => start >= total ? piece({ start: start - total, end: end - total })
       : end > total ? [...piece({ start, end: total }), ...piece({ start: 0, end: end - total }).slice(1)] : piece({ start, end });
     lines.forEach(line => {
-      // One outline for the whole run, so no seam shows where the colour changes.
+      // One outline for the whole run, so no seam shows where the color changes.
       path(group, d(line), 'ref-rope');
       const start = line[0].len, end = line.at(-1).len + (line.at(-1).len < start ? total : 0);
       const stops = [start, ...[...changes, ...changes.map(len => len + total)].filter(len => len > start && len < end), end];
       for (let index = 1; index < stops.length; index++) {
-        // A piece after a colour change starts a little early and covers the
-        // end of the one before, so no hairline shows between the colours.
+        // A piece after a color change starts a little early and covers the
+        // end of the one before, so no hairline shows between the colors.
         const part = span(stops[index - 1] - (index > 1 ? .8 : 0), stops[index]);
         path(group, d(part), 'ref-core ref-strand-' + (strandAt((stops[index - 1] + stops[index]) / 2) + 1));
       }
@@ -3028,9 +3028,9 @@ function setupReferenceFigures(ctx) {
       'A braid on three strands that repeats the crossings σ1 and σ2⁻¹ twice. The strand passing over is drawn whole;'
         + ' the strand passing under has a gap. Every strand passes over and under in turn. Joining the top and bottom ends'
         + ' with the three arcs on the right gives the same knot as the figure-eight knot below.'
-        + ' The strands leaving the top ends numbered 1, 2 and 3 are blue, orange and grey, each until its arc on the right'
+        + ' The strands leaving the top ends numbered 1, 2 and 3 are blue, orange and gray, each until its arc on the right'
         + ' brings it back to a top end.'
-        + ' Joined by the arcs, the three strands make one closed loop, so the colours change over at the top ends.', 648);
+        + ' Joined by the arcs, the three strands make one closed loop, so the colors change over at the top ends.', 648);
     const shapes = C.braidFigure();
     closedRope(drawing, shapes.braid, true);
     // Each number stands just left of its strand's straight top end.
@@ -3083,7 +3083,7 @@ function setupReferenceFigures(ctx) {
       'A bundled rope, tegusari manacles with a paper seal and a stamp, and metal handcuffs with a key,'
         + ' in order from left to right.', 200);
     drawing.setAttribute('viewBox', '0 34 300 166');
-    // Metal is a grey band with an ink edge, so no face turns pale in the dark theme.
+    // Metal is a gray band with an ink edge, so no face turns pale in the dark theme.
     const metal = (d, width = 6) => {
       path(drawing, d, 'ref-metal-edge').setAttribute('stroke-width', String(width + 4));
       path(drawing, d, 'ref-metal').setAttribute('stroke-width', String(width));

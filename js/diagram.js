@@ -240,7 +240,7 @@
       const font = 12 / scale, margin = 4 / scale, clearance = 3 / scale;
       // Labels keep 8 px from the rope's edge. A leader stays 2 px outside every
       // rope except for its last 6 px, and ends just inside the edge of the rope
-      // (or post) it names instead of at the centre line.
+      // (or post) it names instead of at the center line.
       const half = lastFrame.ropeWidth / 2;
       const lineGap = half + 2.5 / scale, exempt = 6 / scale;
       const leaderEnd = (job, from) => {

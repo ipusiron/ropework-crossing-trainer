@@ -20,7 +20,7 @@ TERM_CHECK = r"""() => {
   const STROKE_BUFFER = 5;              // shrink so stroke halos and font-ascent differences don't trigger false positives
 
   const LEADER_START_TOLERANCE = 3;     // leader must start right at the label edge
-  const DOT_TOLERANCE = 3;              // leader tip to dot centre
+  const DOT_TOLERANCE = 3;              // leader tip to dot center
   function shrink(rect, px) {
     return {left: rect.left + px, right: rect.right - px, top: rect.top + px, bottom: rect.bottom - px};
   }
@@ -102,7 +102,7 @@ ROPE_CLEAR = r"""() => {
   // Leaders and brackets keep clear of every rope (faded ones included), and
   // every label box keeps at least LABEL_GAP from every rope. Distances are in
   // the figure's own SVG units and are measured from the rope's outer edge
-  // (centre line minus half the stroke width).
+  // (center line minus half the stroke width).
   const LEADER_STEP = 2;            // sample a leader every 2 units
   const LEADER_CLEAR = 2;           // leader points stay this far outside the rope edge
   const LEADER_END_EXEMPT = 6;      // only the last 6 units before the dot may touch the rope
@@ -285,8 +285,8 @@ TABLE_FIT = r"""() => {
       }
       // A line runs across in horizontal text and down in vertical text.
       const vertical = getComputedStyle(cell).writingMode.startsWith('vertical');
-      // Boxes on one line share a centre across the line; a wrapped line's
-      // centre sits at least half a line away.
+      // Boxes on one line share a center across the line; a wrapped line's
+      // center sits at least half a line away.
       const spans = texts.filter(r => r.width > .1)
         .map(r => vertical ? [(r.left + r.right) / 2, r.width] : [(r.top + r.bottom) / 2, r.height]).sort((x, y) => x[0] - y[0]);
       const lines = spans.reduce((count, span, index) => count
@@ -722,7 +722,7 @@ TURNED_INK = r"""async ({png, stage}) => {
   const canvas = new OffscreenCanvas(bitmap.width, bitmap.height), context = canvas.getContext('2d');
   context.drawImage(bitmap, 0, 0);
   const {data, width, height} = context.getImageData(0, 0, bitmap.width, bitmap.height);
-  // The background is the commonest colour; ink is anything clearly unlike it.
+  // The background is the commonest color; ink is anything clearly unlike it.
   const counts = new Map();
   for (let i = 0; i < data.length; i += 4) {
     const k = (data[i] << 16) | (data[i + 1] << 8) | data[i + 2];
@@ -1062,7 +1062,7 @@ def check_pick_heights(page,key,check):
 
 
 # The freehand drawing: the "End" label keeps clear of the rope (its box does
-# not come within half the rope's width of the centre line), and the marks of
+# not come within half the rope's width of the center line), and the marks of
 # the move shown (rings and stretches) stay inside the frame.
 FREEHAND_CLEAR = r"""() => {
   const stage = document.querySelector('#freehand-stage'), out = [];
@@ -1113,7 +1113,7 @@ FREEHAND_LAYOUT = r"""() => {
     else if (cols > 0 && -rows < 7.5) out.issues.push(`row gap ${buttons[i].id} ${buttons[j].id} ${-rows}`);
   }
   const label = box('.freehand-examples-label'), first = box('.freehand-example');
-  if (Math.abs((label.top + label.bottom) / 2 - (first.top + first.bottom) / 2) > 2) out.issues.push('examples label off centre');
+  if (Math.abs((label.top + label.bottom) / 2 - (first.top + first.bottom) / 2) > 2) out.issues.push('examples label off center');
   return out;
 }"""
 
@@ -1125,17 +1125,17 @@ DETAILS_INSET = r"""() => {
     .filter(([left, right]) => left < 12 || right < 12);
 }"""
 
-# The three paint colours against the frame, and against one another.
-PAINT_COLOURS = r"""() => {
+# The three paint colors against the frame, and against one another.
+PAINT_COLORS = r"""() => {
   const rgb = value => value.match(/[\d.]+/g).slice(0, 3).map(Number);
   const lum = c => { const v = c.map(x => { x /= 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; });
     return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
   const back = rgb(getComputedStyle(document.querySelector('.freehand-frame')).backgroundColor);
-  const colours = [1, 2, 3].map(n => rgb(getComputedStyle(document.querySelector('.freehand-paint-' + n)).stroke));
+  const colors = [1, 2, 3].map(n => rgb(getComputedStyle(document.querySelector('.freehand-paint-' + n)).stroke));
   const apart = [];
-  for (let a = 0; a < 3; a++) for (let b = a + 1; b < 3; b++) apart.push(Math.hypot(...colours[a].map((v, i) => v - colours[b][i])));
-  return {contrast: colours.map(c => Math.round(ratio(c, back) * 100) / 100), minApart: Math.round(Math.min(...apart)),
+  for (let a = 0; a < 3; a++) for (let b = a + 1; b < 3; b++) apart.push(Math.hypot(...colors[a].map((v, i) => v - colors[b][i])));
+  return {contrast: colors.map(c => Math.round(ratio(c, back) * 100) / 100), minApart: Math.round(Math.min(...apart)),
     swatches: document.querySelector('#freehand-swatches').checkVisibility()};
 }"""
 
@@ -1176,16 +1176,16 @@ def check_freehand(page,key,check,stable_click):
     check(key+'/freehand layout tangle',{'issues':layout['issues'],'barGap':layout['barGap'] <= 32},{'issues':[],'barGap':True})
     stable_click(page,'[data-example="overhand"]',key+'/example overhand')
     check(key+'/no steps for a knot',page.locator('#freehand-steps').is_visible(),False)
-    # "Paint in three colours" is in view without opening "Details".
+    # "Paint in three colors" is in view without opening "Details".
     check(key+'/paint outside details',[page.locator('#freehand-details').get_attribute('open'),
         page.locator('#freehand-paint').is_visible()],[None,True])
     stable_click(page,'#freehand-paint',key+'/paint')
     page.wait_for_timeout(60)
     check(key+'/paint pressed',page.locator('#freehand-paint').get_attribute('aria-pressed'),'true')
-    check(key+'/paint colours',page.evaluate("[...new Set([...document.querySelectorAll('#freehand-stage .freehand-paint')].map(n => getComputedStyle(n).stroke))].length"),3)
-    colours = page.evaluate(PAINT_COLOURS)
-    check(key+'/paint contrast',{'contrast':all(value >= 3 for value in colours['contrast']),'apart':colours['minApart'] >= 60,
-        'swatches':colours['swatches']},{'contrast':True,'apart':True,'swatches':True})
+    check(key+'/paint colors',page.evaluate("[...new Set([...document.querySelectorAll('#freehand-stage .freehand-paint')].map(n => getComputedStyle(n).stroke))].length"),3)
+    colors = page.evaluate(PAINT_COLORS)
+    check(key+'/paint contrast',{'contrast':all(value >= 3 for value in colors['contrast']),'apart':colors['minApart'] >= 60,
+        'swatches':colors['swatches']},{'contrast':True,'apart':True,'swatches':True})
     check(key+'/paint clear',page.evaluate(FREEHAND_CLEAR),[])
     check(key+'/paint height',page.locator('#freehand-paint').bounding_box()['height']>=43.9)
     layout = page.evaluate(FREEHAND_LAYOUT)

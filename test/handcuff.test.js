@@ -35,7 +35,7 @@ test('交点は手順ごとに0→1→2→4→8→8→8と増え、引き出し�
   assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map(position => Core.build(knot, { position }).crossings.length), [0, 1, 2, 4, 8, 8, 8]);
   assert.equal(read(loose), ALONG);
   assert.equal(loose.sequence, 'OUOOUOOUOUUOUUOU');
-  // The three crossings on the top strip (3, 6, 7) do not alternate with their neighbours:
+  // The three crossings on the top strip (3, 6, 7) do not alternate with their neighbors:
   // the same mark twice in a row appears four times, always next to them.
   const visits = loose.sequences.main;
   const repeats = visits.slice(1).map((v, i) => [visits[i], v]).filter(([a, b]) => a.mark === b.mark)

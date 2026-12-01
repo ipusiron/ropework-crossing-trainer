@@ -89,10 +89,10 @@ test('The bowline faces the way most sources draw it, and each crossing keeps it
   for (const shape of Data.shapeIds) {
     const frame = Core.build(knot, { shape }), at = u => Core.atU(frame.points, u);
     const loop = frame.points.filter(p => p.u >= 3.5 && p.u <= 12.5);
-    const centre = loop.reduce((sum, p) => sum + p.x, 0) / loop.length;
+    const center = loop.reduce((sum, p) => sum + p.x, 0) / loop.length;
     const rising = frame.points.filter(p => p.u >= 19 && p.u <= 21), down = frame.points.filter(p => p.u >= 14 && p.u <= 17);
-    assert.ok(rising.every(p => p.x > centre), `${shape}: working end rises on the right`);
-    assert.ok(down.every(p => p.x < centre), `${shape}: rope from the small loop goes down on the left`);
+    assert.ok(rising.every(p => p.x > center), `${shape}: working end rises on the right`);
+    assert.ok(down.every(p => p.x < center), `${shape}: rope from the small loop goes down on the left`);
     for (const [u, x] of Object.entries(firstDrawn)) close(at(Number(u)).x, 350 - x);
     close(frame.points.at(-1).x, 350 - (shape === 'cowboy' ? 112 : 192));
     close(frame.props[0].at[0], 350 - 215);
@@ -484,7 +484,7 @@ test('The tightened centerline keeps a bend radius of at least 6.5 with forty ei
   assert.ok(minimum >= 6.5, `bend radius ${minimum}`);
 });
 
-// The determinant of a closed curve, from the colouring matrix: each crossing
+// The determinant of a closed curve, from the coloring matrix: each crossing
 // gives 2 to the arc passing over and -1 to the two arcs that end under it.
 function determinant(points) {
   const crossings = Core.findCrossings(points), n = crossings.length;
@@ -526,13 +526,13 @@ test('組みひものカードの2つの図は、どちらも交点4つ・行列
   // The four crossings are one above another in the drawing, in the order σ1 σ2⁻¹ σ1 σ2⁻¹.
   const rows = crossings.slice().sort((a, b) => a.y - b.y);
   assert.deepEqual(rows.map(c => Math.round(c.x)), [64, 104, 64, 104]);
-  // The drawing colours the strands by the top end each pass leaves from:
+  // The drawing colors the strands by the top end each pass leaves from:
   // the number changes only at a top end, and the closed curve is one loop
   // through all three.
   const braid = figure.braid;
   const changes = braid.filter((p, i) => i + 1 < braid.length && p.strand !== braid[i + 1].strand);
   assert.equal(changes.length, 2);
-  assert.ok(changes.every(p => p.y === 96 && [44, 84, 124].includes(p.x)), 'colour changes at the top ends');
+  assert.ok(changes.every(p => p.y === 96 && [44, 84, 124].includes(p.x)), 'color changes at the top ends');
   assert.deepEqual([braid[0].x, braid[0].y, braid.at(-1).x, braid.at(-1).y], [44, 96, 44, 96]);
   assert.deepEqual(Array.from(new Set(braid.map(p => p.strand))), [0, 1, 2]);
 });

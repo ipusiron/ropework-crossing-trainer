@@ -478,22 +478,22 @@
     detailsNone: ['消した交点の順：なし', 'Crossings removed, in order: none'],
     detailsRemaining: ['残った交点の数：{n}個', 'Crossings left: {n}'],
     detailsDeterminant: ['行列式：{det}', 'Determinant: {det}'],
-    detailsTricolorYes: ['三色彩色：できる', 'Three-colouring: possible'],
-    detailsTricolorNo: ['三色彩色：できない', 'Three-colouring: not possible'],
+    detailsTricolorYes: ['三色彩色：できる', 'Three-coloring: possible'],
+    detailsTricolorNo: ['三色彩色：できない', 'Three-coloring: not possible'],
     detailsTricolorRule: ['行列式が3の倍数のときだけできる', 'Possible only when the determinant is a multiple of\u00a03'],
     detailsTricolorMeaning: ['三色彩色は、線を3色で決まりに従って塗り分けること',
-      'Three-colouring means colouring the line in three colours by the rule'],
+      'Three-coloring means coloring the line in three colors by the rule'],
     detailsNameTrefoil: ['名前：三葉結び目（止め結びの形）', 'Name: the trefoil knot (the shape of an overhand knot)'],
     detailsNameFigureEight: ['名前：8の字結び目', 'Name: the figure-eight knot'],
     detailsEnclosed: ['端が線で囲まれた所の中にあるあいだは、行列式・三色彩色・名前を出しません。',
-      'While an end lies inside a closed-in region, the determinant, three-colouring, and name are not shown.'],
+      'While an end lies inside a closed-in region, the determinant, three-coloring, and name are not shown.'],
     detailsNoCrossing: ['交点がないので、計算はしていません。', 'There are no crossings, so nothing was worked out.'],
     detailsTrouble: ['交点を数えられないので、計算はしていません。', 'The crossings cannot be counted, so nothing was worked out.'],
-    paintLead: ['この形は、決まりに従って3色で塗り分けられます。', 'This shape can be coloured in three colours by the rule.'],
-    paintToggle: ['三色で塗る', 'Paint in three colours'],
-    paintSwatch: ['色{n}', 'Colour {n}'],
+    paintLead: ['この形は、決まりに従って3色で塗り分けられます。', 'This shape can be colored in three colors by the rule.'],
+    paintToggle: ['三色で塗る', 'Paint in three colors'],
+    paintSwatch: ['色{n}', 'Color {n}'],
     paintNote: ['どの交点でも、集まる3つの区間が、3つとも同じ色か、3つとも違う色になっています。',
-      'At every crossing, the three sections that meet are either all the same colour or all different.'],
+      'At every crossing, the three sections that meet are either all the same color or all different.'],
     stepsTitle: ['1手ずつ見る', 'Step by step'],
     stepsLead: ['線の形はそのままで、各手で消える交点を順に示します。',
       'The line keeps its shape; each move shows which crossings it removes.'],
@@ -981,7 +981,7 @@
       'Load a line with an “Examples” button or draw one, and “Check” shows whether a knot remains when both ends are pulled.',
       'When two moves undo the line, “Step by step” shows, move by move on the drawn line,'
         + ' which crossings disappear and which stretches move.',
-      'When the line can be three-coloured, “Paint in three colours”, right under the reason, shows it coloured in three colours.',
+      'When the line can be three-colored, “Paint in three colors”, right under the reason, shows it colored in three colors.',
       'When the tool cannot decide, “Reason” says what happened, why that stops the check, and what to do.'
     ]],
     helpReferenceBody: [[
@@ -1537,7 +1537,7 @@
         'Non-trivial knots with Alexander polynomial 1 first appear at eleven\u00a0crossings.'] },
       { type: 'p', sentences: ['When two moves undo the line, “Step by step” shows, move by move on the drawn line,'
         + ' which crossings disappear and which stretches move.',
-        'When the line can be three-coloured, “Paint in three colours”, right under the reason, shows it coloured in three colours.',
+        'When the line can be three-colored, “Paint in three colors”, right under the reason, shows it colored in three colors.',
         'When the tool cannot decide, “Reason” says what happened, why that stops the check, and what to do.'] },
       { type: 'p', sentences: ['The check does not consider friction, short tails pulling out, or whether the main loop stays open.'] }
     ]],
@@ -1582,7 +1582,7 @@
       { type: 'p', sentences: ['Portland’s neighborhood emergency team manual limits the knots to learn to eight.',
         'The idea is that fewer knots, tied correctly under stress, beat a long list only half remembered.'] },
       { type: 'p', sentences: ['The UK Scout Association’s guide says a bowline should be learnable with eyes closed.',
-        'A newsletter from the JMSDF Sasebo training unit also describes practising to tie correctly first, then to tie against the clock.'] },
+        'A newsletter from the JMSDF Sasebo training unit also describes practicing to tie correctly first, then to tie against the clock.'] },
       { type: 'p', sentences: ['We lined up Numazu City, Yokohama Izumi Ward, Fujisawa fire brigade, the Kanagawa Prefecture source, and Portland’s manual.',
         'The two knots that appear in all five are the bowline and the clove hitch.',
         'The square knot appears in four of them.'] },
@@ -1662,7 +1662,7 @@
       { type: 'p', sentences: ['Look for shiny patches, places where the thickness changes, exposed core, and marked fuzzing.',
         'With bare hands, slowly run along the rope to find changes in thickness, feel, and stiffness.',
         'At any doubt, take the rope out of service.'] },
-      { type: 'p', sentences: ['The New South Wales (Australia) manual asks readers to keep fibre ropes clean and dry.',
+      { type: 'p', sentences: ['The New South Wales (Australia) manual asks readers to keep fiber ropes clean and dry.',
         'It also says to keep them away from heat and chemicals, and out of direct sunlight.'] },
       { type: 'p', sentences: ['A three-strand twisted rope has no separate core, so the “exposed core” sign does not apply.'] }
     ]],
@@ -1689,7 +1689,7 @@
         'Similar cords are made in other materials such as polyester.',
         'The name alone does not reveal the material or build.'] },
       { type: 'p', sentences: ['550\u00a0pounds is the minimum breaking force the specification requires at delivery.',
-        'It is not a licence to hang a person from it.'] }
+        'It is not a license to hang a person from it.'] }
     ]],
     ref32Body: [[
       { type: 'p', sentences: ['キープ（khipu）は、アンデスで使われた、ひもと結び目の記録です。',
@@ -1712,15 +1712,15 @@
         'Khipus have been found at coastal sites in Peru, and also at Arica in northern Chile.'] },
       { type: 'p', sentences: ['Many thin cords hang from a thick main cord, and each hanging cord holds one number.',
         'Rows nearer the main cord hold larger places; the row farthest from it holds the ones.',
-        'From the tens upwards, a digit is the number of single knots in its row.',
+        'From the tens upward, a digit is the number of single knots in its row.',
         'In the ones row, a long knot is wound several times, and the number of turns gives the digit.',
         'Only 1 is shown by a knot of another shape.',
         'A row with no knot means 0.'] },
       { type: 'p', sentences: ['In 1912, Locke confirmed this reading on khipus at the American Museum of Natural History.',
         'The number on a cord tied across the top matched the total of the hanging cords.'] },
-      { type: 'p', sentences: ['Colours and the twist of the cords are thought to have carried meaning too, but they have not been read yet.',
+      { type: 'p', sentences: ['Colors and the twist of the cords are thought to have carried meaning too, but they have not been read yet.',
         'Whether khipus also recorded words or stories is still being studied.'] },
-      { type: 'p', sentences: ['The knot used from the tens upwards is called an overhand knot, the same name as the overhand (stopper) knot in ropework.'] }
+      { type: 'p', sentences: ['The knot used from the tens upward is called an overhand knot, the same name as the overhand (stopper) knot in ropework.'] }
     ]],
     ref35Body: [[
       { type: 'p', sentences: ['何本かのひもを横に並べ、上から下へたどりながら、となり合う2本を交差させていったものを、数学では組みひもと呼びます。',
@@ -1741,7 +1741,7 @@
         'もやい結びを数学で見るとほどける理由は、カード38「もやい結びをトポロジーで見る」にあります。'] }
     ], [
       { type: 'p', sentences: ['In mathematics, a braid is made by setting several strands side by side and,'
-        + ' following them from top to bottom, crossing neighbouring pairs.',
+        + ' following them from top to bottom, crossing neighboring pairs.',
         'A strand never turns back up, and at each crossing you record which strand passes over.',
         'In 1925, Artin wrote braids as strings of symbols and set them up for calculation as the braid group.',
         'A crossing of the first and second strands from the left is written σ1, the same crossing with over and under swapped is σ1⁻¹,'
@@ -1777,7 +1777,7 @@
         + ' and the American and British Red Cross do not include rope.'] },
       { type: 'p', sentences: ['Having a rope is no use if you cannot tie it.',
         'And you cannot tell whether a knot is tied unless you can check it by looking at it.',
-        'In this tool you can practise tying a bowline one step at a time and checking it by the over and under at each crossing.'] },
+        'In this tool you can practice tying a bowline one step at a time and checking it by the over and under at each crossing.'] },
       { type: 'p', sentences: ['Card 19 covers how paracord is made, and card 18 covers storing a rope and spotting damage.'] }
     ]],
     ref38Body: [[

@@ -59,7 +59,7 @@ Cards 13, “Decide what to check, then check it”, and 14, “A knot that was 
 - About this knot (handcuff knot): a bowline’s loop keeps its size when pulled, but the two loops of this knot tighten when the ends are pulled. Only uses unrelated to people or animals are listed (a handle for awkward objects, hanging herbs upside down to dry).
 - Freehand: for a drawn line or an example line, the page checks whether a knot remains when both ends are pulled.
 - Freehand: when two moves undo the line, “Step by step” shows, move by move on the drawn line, which crossings disappear and which stretches move.
-- Freehand: when the line can be three-coloured, “Paint in three colours”, right under the reason, shows it coloured in three colours.
+- Freehand: when the line can be three-colored, “Paint in three colors”, right under the reason, shows it colored in three colors.
 - Freehand: when the tool cannot decide, the reason says what happened, why that stops the check, and what to do.
 
 ## Using Freehand
@@ -74,10 +74,10 @@ The pictures below are of a screen 1280 px wide.
 1. Under “Examples”, press “Overhand knot”.
 2. The check says “A knot remains even when both ends are pulled”.
    The reason says “The number worked out from the over and under at the crossings (the determinant) was 3.”
-3. Press “Paint in three colours” under the reason.
-   The line is coloured in three colours, and a key, “Colour 1”, “Colour 2” and “Colour 3”, appears under the frame.
+3. Press “Paint in three colors” under the reason.
+   The line is colored in three colors, and a key, “Color 1”, “Color 2” and “Color 3”, appears under the frame.
 
-![The overhand knot loaded, with “Paint in three colours” pressed](img/readme-freehand-1-en.png)
+![The overhand knot loaded, with “Paint in three colors” pressed](img/readme-freehand-1-en.png)
 
 ### Example 2: swapping one crossing undoes it
 
@@ -105,15 +105,15 @@ This is the same line as the overhand knot with crossing 1 swapped in example 2.
 
 ![The tangle loaded, showing move 1](img/readme-freehand-3-en.png)
 
-### Example 4: the figure-eight knot (no three-colouring)
+### Example 4: the figure-eight knot (no three-coloring)
 
 1. Under “Examples”, press “Figure-eight knot”.
 2. The check says “A knot remains even when both ends are pulled”.
    The reason says “The number worked out from the over and under at the crossings (the determinant) was 5.” and “This shape is the figure-eight knot.”
 
-Five is not a multiple of three, so the line cannot be three-coloured.
-“Paint in three colours” does not appear.
-Open “Details” and it reads “Three-colouring: not possible”.
+Five is not a multiple of three, so the line cannot be three-colored.
+“Paint in three colors” does not appear.
+Open “Details” and it reads “Three-coloring: not possible”.
 
 ![The figure-eight knot loaded](img/readme-freehand-4-en.png)
 
@@ -179,7 +179,7 @@ Within each section, cards are listed in number order.
 
 The code is released under the MIT License ([LICENSE](LICENSE)).
 
-The photos on reference cards 2, 3, 14, 17, 18 and 19 come from Wikimedia Commons and are resized to 800 px wide (not cropped or recoloured).
+The photos on reference cards 2, 3, 14, 17, 18 and 19 come from Wikimedia Commons and are resized to 800 px wide (not cropped or recolored).
 Each photo stays under its own license.
 
 | File | Shows | Photographer | Original | License |

@@ -97,7 +97,7 @@ test('本結びの図は、交点の外でロープが重ならず、交点の�
       assert.ok(c.sin >= 0.8, `${shape} crossing ${c.number} sin ${c.sin}`);
     });
   }
-  // The colour boundary between standing part and tip stays two widths from every crossing.
+  // The color boundary between standing part and tip stays two widths from every crossing.
   for (const rope of reef.ropes) {
     const line = loose.lines.find(item => item.id === rope.id), boundary = Core.atU(line.points, rope.parts[1].from);
     loose.crossings.forEach(c => assert.ok(Math.hypot(boundary.x - c.x, boundary.y - c.y) >= 28));

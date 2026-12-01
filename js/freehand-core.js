@@ -295,10 +295,10 @@
     }
   }
 
-  // The colouring matrix of the line with its ends joined far away. Arc j
+  // The coloring matrix of the line with its ends joined far away. Arc j
   // leaves the j-th pass under and runs to the next one; the arc through the
   // ends wraps round. Each crossing gives 2 x (arc over) - (two arcs under).
-  function colouringMatrix(passes) {
+  function coloringMatrix(passes) {
     const unders = passes.map((pass, index) => pass.over ? -1 : index).filter(index => index >= 0);
     const n = unders.length, ids = unders.map(index => passes[index].id);
     const arcAt = index => {
@@ -318,7 +318,7 @@
 
   // Exact determinant by fraction-free elimination (Bareiss) in BigInt.
   function determinantOf(passes) {
-    const { matrix } = colouringMatrix(passes), n = matrix.length - 1;
+    const { matrix } = coloringMatrix(passes), n = matrix.length - 1;
     if (n <= 0) return 1;
     const a = matrix.slice(0, n).map(row => row.slice(0, n).map(BigInt));
     let previous = 1n, sign = 1n;
@@ -338,13 +338,13 @@
     return Number(value < 0n ? -value : value);
   }
 
-  // A colouring of the drawn line in three colours, or null. The arcs are
-  // those of the line as drawn. Of all the colourings, the first in a fixed
-  // count over the free arcs that is not one colour throughout is taken, and
-  // renamed so that colours appear as 0, 1, 2 from the start of the line.
-  function threeColouring(crossings) {
+  // A coloring of the drawn line in three colors, or null. The arcs are
+  // those of the line as drawn. Of all the colorings, the first in a fixed
+  // count over the free arcs that is not one color throughout is taken, and
+  // renamed so that colors appear as 0, 1, 2 from the start of the line.
+  function threeColoring(crossings) {
     const passes = passesOf(crossings);
-    const { matrix, unders } = colouringMatrix(passes), n = matrix.length;
+    const { matrix, unders } = coloringMatrix(passes), n = matrix.length;
     if (n < 2) return null;
     const rows = matrix.map(row => row.map(value => ((value % 3) + 3) % 3)), pivots = [];
     let r = 0;
@@ -363,18 +363,18 @@
     const free = Array.from({ length: n }, (_, c) => c).filter(c => !pivots.includes(c));
     const limit = 3 ** Math.min(free.length, 10);
     for (let count = 1; count < limit; count += 1) {
-      const colours = new Array(n).fill(0);
-      free.forEach((c, i) => { colours[c] = Math.floor(count / 3 ** i) % 3; });
+      const colors = new Array(n).fill(0);
+      free.forEach((c, i) => { colors[c] = Math.floor(count / 3 ** i) % 3; });
       pivots.forEach((c, i) => {
-        colours[c] = (3 - rows[i].reduce((sum, value, j) => j === c ? sum : sum + value * colours[j], 0) % 3) % 3;
+        colors[c] = (3 - rows[i].reduce((sum, value, j) => j === c ? sum : sum + value * colors[j], 0) % 3) % 3;
       });
-      if (colours.every(value => value === colours[0])) continue;
+      if (colors.every(value => value === colors[0])) continue;
       // The arc through the start of the line is the last one, as it wraps round.
       const order = [n - 1, ...Array.from({ length: n - 1 }, (_, j) => j)], names = new Map();
-      order.forEach(j => { if (!names.has(colours[j])) names.set(colours[j], names.size); });
+      order.forEach(j => { if (!names.has(colors[j])) names.set(colors[j], names.size); });
       const arcs = unders.map((under, j) => {
         const from = passes[under].length, to = j + 1 < n ? passes[unders[j + 1]].length : null;
-        return { colour: names.get(colours[j]), spans: to === null ? [[from, Infinity], [0, passes[unders[0]].length]] : [[from, to]] };
+        return { color: names.get(colors[j]), spans: to === null ? [[from, Infinity], [0, passes[unders[0]].length]] : [[from, to]] };
       });
       return { arcs };
     }
@@ -441,7 +441,7 @@
       const t = 2 * Math.PI * (i + .5) / 360;
       trefoil.push([400 + 74 * (Math.sin(t) + 2 * Math.sin(2 * t)), 380 + 74 * (Math.cos(t) - 2 * Math.cos(2 * t))]);
     }
-    // The top of the curve (t = pi) is on the outside; the ends leave upwards.
+    // The top of the curve (t = pi) is on the outside; the ends leave upward.
     const overhand = normalizePoints(openCurve(trefoil, 180, [0, -1], 14, 60));
     const eight = [];
     for (let i = 0; i < 480; i += 1) {
@@ -466,11 +466,11 @@
     const item = example(name);
     return item ? commit(state, item.points, item.flips) : state;
   }
-  function colouring(points, flips = {}) {
-    return threeColouring(findCrossings(points, flips));
+  function coloring(points, flips = {}) {
+    return threeColoring(findCrossings(points, flips));
   }
 
   return { WIDTH, HEIGHT, POINT_LIMIT, CROSSING_LIMIT, HISTORY_LIMIT, pxToUnit, normalizePoints,
     pathLength, findCrossings, toggleCrossing, nearestCrossing, createState, appendStroke, flipCrossing, clear, undo,
-    passesOf, reduce, determinantOf, analyze, stepsOf, colouring, example, loadExample, EXAMPLE_NAMES: Object.keys(EXAMPLES) };
+    passesOf, reduce, determinantOf, analyze, stepsOf, coloring, example, loadExample, EXAMPLE_NAMES: Object.keys(EXAMPLES) };
 }));

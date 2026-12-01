@@ -138,7 +138,7 @@ summary { min-height: 44px; cursor: pointer; font-weight: 600; }
 .intro-copy p { margin-top: 5px; }
 .conventions { padding: 4px 8px; border-left: 3px solid var(--accent); font-size: 13px; line-height: 1.45; background: var(--panel); }
 /* Folder tabs: the unselected tabs sit back on a deeper fill; the selected tab
-   takes the page colour, an outline and a thick accent top edge, and covers
+   takes the page color, an outline and a thick accent top edge, and covers
    the strip's bottom rule so it joins the content below. */
 #tabs {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-bottom: 12px;
@@ -396,18 +396,18 @@ noscript { display: block; padding: 24px; }
   --figure-warning: #b02b39;
   /* Reference figures: a blue rope with an outline, light stripes on it, and
      orange dots, each at least 3:1 against the rope. Ropes in the step-diagram
-     colours (term tiles, card 29) take the dark dot instead. */
+     colors (term tiles, card 29) take the dark dot instead. */
   --ref-rope: #1d6a9a;
   --ref-stripe: #f4f8fb;
   --ref-dot: #ffad5e;
   --ref-dot-deep: #0b2a40;
   --ref-halo: #ffffff;
   /* Card 35 draws its three braid strands in the blue and orange ropes and
-     this grey, which is far darker than both here and far lighter in the dark
+     this gray, which is far darker than both here and far lighter in the dark
      theme, so the three differ in lightness as well as in hue. */
   --ref-strand-3: #4a4a4a;
-  /* Freehand's three-colour paint: blue, orange and reddish purple, apart in
-     hue and lightness and for each kind of colour vision checked in
+  /* Freehand's three-color paint: blue, orange and reddish purple, apart in
+     hue and lightness and for each kind of color vision checked in
      test/contrast.test.js, each at least 3:1 against the frame. */
   --paint-1: #3b3b98;
   --paint-2: #c2410c;
@@ -699,7 +699,7 @@ noscript { display: block; padding: 24px; }
 .freehand-example-note[hidden], .freehand-check [hidden] {
   display: none;
   }
-/* Painted, the rope becomes a thin edge just outside the three colours. */
+/* Painted, the rope becomes a thin edge just outside the three colors. */
 .freehand-rope.is-painted {
   stroke: var(--rope-outline);
   }
@@ -1055,7 +1055,7 @@ noscript { display: block; padding: 24px; }
 .ref-guide { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
 /* Card 35: square ends, so each gap at a crossing keeps its full length. */
 .ref-closed .ref-rope, .ref-closed .ref-core { stroke-linecap: butt; }
-/* Card 35: each braid strand keeps its colour from its top end, round its arc,
+/* Card 35: each braid strand keeps its color from its top end, round its arc,
    back to the next top end; a small number beside each top end names it. */
 .ref-strand-1 { stroke: var(--rope-standing); }
 .ref-strand-2 { stroke: var(--rope-working); }
@@ -1063,8 +1063,8 @@ noscript { display: block; padding: 24px; }
 .ref-label.ref-strand-number { font-size: 14px; font-weight: 700; }
 #panel-reference .rope-stripe { stroke: var(--ref-stripe); }
 .ref-gap { fill: none; stroke: var(--panel); stroke-width: 20; stroke-linecap: butt; }
-/* Leader lines use a neutral grey distinct from the rope's ink colour so the
-   two never blend together. Light theme: medium grey; dark theme: light grey. */
+/* Leader lines use a neutral gray distinct from the rope's ink color so the
+   two never blend together. Light theme: medium gray; dark theme: light gray. */
 /* Photos share one frame size; the whole photo shows inside it (no cropping). */
 .reference-photo { max-width: 420px; }
 .reference-photo-image, .reference-photo-pending {
@@ -1094,7 +1094,7 @@ noscript { display: block; padding: 24px; }
 .ref-stripe { fill: none; stroke: var(--ink); stroke-width: 2; }
 .ref-block, .ref-sail { fill: var(--soft); stroke: var(--ink); stroke-width: 2; }
 .ref-paper { fill: none; stroke: var(--ink); stroke-width: 4; }
-/* Card 27: metal in a mid grey with an ink edge in both themes, and a red stamp. */
+/* Card 27: metal in a mid gray with an ink edge in both themes, and a red stamp. */
 .ref-metal-edge, .ref-metal { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .ref-metal-edge { stroke: var(--ink); }
 .ref-metal { stroke: var(--post-fill); }

@@ -315,7 +315,7 @@ test('画面の文に、見えない字や、見た目の似た別の字を混�
   // Variation selectors, CJK compatibility ideographs, radicals that look like
   // kanji, zero-width and direction marks, the byte order mark and the soft
   // hyphen can make one character render in another face or break a line in
-  // an odd place. Every text that reaches the page is normalised (NFC).
+  // an odd place. Every text that reaches the page is normalized (NFC).
   const odd = /[︀-️\u{E0100}-\u{E01EF}豈-﫿\u{2F800}-\u{2FA1F}⺀-⻿⼀-⿟​-‏‪-‮⁠-⁩﻿­]/u;
   for (const [name, text] of [...leaves(M.ja), ...leaves(M.en)]) {
     assert.doesNotMatch(text, odd, name);

@@ -205,25 +205,25 @@ test('1手ずつ見る：各手の交点と区間は、計算部の消した順�
   assert.ok(shown >= 4, `steps shown for ${shown} shapes`);
 });
 
-function arcColour(colouring, length) {
-  return colouring.arcs.find(arc => arc.spans.some(([from, to]) => length > from && length < to)).colour;
+function arcColor(coloring, length) {
+  return coloring.arcs.find(arc => arc.spans.some(([from, to]) => length > from && length < to)).color;
 }
 
 test('三色で塗る：どの交点でも3つの区間が同じ色か全部違う色で、3色を使い、同じ線ではいつも同じ塗り方になる', () => {
   for (const { points, flips } of [F.example('overhand'), ...variants()]) {
-    const result = F.analyze(points, flips), colouring = F.colouring(points, flips);
-    assert.equal(colouring !== null, result.tricolor === true);
-    if (!colouring) continue;
-    assert.deepEqual(F.colouring(points, flips), colouring);
-    assert.deepEqual(new Set(colouring.arcs.map(arc => arc.colour)), new Set([0, 1, 2]));
+    const result = F.analyze(points, flips), coloring = F.coloring(points, flips);
+    assert.equal(coloring !== null, result.tricolor === true);
+    if (!coloring) continue;
+    assert.deepEqual(F.coloring(points, flips), coloring);
+    assert.deepEqual(new Set(coloring.arcs.map(arc => arc.color)), new Set([0, 1, 2]));
     for (const item of F.findCrossings(points, flips)) {
       const under = item[item.under].length, over = item[item.over].length;
-      const set = new Set([arcColour(colouring, over), arcColour(colouring, under - 1e-6), arcColour(colouring, under + 1e-6)]);
+      const set = new Set([arcColor(coloring, over), arcColor(coloring, under - 1e-6), arcColor(coloring, under + 1e-6)]);
       assert.notEqual(set.size, 2, item.id);
     }
   }
   const eight = F.example('figure-eight');
-  assert.equal(F.colouring(eight.points, eight.flips), null);
+  assert.equal(F.coloring(eight.points, eight.flips), null);
   assert.equal(F.analyze(eight.points, eight.flips).tricolor, false);
 });
 
