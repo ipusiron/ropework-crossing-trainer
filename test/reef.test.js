@@ -12,7 +12,7 @@ const read = (frame, rope) => frame.sequences[rope].map(v => `${v.number}${v.mar
 
 test('本結びは、2本のロープ（端A・端B）と包みで書き、もやい結びの値は変わらない', () => {
   assert.ok(Core.validate(reef));
-  assert.deepEqual(Data.knotIds, ['bowline', 'reef']);
+  assert.deepEqual(Data.knotIds, ['bowline', 'reef', 'handcuff']);
   assert.deepEqual(reef.ropes.map(rope => rope.id), ['a', 'b']);
   assert.equal(Data.get('missing'), null);
   assert.equal(Data.get('constructor'), null);

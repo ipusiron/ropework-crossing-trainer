@@ -579,7 +579,7 @@
       projected.lines.forEach(line => {
         const points = line.points, n = points.length;
         if (points[n - 1].role === 'working') tips.push({ rope: line.id, tip: points[n - 1], previous: points[Math.max(0, n - 3)] });
-        if (points[0].role === 'working') tips.push({ rope: line.id, tip: points[0], previous: points[Math.min(n - 1, 2)] });
+        if (points[0].role === 'working') tips.push({ rope: line.id, tip: points[0], previous: points[Math.min(n - 1, 2)], start: true });
       });
       const showTip = !plain, pieces = [];
       tips.forEach((value, index) => {
@@ -596,7 +596,8 @@
         pieces.push([tip, arrowTip]);
         // The line points at the tip of the arrow, and the arrow's broad half
         // counts as rope, so neither the line nor the label runs over it.
-        const named = (options.tipTexts || {})[value.rope] || {};
+        // A rope with a working part at each end (the handcuff knot) names its first end with "rope:start".
+        const texts = options.tipTexts || {}, named = (value.start && texts[value.rope + ':start']) || texts[value.rope] || {};
         if (showTip) labelJobs.push({ node: nodes.text, line: nodes.line, key: 'labelTip', turned: true,
           at: { x: arrowTip.x + 60 / scale, y: arrowTip.y + 22 / scale }, anchor: arrowTip, inset: 0,
           extra: [[tip, { x: (tip.x + arrowTip.x) / 2, y: (tip.y + arrowTip.y) / 2 }]],
@@ -618,7 +619,8 @@
       }
       const displayNotes = [];
       if (plain) (options.annotations || []).forEach(note => displayNotes.push(note));
-      if (plain && options.post) (projected.props || []).forEach(prop => {
+      // The handcuff knot's posts sit inside its loops, where a label has no room; its step text names them.
+      if (plain && options.post && options.postLabels !== false) (projected.props || []).forEach(prop => {
         const source = frame.props.find(value => value.id === prop.id);
         const anchor = Core.project({ x: source.at[0], y: source.at[1], z: 0 }, options);
         displayNotes.push({ x: anchor.x + source.radius + font * 1.5, y: anchor.y, anchor,

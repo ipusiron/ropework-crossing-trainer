@@ -239,9 +239,11 @@
     const crossings = findCrossings(lines, catalog).filter(c => visible.some(d => d.id === c.id));
     const seq = sequences(lines, crossings);
     const main = lines.find(line => line.id === 'main') || lines[0];
+    // A prop may wait for a later step (the handcuff knot's posts go through its loops in step 5).
+    const props = (knot.props || []).filter(prop => !(prop.fromStep > stepIndex));
     return { id: knot.id, shape, position, step: stepIndex, progress, viewBox: knot.viewBox.slice(), ropeWidth: width,
       radius: width / 2, lines, points: main.points, crossings, rawCrossings: raw, formingCrossings: forming, sequences: seq,
-      sequence: seq[main.id].map(p => p.mark).join(''), props: knot.props || [], tightened: position === last,
+      sequence: seq[main.id].map(p => p.mark).join(''), props, tightened: position === last,
       spread: Boolean(options.spread && position <= loose), subdivisions, last };
   }
 
@@ -538,13 +540,14 @@
 
   // Each knot has its own last step and its own forms to compare. The open
   // form before tightening is the default step; the bowline needs no `knot`.
+  // The handcuff knot has no forms to compare, so its `vs` is null.
   const URL_FORMS = Object.freeze({ bowline: { last: 5, vs: ['cowboy', 'reversed-loop'] },
-    reef: { last: 3, vs: ['granny', 'thief'] } });
+    reef: { last: 3, vs: ['granny', 'thief'] }, handcuff: { last: 6, vs: [] } });
   function readUrl(search) {
     const params = new URLSearchParams(search), step = params.get('step'), vs = params.get('vs');
     const knot = Object.hasOwn(URL_FORMS, params.get('knot')) ? params.get('knot') : 'bowline', form = URL_FORMS[knot];
     const valid = /^\d$/.test(step || '') && Number(step) <= form.last;
-    return { knot, step: valid ? Number(step) : form.last - 1, vs: form.vs.includes(vs) ? vs : form.vs[0] };
+    return { knot, step: valid ? Number(step) : form.last - 1, vs: form.vs.includes(vs) ? vs : form.vs[0] || null };
   }
   // The query for a knot: other fields stay, and the bowline drops `knot`.
   function writeKnot(search, knot) {
