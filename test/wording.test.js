@@ -163,8 +163,11 @@ test('カード9の8通りの表は、回りだけ逆＝カウボーイ、3つ�
   assert.match(app, /\['手順どおり', '手順どおり', '逆', 'カウボーイ', 'cowboy', 'A'\]/);
   assert.match(app, /\['逆', '逆', '手順どおり', 'カウボーイの裏', 'cowboy \(mirror\)', 'A'\]/);
   assert.match(app, /\['逆', '逆', '逆', '標準の裏', 'standard \(mirror\)', 'A'\]/);
-  // The legend says the path in the words of steps 3 and 4.
-  assert.match(app, /'回り：動端が固定端の下をくぐり、上を通る回り方（手順3と4の交点4と5）'/);
+  // The legend gives the path a short name and tells its two ways apart.
+  assert.match(app, /'回り：手順3と4で、動端が固定端のまわりを回る通り方（交点4と5）。手順＝下をくぐってから上を通る、逆＝上を通ってから下をくぐる'/);
+  const body = M.ja.ref9Body.flatMap(block => block.sentences);
+  assert.equal(body.filter(line => line.includes('下をくぐり、上を通る')).length, 0);
+  assert.ok(body.some(line => line.includes('手順どおり（固定端の下をくぐってから上を通る）と、逆（上を通ってから下をくぐる）')));
   assert.ok(M.ja.ref9Body.flatMap(block => block.sentences).every(line => !line.includes('固定端の回り方')));
 });
 

@@ -2888,8 +2888,9 @@ function setupReferenceFigures(ctx) {
     [['ひねり：小さなループのひねり方（手順1の交点1）', 'Twist: which way the small loop is twisted (crossing 1 in step 1)'],
       ['通し：動端の通し方（手順2の交点2と3）',
         'Pass: from which side the working end goes through the small loop (crossings 2 and 3 in step 2)'],
-      ['回り：動端が固定端の下をくぐり、上を通る回り方（手順3と4の交点4と5）',
-        'Path: which way the working end passes under, then over, the standing part (crossings 4 and 5 in steps 3 and 4)'],
+      ['回り：手順3と4で、動端が固定端のまわりを回る通り方（交点4と5）。手順＝下をくぐってから上を通る、逆＝上を通ってから下をくぐる',
+        'Path: how the working end goes around the standing part in steps 3 and 4 (crossings 4 and 5);'
+          + ' as steps = under, then over; reverse = over, then under'],
       ['手順：手順のとおり、逆：手順と反対', 'As steps: as in the steps; reverse: the other way'],
       ['標準の裏・カウボーイの裏：その形を左右逆に結んだ形（鏡写し）', 'Mirror: that form tied with left and right reversed'],
       ['開く：大きなループに力をかけると開くと考えられる形', 'Main loop opens: a form whose main loop appears to open under load']]
