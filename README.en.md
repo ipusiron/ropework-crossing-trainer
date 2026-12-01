@@ -15,6 +15,7 @@ Before practical use, take training and have an experienced person check your kn
 Each crossing of the knot has a number, and you read, one at a time along the steps, which rope passes over at each.
 You check whether the knot is tied by its order of over and under (for the bowline, over, under, under, over, over, under, under, over, under, over, under, over, over, under), not by how the shape looks.
 For the square knot, the two ends of the cord (end A and end B) are each followed from the standing part to the tip: end A reads under, over, under, under, over, under, and end B over, under, over, over, under, over.
+For the handcuff knot, the rope is followed from the left end to the right end: over, under, over, over, under, over, over, under, over, under, under, over, under, under, over, under.
 
 ![Step 4 of the Steps tab: the diagram with crossings 1 to 7 and the over-and-under tiles in the order the rope is followed](img/readme-unique-1-en.png)
 
@@ -48,10 +49,14 @@ Cards 13, “Decide what to check, then check it”, and 14, “A knot that was 
 
 ## Features
 
-- Knot: use “Knot” under the tabs to switch between the bowline and the square knot. The choice applies to both the Steps and Compare tabs and stays in the address (`?knot=reef` for the square knot).
+- Knot: use “Knot” under the tabs to choose the bowline, the square knot, or the handcuff knot. The choice applies to both the Steps and Compare tabs and stays in the address (`?knot=reef` for the square knot, `?knot=handcuff` for the handcuff knot).
 - Steps (square knot): the two ends of one cord bind a parcel, in the order preparation, first half knot, second half knot, tighten. The tip of end A has stripes and the tip of end B has dots.
 - Compare (square knot): the square knot is shown beside the granny knot and the thief knot. How to tie those two is not shown.
 - About this knot (square knot): its true purpose is binding; on using it to join two ropes, the sources differ, and both are given as they are written.
+- Steps (handcuff knot): two identical loops are made in the middle of one rope, overlapped, and each pulled through the other; the loops then go on two posts side by side and are drawn up. It is tied on the posts in the diagram, not on people. Six steps follow the preparation, and the crossings grow 0, 1, 2, 4, 8, 8, 8. The tip of the left end has stripes and the tip of the right end has dots. The posts appear from step 5, and choosing this knot turns “Show post” on.
+- Caution (handcuff knot): this knot has no lock; loosen the ends and it comes off. It is not suitable as a restraint. Do not tie it on people or animals. While this knot is chosen, the caution always stays above its steps.
+- Compare (handcuff knot): there are no forms to compare. It cannot be chosen in the Compare tab, and opening that tab with it chosen asks you to choose the bowline or the square knot.
+- About this knot (handcuff knot): a bowline’s loop keeps its size when pulled, but the two loops of this knot tighten when the ends are pulled. Only uses unrelated to people or animals are listed (a handle for awkward objects, hanging herbs upside down to dry).
 - Freehand: for a drawn line or an example line, the page checks whether a knot remains when both ends are pulled.
 - Freehand: when two moves undo the line, “Step by step” shows, move by move on the drawn line, which crossings disappear and which stretches move.
 - Freehand: when the line can be three-coloured, “Paint in three colours”, right under the reason, shows it coloured in three colours.
