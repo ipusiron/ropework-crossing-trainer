@@ -12,6 +12,7 @@
   --soft: #e6eff6;
   --tab-idle: #d3dee9;
   --tab-hover: #c3d2e0;
+  --tile-over: #e6eff6;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -26,6 +27,7 @@
   --soft: #273e50;
   --tab-idle: #22364a;
   --tab-hover: #2d4660;
+  --tile-over: #34526a;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 system-ui, Meiryo, sans-serif; }
@@ -305,7 +307,7 @@ summary { min-height: 44px; cursor: pointer; font-weight: 600; }
 .sequence-tile { min-width: 44px; min-height: 56px; padding: 5px; display: flex; flex-direction: column; align-items: center; }
 .sequence-tile .tile-number { font-size: 16px; font-weight: 750; }
 .sequence-tile .tile-word { font-size: 12px; }
-.sequence-tile[data-over="true"] { background: var(--soft); }
+.sequence-tile[data-over="true"] { background: var(--tile-over); }
 .loop-divider { margin: 6px 0; color: var(--muted); font-size: 14px; }
 .sequence-reading { margin-top: 12px; }
 .sequence-reading p { margin-block: 5px; }

@@ -111,3 +111,13 @@ for (const theme of ['light', 'dark']) test(`${theme}: card 35's three strand co
     assert.ok(lightness >= 15, `${STRANDS[other]}/--ref-strand-3 ΔL ${lightness.toFixed(1)}`);
   }
 });
+
+test('暗い表示でも、「上」と「下」の札の地の色は見分けられる差を持ち、札の字は読める', () => {
+  const dark = tokens('dark'), light = tokens('light');
+  assert.ok(ratio(dark['--tile-over'], dark['--panel']) >= 1.8, 'dark --tile-over/--panel');
+  assert.ok(ratio(light['--tile-over'], light['--panel']) >= 1.15, 'light --tile-over/--panel');
+  for (const values of [dark, light]) {
+    for (const foreground of ['--ink', '--muted']) assert.ok(ratio(values[foreground], values['--tile-over']) >= 4.5, foreground);
+  }
+  assert.match(css, /\.sequence-tile\[data-over="true"\] \{ background: var\(--tile-over\); \}/);
+});
