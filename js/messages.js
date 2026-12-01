@@ -526,8 +526,8 @@
     helpOpenTabLabel: ['{name}のタブを開く', 'Open the {name} tab'],
     helpCanSteps: ['もやい結びの手順を1手ずつ進め、交点の上下を文字と図で確かめられます。',
       'Follow each step of the bowline and check its crossings in words and diagrams.'],
-    helpCanCompare: ['よく似た別の形と見比べ、上下が違う交点を確かめられます。',
-      'Compare similar forms and check which crossings differ.'],
+    helpCanCompare: ['よく似た別の形と見比べ、上下が違う交点や、結ぶときに交点ができる順の違いを確かめられます。',
+      'Compare similar forms and check which crossings differ, and how the order of the crossings differs when tying.'],
     helpCanRotate: ['図を360度回して裏からも見ながら、ロープの重なりを確かめられます。',
       'Rotate the diagram through 360\u00a0degrees to check the overlaps, including from the back.'],
     helpCanFreehand: ['自分で線を描き、交点の上下を入れ替えられます。',
@@ -883,10 +883,14 @@
     ] }]],
     ref6Body: [[{ type: 'p', sentences: [
       '交点では、切れ目のあるロープが下をくぐっています。', '番号は、手順で交点ができる順に付けています。',
+      '「見比べる」タブの別の形には、標準のもやい結びの番号を同じ場所に付けています。',
+      'その形を結ぶときに交点ができる順は、図の下の「結ぶ順」に出ます。',
       '回した図でも、番号は同じ交点を指します。', '裏から見ると、左右が入れ替わり、交点の上下も逆に見えます。',
       '札と手順の文は、いつも正面での上下を示します。'
     ] }], [{ type: 'p', sentences: [
       'At a crossing, the rope with a gap passes under.', 'Numbers follow the order in which the crossings are made.',
+      'In the Compare tab, the other form carries the standard bowline’s numbers at the same places.',
+      'The order in which its crossings form when tied appears under its diagram as “Tying order”.',
       'A number keeps identifying the same crossing as you rotate.',
       'From the back, left and right swap and over and under look reversed.',
       'The tiles and step text always describe the front view.'
