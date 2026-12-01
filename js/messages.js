@@ -381,7 +381,7 @@
     compareOpenAria: ['「見比べる」タブで{name}と並べる', 'Open the Compare tab with {name}'],
     accordionOpen: ['開く', 'Open'],
     accordionClose: ['閉じる', 'Close'],
-    knotAboutLine: ['特徴・注意点・役立つ場面', 'Traits, cautions, and situations where it helps']
+    knotAboutLine: ['特徴・注意点・活用場面', 'Traits, cautions, and where it is used']
   };
 
   const sentencePairs = {
