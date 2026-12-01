@@ -65,7 +65,8 @@ test('カード27の出典と関連ツールは、辞書の名前とリンクが
   assert.ok(block, 'source links of card 27');
   const sources = [...block[0].matchAll(/\['(source\w+)',\s*'(https:[^']+)'\]/g)];
   assert.deepEqual(sources.map(match => match[1]), ['sourceTegusari', 'sourceNichibenren', 'sourcePatentAdams',
-    'sourcePatentTower', 'sourcePatentCarney', 'sourceTowerSmg', 'sourceNij', 'sourceEnWikiHandcuffs', 'sourceRule37',
+    'sourcePatentTower', 'sourcePatentCarney', 'sourceTowerSmg', 'sourceNij', 'sourceJaWikiHojojutsu', 'sourceEnWikiHandcuffs',
+    'sourceRule37',
     'sourcePenal220']);
   for (const [, key] of sources) assert.ok(M.has(key), key);
   assert.match(M.ja.sourceNichibenren, /法廷内の手錠・腰縄/);

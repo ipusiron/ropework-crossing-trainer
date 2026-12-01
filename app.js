@@ -1770,6 +1770,7 @@ function setupPanels(ctx) {
       ['sourcePatentCarney', 'https://patents.google.com/patent/US1017955A/en'],
       ['sourceTowerSmg', 'https://collection.sciencemuseumgroup.org.uk/objects/co156123/towers-handcuffs'],
       ['sourceNij', 'https://www.ojp.gov/pdffiles1/nij/082981.pdf'],
+      ['sourceJaWikiHojojutsu', 'https://ja.wikipedia.org/wiki/%E6%8D%95%E7%B8%84%E8%A1%93'],
       ['sourceEnWikiHandcuffs', 'https://en.wikipedia.org/wiki/Handcuffs'],
       ['sourceRule37', 'https://laws.e-gov.go.jp/law/418M60000010057'],
       ['sourcePenal220', 'https://laws.e-gov.go.jp/law/140AC0000000045']],

@@ -1200,6 +1200,7 @@
     sourceTowerSmg: ['英国Science Museum Groupの所蔵品の解説「Tower’s handcuffs」', 'Science Museum Group: Tower’s handcuffs'],
     sourceNij: ['米国司法省の研究所（NIJ）の規格「NIJ Standard for Metallic Handcuffs」（NIJ Standard-0307.01、1982年）',
       'NIJ Standard-0307.01, “NIJ Standard for Metallic Handcuffs”, 1982'],
+    sourceJaWikiHojojutsu: ['日本語版Wikipedia「捕縄術」', 'Japanese Wikipedia: Hojojutsu'],
     sourceEnWikiHandcuffs: ['英語版Wikipedia「Handcuffs」', 'English Wikipedia: Handcuffs'],
     sourceRule37: ['刑事施設及び被収容者の処遇に関する規則第37条（e-Gov法令検索）',
       'Rules on penal institutions and the treatment of inmates, Article 37 (e-Gov, in Japanese)'],
@@ -1817,7 +1818,7 @@
       { type: 'p', sentences: ['How a joined loop can be written as a braid is covered in card 35, “The mathematics of braids”.'] }
     ]],
     ref27Body: [[
-      { type: 'p', sentences: ['江戸時代には、罪人を縄で縛って捕らえ、護送していました。',
+      { type: 'p', sentences: ['江戸時代には、罪人を縄で縛って捕らえ、護送していたとされます。',
         '同じころの刑罰の手鎖は、鉄の道具の中央に紙を貼り、役人が印を押して封印しました。',
         '世界大百科事典とブリタニカ国際大百科事典によると、100日の手鎖は1日おき、30日と50日の手鎖は5日目ごとに、封印を改めました。',
         '封は、外されたらわかるようにするもので、それを決まった日に確かめる仕組みだと読むこともできます。'] },
@@ -1832,7 +1833,7 @@
       { type: 'p', sentences: ['日本の刑事施設の規則は、捕縄を使うときも、血液の循環を著しく妨げないよう留意しなければならない、と定めています。',
         'いまの日本では、不法に人を逮捕・監禁することは、刑法220条の罪です。'] }
     ], [
-      { type: 'p', sentences: ['In the Edo period, offenders were bound with rope when they were caught and when they were escorted.',
+      { type: 'p', sentences: ['In the Edo period, offenders are said to have been bound with rope when they were caught and when they were escorted.',
         'In the same era, tegusari, iron manacles used as a punishment, were sealed:'
           + ' paper was pasted over the middle and an official stamped it.',
         'According to two Japanese encyclopedias, the seal was inspected every other day for a 100-day sentence'
