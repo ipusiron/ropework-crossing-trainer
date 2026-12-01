@@ -562,3 +562,23 @@ test('a compared shape can give each rope its own parts', () => {
   const plain = Core.build(knot, { shape: shape.id }).lines.find(item => item.id === rope.id);
   assert.notDeepEqual(plain.parts, swapped);
 });
+
+// Card 9: reversing the twist (crossing 1), the pass through the small loop
+// (crossings 2, 3, 6 and 7) and the path round the standing part (4 and 5)
+// all at once gives the mirror of the standard bowline: the crossings meet
+// in the same order with every over and under and every handedness swapped.
+test('T9 reversing all three choices of the bowline gives the mirror of the standard form', () => {
+  const frame = Core.build(knot, { position: 4 });
+  const sign = {};
+  frame.crossings.forEach(c => {
+    const [over, under] = c.a.z > c.b.z ? [c.a, c.b] : [c.b, c.a];
+    sign[c.number] = Math.sign(over.dx * under.dy - over.dy * under.dx);
+  });
+  const code = flips => frame.sequences.main.map(p => {
+    const flipped = flips.includes(p.number);
+    return String(p.number) + (p.over !== flipped ? 'O' : 'U') + String(sign[p.number] * (flipped ? -1 : 1));
+  }).join(' ');
+  const mirror = code(frame.crossings.map(c => c.number));
+  assert.equal(code([1, 2, 3, 6, 7, 4, 5]), mirror);
+  for (const partial of [[1], [2, 3, 6, 7], [4, 5], [1, 4, 5], [2, 3, 6, 7, 4, 5]]) assert.notEqual(code(partial), mirror);
+});

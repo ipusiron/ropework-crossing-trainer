@@ -157,3 +157,12 @@ test('幅900px未満では、手順の番号と交点の行を、取っておい
   const css = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
   assert.match(css, /@media \(width < 900px\) \{ \.step-info > \.step-info-content \{ align-self: end; \} \}/);
 });
+
+test('カード9の8通りの表は、回りだけ逆＝カウボーイ、3つとも逆＝標準の裏、ひねりと通しが逆＝カウボーイの裏と名付ける', () => {
+  assert.match(app, /\['手順どおり', '手順どおり', '逆', 'カウボーイ', 'cowboy', 'A'\]/);
+  assert.match(app, /\['逆', '逆', '手順どおり', 'カウボーイの裏', 'cowboy \(mirror\)', 'A'\]/);
+  assert.match(app, /\['逆', '逆', '逆', '標準の裏', 'standard \(mirror\)', 'A'\]/);
+  // The legend says the path in the words of steps 3 and 4.
+  assert.match(app, /'回り：動端が固定端の下をくぐり、上を通る回り方（手順3と4の交点4と5）'/);
+  assert.ok(M.ja.ref9Body.flatMap(block => block.sentences).every(line => !line.includes('固定端の回り方')));
+});

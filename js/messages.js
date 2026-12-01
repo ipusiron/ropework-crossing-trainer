@@ -1592,10 +1592,10 @@
     ]],
     ref9Body: [[
       { type: 'p', sentences: ['もやい結びでは、3つの選び方があります。',
-        '小さなループのひねり方（手順1の交点1）、動端の通し方（手順2の交点2と3）、固定端の回り方（手順3と4の交点4と5）の3つです。',
+        '小さなループのひねり方（手順1の交点1）、動端の通し方（手順2の交点2と3）、動端が固定端の下をくぐり、上を通る回り方（手順3と4の交点4と5）の3つです。',
         '2通りずつなので、合わせて8通りの形があります。'] },
       { type: 'p', sentences: ['図の上でたどったかぎりでは、大きなループがそのまま残るのは、小さなループを手順どおりにひねり、動端を手順どおりの側から入れたときと、両方を逆にしたときでした。',
-        '固定端の回り方は2通りあるので、合わせて4通りです。',
+        '動端が固定端の下をくぐり、上を通る回り方は2通りあるので、合わせて4通りです。',
         '片方だけを逆にすると、大きなループは開くと考えられます。',
         '実物では確かめていません。'] },
       { type: 'p', sentences: ['両方を逆にした2通りは、標準のもやい結び、またはカウボーイ・ボーラインを左右逆に結んだ形と読めます。',
@@ -1603,12 +1603,12 @@
     ], [
       { type: 'p', sentences: ['A bowline involves three choices.',
         'Which way to twist the small loop (crossing 1 in step 1), which side to pass the working end through'
-          + ' (crossings 2 and 3 in step 2), and which way to go around the standing part (crossings 4 and 5 in steps 3 and 4).',
+          + ' (crossings 2 and 3 in step 2), and which way the working end passes under, then over, the standing part (crossings 4 and 5 in steps 3 and 4).',
         'Two options each give eight combinations in all.'] },
       { type: 'p', sentences: ['As far as the diagrams show, the main loop stays open in two cases.',
         'One is twisting the small loop and passing the working end as in the steps.',
         'The other is reversing both at once.',
-        'Two ways to go around the standing part give four forms in total.',
+        'Two ways of passing under, then over, the standing part give four forms in total.',
         'Reversing only one of the two appears to open the main loop.',
         'We have not checked this with a real rope.'] },
       { type: 'p', sentences: ['The two “both reversed” forms read as a left–right mirror of the standard bowline or the cowboy bowline.',
