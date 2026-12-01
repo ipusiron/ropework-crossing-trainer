@@ -12,7 +12,85 @@ Before practical use, take training and have an experienced person check your kn
 
 - Freehand: for a drawn line or an example line, the page checks whether a knot remains when both ends are pulled.
 - Freehand: when two moves undo the line, “Step by step” shows, move by move on the drawn line, which crossings disappear and which stretches move.
-- Freehand: when the line can be three-coloured, “Paint in three colours” under “Details” shows it coloured in three colours.
+- Freehand: when the line can be three-coloured, “Paint in three colours”, right under the reason, shows it coloured in three colours.
+- Freehand: when the tool cannot decide, the reason says what happened, why that stops the check, and what to do.
+
+## Using Freehand
+
+The Freehand tab checks, for one line, whether a knot remains when both ends are pulled.
+Load a line with an “Examples” button, or draw one by tracing the frame with a finger or mouse.
+The check appears to the right of the frame on screens 900 px wide or more, and below the frame on narrower screens.
+The pictures below are of a screen 1280 px wide.
+
+### Example 1: a knot remains (overhand knot)
+
+1. Under “Examples”, press “Overhand knot”.
+2. The check says “A knot remains even when both ends are pulled”.
+   The reason says “The number worked out from the over and under at the crossings (the determinant) was 3.”
+3. Press “Paint in three colours” under the reason.
+   The line is coloured in three colours, and a key, “Colour 1”, “Colour 2” and “Colour 3”, appears under the frame.
+
+![The overhand knot loaded, with “Paint in three colours” pressed](img/readme-freehand-1-en.png)
+
+### Example 2: swapping one crossing undoes it
+
+1. Under “Examples”, press “Overhand knot”.
+2. In “Crossings”, press “Swap over and under” beside “Crossing 1: the earlier line is over”.
+3. The check changes to “It comes undone”.
+   The reason says “Only two moves, “undo a twist” and “pull apart two overlapping strands”, removed every crossing.”
+
+Even a real overhand knot comes undone when both ends are pulled if just one crossing has over and under the other way round.
+The overhand knot has three crossings, and swapping any one of them gives “It comes undone”.
+Only when crossing 2 is swapped does the earlier line pass over at every crossing, so the reason then begins “At every crossing, the earlier line passes over.”
+
+![The overhand knot with crossing 1 swapped](img/readme-freehand-2-en.png)
+
+### Example 3: the tangle, move by move
+
+1. Under “Examples”, press “Tangle that comes undone”.
+2. Under the frame, “It looks like a knot, but it comes undone when both ends are pulled.” appears, and the check says “It comes undone”.
+3. “Step by step” shows “Move 1: pull apart the two strands that overlap at crossings 1 and 2.”
+   In the drawing, crossings 1 and 2 are ringed and the stretches that move are banded.
+4. Press “Next”.
+   It changes to “Move 2: undo the twist at crossing 3.”, and the numbers of crossings 1 and 2, removed in move 1, fade.
+
+This is the same line as the overhand knot with crossing 1 swapped in example 2.
+
+![The tangle loaded, showing move 1](img/readme-freehand-3-en.png)
+
+### Example 4: the figure-eight knot (no three-colouring)
+
+1. Under “Examples”, press “Figure-eight knot”.
+2. The check says “A knot remains even when both ends are pulled”.
+   The reason says “The number worked out from the over and under at the crossings (the determinant) was 5.” and “This shape is the figure-eight knot.”
+
+Five is not a multiple of three, so the line cannot be three-coloured.
+“Paint in three colours” does not appear.
+Open “Details” and it reads “Three-colouring: not possible”.
+
+![The figure-eight knot loaded](img/readme-freehand-4-en.png)
+
+### Example 5: draw your own
+
+1. Press “Clear all” to empty the frame.
+2. Press about a third of the way down, toward the right of the frame, and keep pressing as you draw straight left to near the frame’s left edge.
+3. Still pressing, draw down to near the bottom of the frame, then right to a little left of where you started.
+4. Still pressing, draw up across the first straight line to near the top of the frame.
+5. Still pressing, draw left to about the middle of the frame, turn down and cross the first straight line again.
+   Once inside the square closed in by the line, lift your finger (or release the mouse button).
+6. There are now two crossings, and both say “the later line is over” in “Crossings”.
+   Where you draw over a line, the later line goes over.
+   The check says “It comes undone”, and the reason begins “At every crossing, the later line passes over.”
+7. In “Crossings”, press “Swap over and under” for crossing 1 (pressing the crossing in the drawing also swaps it).
+   The check changes to “This tool cannot decide”.
+   The reason gives, in order, “The “End” of the line lies inside a region closed in by the line.”, that it is the end circled with a dashed line, why the tool cannot decide, and “Extend the end until it is outside every closed-in region.”
+8. Press the dot at the “End”, and keep pressing as you draw down across the bottom of the square to outside it, then release.
+   The end is now outside every closed-in region, so the check appears (for this line, “It comes undone”).
+
+Only the “End” of the line can be extended.
+When the “Start” is closed in, it cannot be extended, so press “Clear all” and draw again.
+
+![Step 7: the “End” is closed in and the tool cannot decide](img/readme-freehand-5-en.png)
 
 ## Reference cards
 
