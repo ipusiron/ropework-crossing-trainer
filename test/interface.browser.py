@@ -1151,13 +1151,14 @@ CANNOT_DECIDE = {
 }
 
 
+# More than half of the figure's height is on the screen (the same rule as reveal() in app.js).
 FIGURE_IN_VIEW = """(selector) => { const r = document.querySelector(selector).getBoundingClientRect();
-  return r.bottom > 0 && r.top < innerHeight; }"""
+  return (Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) * 2 > Math.min(r.height, innerHeight); }"""
 
 
 def frame_click(page,selector,name,check):
-    # A Freehand button that changes the drawing does not move the page while any of
-    # the frame shows; when the frame is off the screen, it brings it back into view.
+    # A Freehand button that changes the drawing does not move the page while more than
+    # half of the frame shows; when half or more is off the screen, it brings it back into view.
     page.locator(selector).scroll_into_view_if_needed()
     shown, before = page.evaluate(FIGURE_IN_VIEW,'.freehand-frame'), page.evaluate('scrollY')
     page.locator(selector).click()
@@ -1167,8 +1168,8 @@ def frame_click(page,selector,name,check):
 
 def check_motion(browser,engine,check):
     # With motion on: "Next" pressed while the rope moves finishes that move and goes on,
-    # and "Play through" stays as it is. A button that changes a figure wholly off the
-    # screen brings it back into view; a figure partly in view stays where it is.
+    # and "Play through" stays as it is. A button that changes a figure with half or more
+    # of it off the screen brings it back into view; a figure mostly in view stays where it is.
     key = engine + '/motion'
     page = browser.new_page(viewport={'width':390,'height':844},locale='ja',reduced_motion='no-preference')
     errors = []
@@ -1199,14 +1200,22 @@ def check_motion(browser,engine,check):
     tile.click()
     page.wait_for_timeout(900)
     check(key+'/tile brings figure back',page.evaluate(FIGURE_IN_VIEW,shell),True)
-    # Partly in view: no scroll.
-    top = page.evaluate("(s)=>document.querySelector(s).getBoundingClientRect().bottom+scrollY-120",shell)
+    # Two thirds in view: no scroll.
+    top = page.evaluate("(s)=>{const r=document.querySelector(s).getBoundingClientRect();return r.top+scrollY+r.height/3;}",shell)
     page.evaluate('(y)=>window.scrollTo(0,y)',top)
     page.wait_for_timeout(100)
     before = page.evaluate('scrollY')
     page.locator('#panel-steps [data-preset="back"]').click()
     page.wait_for_timeout(700)
-    check(key+'/partly visible figure stays',page.evaluate('scrollY'),before)
+    check(key+'/mostly visible figure stays',page.evaluate('scrollY'),before)
+    # Only the bottom 120 px in view (less than half): the figure comes back.
+    top = page.evaluate("(s)=>document.querySelector(s).getBoundingClientRect().bottom+scrollY-120",shell)
+    page.evaluate('(y)=>window.scrollTo(0,y)',top)
+    page.wait_for_timeout(100)
+    shown = page.evaluate(FIGURE_IN_VIEW,shell)
+    page.locator('#panel-steps [data-preset="front"]').click()
+    page.wait_for_timeout(900)
+    check(key+'/half hidden figure comes back',[shown,page.evaluate(FIGURE_IN_VIEW,shell)],[False,True])
     page.locator('#freehand').click()
     page.locator('[data-example="tangle"]').click()
     page.wait_for_timeout(200)
@@ -1307,7 +1316,7 @@ def exercise(page,key,check,stable_click):
     page.keyboard.press('Enter')
     check(key+'/keyboard swap',page.locator('.freehand-crossing-row').get_attribute('data-over'),'a')
     check(key+'/swap focus',identity.evaluate('(node)=>document.activeElement===node'))
-    # The frame stays put while any of it shows; when it is off the screen, it comes back into view.
+    # The frame stays put while more than half of it shows; otherwise it comes back into view.
     check(key+'/swap scroll',page.evaluate('scrollY') == before if shown else page.evaluate(FIGURE_IN_VIEW,'.freehand-frame'))
     page.locator('#language').dispatch_event('click')
     check(key+'/language row focus',identity.evaluate('(node)=>node.isConnected && document.activeElement===node'))

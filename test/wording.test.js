@@ -70,9 +70,10 @@ test('動いている途中の「次へ」は動きを飛ばして次へ進み�
   assert.match(M.ja.helpStepsBody.join(''), /動いている途中で「次へ」を押すと、その手順の動きを飛ばして/);
 });
 
-test('図が画面に見えないときだけ、押した結果の図を見える位置へ戻し、動きを減らす設定では動かさない', () => {
+test('図の高さの半分以上が画面の外のときだけ、押した結果の図を見える位置へ戻し、動きを減らす設定では動かさない', () => {
   const reveal = app.match(/function reveal\(node\) \{[^]*?\n {2}\}/)[0];
-  assert.match(reveal, /rect\.bottom > 0 && rect\.top < innerHeight\)\) return;/);
+  assert.match(reveal, /const shown = Math\.min\(rect\.bottom, innerHeight\) - Math\.max\(rect\.top, 0\);/);
+  assert.match(reveal, /shown \* 2 > Math\.min\(rect\.height, innerHeight\)\) return;/);
   assert.match(reveal, /block: 'nearest', behavior: reduced\.matches \? 'instant' : 'smooth'/);
   // Tiles and pick numbers, the view buttons, the display switches and the Freehand steps and paint.
   assert.ok((app.match(/revealStage\(tab\)/g) || []).length >= 7);

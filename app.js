@@ -181,12 +181,13 @@
     turnAnimation = requestAnimationFrame(tick);
   }
   function clearPick(tab) { states[tab].picked = null; requestRender(); }
-  // A button under the figure changes the figure. When the figure has gone
-  // wholly off the screen, it is brought back just into view; a figure still
-  // partly in view stays where it is.
+  // A button under the figure changes the figure. When half or more of the
+  // figure's height is off the screen, it is brought back just into view; a
+  // figure with at least half of it in view stays where it is.
   function reveal(node) {
     const rect = node.getBoundingClientRect();
-    if (!rect.height || (rect.bottom > 0 && rect.top < innerHeight)) return;
+    const shown = Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 0);
+    if (!rect.height || shown * 2 > Math.min(rect.height, innerHeight)) return;
     node.scrollIntoView({ block: 'nearest', behavior: reduced.matches ? 'instant' : 'smooth' });
   }
   function revealStage(tab) { reveal(tab === 'steps' ? stepStage.host.parentElement : figures); }
