@@ -990,7 +990,11 @@ def check_freehand(page,key,check,stable_click):
     lang = page.locator('html').get_attribute('lang')
     for name, (points, swap, keys, mark) in CANNOT_DECIDE.items():
         page.locator('#freehand-clear').click()
+        page.locator('#freehand-stage').scroll_into_view_if_needed()
+        before = page.evaluate('scrollY')
         mouse_stroke(page,points)
+        # Drawing and the check that follows leave the page where it was.
+        check(key+'/cannot decide '+name+'/scroll',abs(page.evaluate('scrollY')-before) <= 1)
         if swap:
             page.locator('.freehand-swap').first.click()
             page.wait_for_timeout(40)
