@@ -154,7 +154,7 @@
     let cachedNotes = null;
     const tipNodes = [{ arrow: element('polygon', 'tip-arrow', marks),
       line: element('path', 'label-line', annotation), text: element('text', 'figure-label', annotation) }];
-    const viewerLine = element('path', 'label-line', annotation);
+    const viewerLine = element('path', 'label-line viewer-line', annotation);
     const viewerArrow = element('polygon', 'view-arrow', annotation);
     const viewerText = element('text', 'figure-label', annotation);
 
@@ -290,6 +290,8 @@
           y: box[1] - spareY + (note.top - frame.top) / scale - margin,
           width: note.width / scale + 2 * margin, height: note.height / scale + 2 * margin });
       }
+      // Fixed marks beside the figure (the viewer arrow) are kept clear by every label.
+      jobs.forEach(job => (job.avoid || []).forEach(rect => obstacles.push(rect)));
       const placed = [];
       jobs.forEach(job => {
         const text = String(job.text || '');
@@ -616,7 +618,11 @@
         const base = { x: (trianglePoints[1].x + trianglePoints[2].x) / 2, y: target.y };
         attribute(viewerLine, 'd', path([start, base]));
         attribute(viewerArrow, 'points', trianglePoints.map(point).join(' '));
-        labelJobs.push({ node: viewerText, key: 'labelFrontViewer',
+        // The arrow stays where it is drawn, so the label keeps clear of it.
+        const pad = 4 / scale, head = 8 / scale;
+        const arrowBox = { x: Math.min(target.x, start.x) - pad, y: target.y - head - pad,
+          width: Math.abs(start.x - target.x) + 2 * pad, height: 2 * (head + pad) };
+        labelJobs.push({ node: viewerText, key: 'labelFrontViewer', avoid: [arrowBox],
           at: { x: box[0] + box[2] / 2, y: box[1] + box[3] - font }, text: options.texts.labelFrontViewer || '' });
       }
       const displayNotes = [];

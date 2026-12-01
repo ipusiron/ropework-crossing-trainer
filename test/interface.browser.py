@@ -560,6 +560,8 @@ def run(args):
                             page.locator('#reference').click()
                             check_handcuff(page,key,check)
                             page.locator('#reference').click()
+                            check_viewer_arrow(page,key,check)
+                            page.locator('#reference').click()
                         if width in (320, 390, 600, 900, 1280):
                             check_numbers_turned(page,key,check)
                             check_labels_turned(page,key,check)
@@ -970,6 +972,37 @@ def check_handcuff(page,key,check):
               [False,'bowline',before,False])
     finally:
         reader.close()
+
+
+# Seen from the right, the arrow at the bottom points to where a viewer at the
+# front stands. Its words never lie on the arrow's line or head, for any knot.
+VIEWER_CLEAR = r"""() => {
+  const stage = document.querySelector('#panel-steps .knot-stage');
+  const shown = node => node && node.getAttribute('display') !== 'none' && node.getBoundingClientRect().width > 0;
+  // The stage holds more than one drawing; take the marks that are displayed.
+  const pick = selector => [...stage.querySelectorAll(selector)].find(shown);
+  const line = pick('.viewer-line'), head = pick('.view-arrow'), text = pick('text[data-label-key="labelFrontViewer"]');
+  if (!shown(line) || !shown(head) || !shown(text)) return 'not shown';
+  const t = text.getBoundingClientRect();
+  return [line, head].filter(node => { const r = node.getBoundingClientRect();
+    return r.right > t.left && r.left < t.right && r.bottom > t.top - .5 && r.top < t.bottom + .5; })
+    .map(node => node.getAttribute('class'));
+}"""
+
+
+def check_viewer_arrow(page,key,check):
+    page.locator('#steps').click()
+    page.wait_for_timeout(60)
+    for knot in ['bowline','reef','handcuff']:
+        page.locator(f'#knot-choice [data-knot="{knot}"]').click()
+        page.wait_for_timeout(120)
+        page.locator('#panel-steps [data-preset="right"]').click()
+        page.wait_for_timeout(500)
+        check(key+f'/viewer-arrow/{knot}',page.evaluate(VIEWER_CLEAR),[])
+        page.locator('#panel-steps [data-preset="front"]').click()
+        page.wait_for_timeout(400)
+    page.locator('#knot-choice [data-knot="bowline"]').click()
+    page.wait_for_timeout(120)
 
 
 def check_pick_heights(page,key,check):
