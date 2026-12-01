@@ -80,6 +80,9 @@ When two moves undo the line, you can watch, move by move, which crossings disap
 
 Reference card 20, “Mark, reveal, and block: three ways to protect”, sets shimenawa, seals and locks side by side as three ways to protect: marking a boundary, revealing that something was opened, and blocking it from being opened.
 Cards 13, “Decide what to check, then check it”, and 14, “A knot that was not finished”, take up the same habit for knots: decide what to check instead of trusting how the knot looks.
+In the Compare tab, the description of the thief knot tells the legend that a thief who retied a bag with a square knot was found out.
+It notes that The Ashley Book of Knots (ABoK) #1207 gives this as a legend, and that its author says he has never recognized the knot in practical use.
+It shows that a check of over and under alone misses the retying, and links to Day061 Seal Tamper Lab, which is about tamper-evident seals.
 
 ![Reference card 20: the three figures for mark (shimenawa), reveal (broken seal) and block (lock)](img/readme-unique-4-en.png)
 
@@ -92,7 +95,7 @@ Cards 13, “Decide what to check, then check it”, and 14, “A knot that was 
 - Compare (bowline): the standard bowline is set beside the cowboy bowline or the form with the small loop twisted the other way, and the crossings whose over and under differ are circled with a dashed line. Under the other form’s diagram, the order in which its crossings form when tied is shown.
 - Knot: use “Knot” under the tabs to choose the bowline, the square knot, or the handcuff knot. The choice applies to both the Steps and Compare tabs and stays in the address (`?knot=reef` for the square knot, `?knot=handcuff` for the handcuff knot).
 - Steps (square knot): the two ends of one cord bind a parcel, in the order preparation, first half knot, second half knot, tighten. The tip of end A has stripes and the tip of end B has dots.
-- Compare (square knot): the square knot is shown beside the granny knot and the thief knot. How to tie those two is not shown.
+- Compare (square knot): the square knot is shown beside the granny knot and the thief knot. How to tie those two is not shown. That the granny knot can slip is backed by the English Wikipedia and ABoK #1405 (p.258). The description of the thief knot carries the legend from ABoK #1207 (p.221) and a link to the related tool Day061 Seal Tamper Lab.
 - About this knot (square knot): its true purpose is binding; on using it to join two ropes, the sources differ, and both are given as they are written.
 - Steps (handcuff knot): two identical loops are made in the middle of one rope, overlapped, and each pulled through the other; the loops then go on two posts side by side and are drawn up. It is tied on the posts in the diagram, not on people. Six steps follow the preparation, and the crossings grow 0, 1, 2, 4, 8, 8, 8. The tip of the left end has stripes and the tip of the right end has dots. The posts appear from step 5, and choosing this knot turns “Show post” on.
 - Caution (handcuff knot): this knot has no lock; loosen the ends and it comes off. It is not suitable as a restraint. Do not tie it on people or animals. While this knot is chosen, the caution always stays above its steps.
@@ -224,7 +227,7 @@ Within each section, cards are listed in number order.
 ### Ways of using this tool in particular
 
 - Turn checking a knot into a fixed list of places to look: for the bowline, check 8 crossings from the standing part and 6 from the working end, 14 in all (over, under, under, over, over, under, under, over / under, over, under, over, over, under), in order. It is practice in inspecting a knot as 14 places to compare, not by how it looks.
-- Ask whether a checklist is complete, with the thief knot: every one of its six crossings has the same over and under as the square knot; only the standing part and the tip of end A trade places. The diagram shows that a check of over and under alone misses this difference.
+- Ask whether a checklist is complete, with the thief knot: every one of its six crossings has the same over and under as the square knot; only the standing part and the tip of end A trade places. The diagram shows that a check of over and under alone misses this difference. The Compare tab also tells the legend that a bag opened and retied with a square knot was found out.
 - Show with numbers how one difference changes what a knot does: the granny knot has crossings 4 to 6 reversed compared with the square knot. In Freehand, the overhand knot has determinant 3, and swapping any one of its crossings changes the result to “It comes undone”. It makes an opening for talking about how one small setting can undo a protection.
 - Think about protection that reveals opening, through knots: card 20 reads the knot for tea jars, which only the person who tied it could tie again, as the same “reveal” protection as a seal. Together with Day061 Seal Tamper Lab, which is about tamper-evident seals, it helps you learn how tampering is detected.
 - See what a lock does, with a knot that has none: the handcuff knot makes two loops in a form with eight crossings, but it has no lock, so it comes off when the ends are loosened. With card 27, “From rope to handcuffs”, you can read why restraints became locks.
