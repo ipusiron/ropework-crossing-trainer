@@ -51,6 +51,24 @@
     host.replaceChildren();
     sentences.forEach(sentence => text(el('p', '', host), sentence));
   }
+  // A bulleted list, each item one line, with a second level under some of
+  // them, and sentences after the list.
+  function bulletList(host, items, notes) {
+    const signature = JSON.stringify([items, notes]);
+    if (host.dataset.sentences === signature) return;
+    host.dataset.sentences = signature;
+    host.replaceChildren();
+    const list = el('ul', 'about-list', host);
+    items.forEach(item => {
+      const row = el('li', '', list);
+      text(el('span', '', row), typeof item === 'string' ? item : item.text);
+      if (item.items) {
+        const inner = el('ul', '', row);
+        item.items.forEach(child => text(el('li', '', inner), child));
+      }
+    });
+    notes.forEach(sentence => text(el('p', 'about-note', host), sentence));
+  }
   function disable(node, value) { node.setAttribute('aria-disabled', String(Boolean(value))); }
   function actionIcon(node, kind, key, after = false) {
     bindings.delete(node);
@@ -761,7 +779,10 @@
     lang = I.lang;
     bindings.forEach(({ key, values }, node) => text(node, M.t(key, values, lang)));
     words(document.getElementById('theme'), document.documentElement.dataset.theme === 'dark' ? 'themeLight' : 'themeDark');
-    aboutSections.forEach(({ name, body }) => paragraphs(body, M.t(knot.about[name], {}, lang)));
+    aboutSections.forEach(({ name, body }) => {
+      const key = knot.about[name];
+      bulletList(body, M.t(key, {}, lang), M.has(key + 'Note') ? M.t(key + 'Note', {}, lang) : []);
+    });
     const full = frameAt(4);
     infoMeasures.forEach((measure, step) => {
       words(measure.title, step ? 'stepNumber' : 'ready', { n: step });

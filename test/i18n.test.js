@@ -348,6 +348,30 @@ test('使わない呼び名を含まず、画面用の説明は1文ずつ保存�
   }
 });
 
+test('「この結びについて」は日英で同じ段の箇条書きで、項目は句点なしに語の途中で切れない', () => {
+  const shape = list => list.map(item => typeof item === 'string' ? 0 : item.items.length);
+  assert.deepEqual(shape(M.ja.bowlineFeatures), [0, 0, 0, 0, 3, 3]);
+  for (const key of ['bowlineFeatures', 'bowlineCautions', 'bowlineUses']) {
+    assert.deepEqual(shape(M.ja[key]), shape(M.en[key]), key);
+    for (const lang of M.LANGS) for (const item of M[lang][key]) {
+      for (const line of typeof item === 'string' ? [item] : [item.text, ...item.items]) {
+        assert.ok(line.trim(), key);
+        if (lang === 'ja') {
+          assert.doesNotMatch(line, /。/, line);
+          for (const word of I.WHOLE_WORDS) if (line.includes(word)) protectWord(line, word);
+        } else {
+          assert.doesNotMatch(line, /\.$/, line);
+          assert.match(line, /^[A-Z]/, line);
+        }
+      }
+    }
+  }
+  assert.ok(M.ja.bowlineCautionsNote.every(sentence => sentence.endsWith('。')));
+  assert.ok(M.en.bowlineCautionsNote.every(sentence => sentence.endsWith('.')));
+  for (const word of ['羽根田治', 'アウトドア・ロープワーク', 'スリップト・ボーライン', 'ランニング・ボーライン', '変形ボーライン',
+    '引き解けもやい', 'なわもやい', '信頼性', '吊り下げる']) assert.ok(I.WHOLE_WORDS.includes(word), word);
+});
+
 test('日英の残りは言語ボタンと固有名のみに限る', () => {
   const enAllowed = new Set(['languageButton']);
   const jaAllowed = new Set(['title', 'languageButton', 'githubLink',

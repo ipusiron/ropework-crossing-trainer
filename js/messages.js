@@ -42,46 +42,50 @@
     aboutCautions: ['注意点', 'Cautions'],
     aboutUses: ['活用場面', 'Where it is used'],
     aboutReference: ['くわしくは座学で読む', 'Read more in Reference'],
+    // Bulleted lists. An item is a line, or { text, items } for a line with a
+    // second level under it. Lines in a list end without a full stop.
     bowlineFeatures: [[
-      'ロープの先に、引いても締まらないループを作る結びです。',
-      '力がかかっても、ループの大きさは変わりません。', '力を抜けば、ほどきやすい結びです。',
-      '日本の本では「結びの王様」（キング・オブ・ノット）と呼ばれることがあります。',
-      '本がその特徴として挙げているのは、結ぶのも解くのも簡単、信頼性が高い、用途が広い、の3つです（羽根田治『アウトドア・ロープワーク』P15・P16）。',
-      '同じ本には、もやい結びの仲間として、次の3つが紹介されています。',
-      '引き解けもやい（スリップト・ボーライン）は、末端を引っ張るだけで解ける形です（P28）。',
-      'なわもやい（ランニング・ボーライン）は、輪の大きさが自由に変わる結びで、ものを吊り下げるときに使われます（P34）。',
-      '変形ボーラインは、ハーネスに結ぶとき、末端の処理を要らなくした結び方です（P30）。',
-      'このツールでは、仲間の結びの結び方は書きません。'
+      'ロープの先に、引いても締まらないループを作る',
+      '力がかかっても、ループの大きさは変わらない',
+      '力を抜けば、ほどきやすい',
+      '日本の本では「結びの王様」（キング・オブ・ノット）と呼ばれることがある',
+      { text: '本が挙げる長所（羽根田治『アウトドア・ロープワーク』P15・P16）',
+        items: ['結ぶのも解くのも簡単', '信頼性が高い', '用途が広い'] },
+      { text: '同じ本が紹介するもやい結びの仲間（結び方はこのツールでは書かない）',
+        items: ['引き解けもやい（スリップト・ボーライン）：末端を引っ張るだけで解ける（P28）',
+          'なわもやい（ランニング・ボーライン）：輪の大きさが自由に変わり、ものを吊り下げるときに使う（P34）',
+          '変形ボーライン：ハーネスに結ぶとき、末端の処理が要らない（P30）'] }
     ], [
-      'A bowline makes a fixed loop at the end of a rope.',
-      'The loop keeps its size under load.', 'The knot is easy to untie after the load is removed.',
-      'Japanese books sometimes call it the “king of knots.”',
-      'Osamu Haneda, Outdoor Ropework (1990), lists three strengths on p.15–16: easy to tie and untie, reliable, and widely useful.',
-      'The same book introduces three relatives of the bowline.',
-      'The slipped bowline comes undone with just a pull on the end (p.28).',
-      'The running bowline makes a loop whose size changes freely, and is used to hang things up (p.34).',
-      'A modified bowline, used when tying into a harness, needs no separate finish for the end (p.30).',
-      'This tool does not show how to tie these relatives.'
+      'Makes a loop at the end of a rope that does not tighten when pulled',
+      'The loop keeps its size under load',
+      'Easy to untie once the load is off',
+      'Japanese books sometimes call it the “king of knots”',
+      { text: 'Strengths a book lists (Osamu Haneda, Outdoor Ropework, 1990, p.15–16)',
+        items: ['Easy to tie and untie', 'Reliable', 'Widely useful'] },
+      { text: 'Relatives of the bowline in the same book (this tool does not show how to tie them)',
+        items: ['Slipped bowline: comes undone with just a pull on the end (p.28)',
+          'Running bowline: the loop changes size freely, and it is used to hang things up (p.34)',
+          'Modified bowline: needs no separate finish for the end when tying into a harness (p.30)'] }
     ]],
     bowlineCautions: [[
-      '力がかかっていないときや、力が繰り返しかかるときに、ゆるむことがあります。',
-      '固定端が強く引かれているあいだは、結ぶこともほどくこともできません。',
-      'よく似た別の形があります。', '結んだあとは、「見比べる」タブで形を比べてください。',
-      'このページは、結びの形を学ぶためのものです。', '人の体や荷物を支える場面での安全は保証しません。'
+      '力がかかっていないときや、力が繰り返しかかるときに、ゆるむことがある',
+      '固定端が強く引かれているあいだは、結ぶこともほどくこともできない',
+      'よく似た別の形があるので、結んだあとは「見比べる」タブで形を比べる'
     ], [
-      'The knot can loosen when unloaded or repeatedly loaded.',
-      'It cannot be tied or untied while the standing part is under strong tension.',
-      'Some other forms look very similar.', 'After tying, compare the shape in the Compare tab.',
-      'This page is for learning knot shapes.', 'It does not guarantee safety when supporting people or loads.'
+      'Can loosen when unloaded or repeatedly loaded',
+      'Cannot be tied or untied while the standing part is under strong tension',
+      'Some other forms look very similar, so compare the shape in the Compare tab after tying'
     ]],
+    bowlineCautionsNote: [['このページは、結びの形を学ぶためのものです。', '人の体や荷物を支える場面での安全は保証しません。'],
+      ['This page is for learning knot shapes.', 'It does not guarantee safety when supporting people or loads.']],
     bowlineUses: [[
-      '船をつなぐロープの先を、杭や輪にかけるときに使います。',
-      'ロープの先に作ったループを物に引っかけたり、木や柱に結び付けたりするときに使います。',
-      '日本と米国の防災の資料でも、覚えておく結びとして挙げられています。'
+      '船をつなぐロープの先を、杭や輪にかける',
+      'ロープの先に作ったループを物に引っかける、木や柱に結び付ける',
+      '日本と米国の防災の資料でも、覚えておく結びとして挙げられている'
     ], [
-      'It is used to put the end of a mooring rope over a post or through a ring.',
-      'The loop can be placed around an object or used to attach a rope to a tree or post.',
-      'Preparedness materials in Japan and the United States also list it as a knot to learn.'
+      'Putting the end of a mooring rope over a post or through a ring',
+      'Placing the loop around an object, or tying the rope to a tree or post',
+      'Listed as a knot to learn in preparedness materials in Japan and the United States'
     ]],
     disabledNumbers: ['締め終えた形では、番号を出しません。', 'Numbers are hidden in the tightened form.'],
     disabledFallbackNumbers: ['締める前の形を使う表示では、番号を出しません。', 'Numbers are hidden when the open form is used for this step.'],
