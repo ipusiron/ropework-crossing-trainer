@@ -209,3 +209,10 @@ test('生まれたばかりの小さい輪は、手順1も手順2も同じ大き
     }
   }
 });
+
+test('注意の箱の文は変えず、箱の中の2行目に「錠」の言いかえを小さな1文で置く', () => {
+  const app = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'app.js'), 'utf8');
+  assert.equal(M.ja.handcuffCautionNote, '錠は、締めた輪がゆるまないように止めておく仕組みのことです。');
+  assert.match(app, /caution: 'handcuffCaution', cautionNote: 'handcuffCautionNote'/);
+  assert.match(app, /const cautionNote = el\('p', 'knot-caution-note', caution\);/);
+});

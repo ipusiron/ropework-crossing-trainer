@@ -914,14 +914,14 @@ def check_handcuff(page,key,check):
               ['handcuff','8','OUOOUOOUOUUOUUOU',16])
         caution = """() => { const box = document.getElementById('knot-caution'), tools = document.querySelector('.step-tools');
           const a = box.getBoundingClientRect(), b = tools.getBoundingClientRect();
-          return [!box.hidden && a.height > 0, box.querySelectorAll('p').length, a.bottom <= b.top + 0.5]; }"""
+          return [!box.hidden && a.height > 0, [box.querySelectorAll(':scope > div > p').length, !box.querySelector('.knot-caution-note').hidden], a.bottom <= b.top + 0.5]; }"""
         page.locator('#step-first').click()
         page.wait_for_timeout(60)
         counts, posts = [], []
         for step in range(8):
             counts.append(int(stage.get_attribute('data-crossings')))
             posts.append(page.locator('#panel-steps .flat-post:visible').count())
-            check(key+f'/handcuff/caution/{step}',page.evaluate(caution),[True,4,True])
+            check(key+f'/handcuff/caution/{step}',page.evaluate(caution),[True,[4,True],True])
             check(key+f'/handcuff/steps-clear/{step}',page.evaluate(STEPS_CLEAR,'#panel-steps'),[])
             issues = page.evaluate(MEASURE)
             report_layouts.append({'case':key+f'/handcuff/steps/{step}','issues':issues})

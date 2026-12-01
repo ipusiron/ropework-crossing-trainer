@@ -765,6 +765,8 @@
     ]],
     handcuffCaution: [['この結びには錠がありません。', '端をゆるめれば外れます。', '拘束の道具には適しません。', '人や動物には結ばないでください。'],
       ['This knot has no lock.', 'Loosen the ends and it comes off.', 'It is not suitable as a restraint.', 'Do not tie it on people or animals.']],
+    handcuffCautionNote: ['錠は、締めた輪がゆるまないように止めておく仕組みのことです。',
+      'A lock is something that holds the tightened loops so they cannot loosen.'],
     compareNone: [['ハンドカフノットには、見比べる形がありません。', 'タブの下の「結び」で、もやい結びか本結びを選ぶと、よく似た別の形と見比べられます。'],
       ['The handcuff knot has no forms to compare here.',
         'Choose the bowline or the square knot under “Knot” below the tabs to compare it with look-alike forms.']],

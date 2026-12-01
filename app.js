@@ -28,7 +28,7 @@
     // Tied in the middle of one rope and put on two posts; nothing to compare it with.
     handcuff: { name: 'knotHandcuff', standard: 'knotHandcuff', ready: 'handcuffReady', stepNumber: 'handcuffStepNumber',
       guide: 'handcuffGuideInitial', shapes: [], shapeKeys: {}, compareAbout: () => [], order: false, hold: false,
-      overs: [1, 2, 3, 4, 5, 6], post: 'labelPost', statusPost: 'statusPosts', postOn: true, caution: 'handcuffCaution',
+      overs: [1, 2, 3, 4, 5, 6], post: 'labelPost', statusPost: 'statusPosts', postOn: true, caution: 'handcuffCaution', cautionNote: 'handcuffCautionNote',
       reading: ['handcuffRead1', 'sequenceRead2', 'sequenceRead3', 'tileLegend'],
       groups: [{ rope: 'main', key: 'handcuffGroupLeft', size: 8, to: 22 },
         { rope: 'main', key: 'handcuffGroupRight', size: 8, from: 22 }],
@@ -416,6 +416,9 @@
   const caution = el('div', 'knot-caution', stepsPanel);
   caution.id = 'knot-caution';
   caution.setAttribute('role', 'note');
+  const cautionText = el('div', '', caution);
+  // A word of the caution is said in plain words right under it, in smaller type.
+  const cautionNote = el('p', 'knot-caution-note', caution);
   const about = el('details', 'knot-about', stepsPanel);
   about.id = 'knot-about';
   const aboutSummary = el('summary', '', about);
@@ -1061,7 +1064,9 @@
     aboutEnd.hidden = !closing.length;
     referenceLink.hidden = !knot.about.genre;
     caution.hidden = !ui().caution;
-    if (ui().caution) paragraphs(caution, M.t(ui().caution, {}, lang));
+    if (ui().caution) paragraphs(cautionText, M.t(ui().caution, {}, lang));
+    cautionNote.hidden = !ui().cautionNote;
+    if (ui().cautionNote) text(cautionNote, M.t(ui().cautionNote, {}, lang));
     infoMeasures.forEach((measure, step) => {
       words(measure.title, step ? ui().stepNumber : ui().ready, { n: step });
       paragraphs(measure.copy, stepLines(step));
