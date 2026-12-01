@@ -1,14 +1,40 @@
-# Ropework Crossing Trainer
+English · [日本語](README.md)
 
-[日本語](README.md)
+# Ropework Crossing Trainer - Follow each crossing step by step, and tell look-alike knots apart
 
-Follow each crossing of a knot step by step, and tell look-alike knots apart.
+[![GitHub stars](https://img.shields.io/github/stars/ipusiron/ropework-crossing-trainer?style=social)](https://github.com/ipusiron/ropework-crossing-trainer/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/ipusiron/ropework-crossing-trainer?style=social)](https://github.com/ipusiron/ropework-crossing-trainer/forks)
+[![Last commit](https://img.shields.io/github/last-commit/ipusiron/ropework-crossing-trainer)](https://github.com/ipusiron/ropework-crossing-trainer/commits)
+[![License](https://img.shields.io/github/license/ipusiron/ropework-crossing-trainer)](LICENSE)
+[![GitHub Pages](https://img.shields.io/badge/demo-GitHub%20Pages-blue?logo=github)](https://ipusiron.github.io/ropework-crossing-trainer/)
+
+**Day131 - 200 Security Tools with Generative AI**
+
+Ropework Crossing Trainer numbers the places where a rope crosses itself (crossings) and follows, step by step, which rope passes over at each. You tie the bowline, the square knot and the handcuff knot step by step, and check whether a knot is tied by its order of over and under at the crossings, not by how the shape looks. Set beside look-alike knots, the differences show crossing by crossing.
+
+It has four tabs: Steps, Compare, Freehand and Reference. Everything is calculated in the page, and nothing is sent anywhere.
 
 This page is for learning knot shapes.
 It does not guarantee safety when supporting people or loads.
 Before practical use, take training and have an experienced person check your knot.
 
-## What sets this tool apart
+## 🌐 Demo
+
+👉 **[https://ipusiron.github.io/ropework-crossing-trainer/](https://ipusiron.github.io/ropework-crossing-trainer/)**
+
+You can try it directly in the browser. There is nothing to build or install. It also works when you download the repository and open `index.html` (with `file://`).
+
+The three buttons in the heading switch the language (“日本語” on the English page, “EN” on the Japanese page), switch between light and dark, and open the help. The help lists what you can do here, how to read the diagrams, how to rotate them, the sources and related tools. The chosen knot stays in the address (`?knot=reef` for the square knot, `?knot=handcuff` for the handcuff knot).
+
+## 📸 Screenshots
+
+These are the English screens in light mode. Use the “Dark” button in the heading for dark mode, and “日本語” for the Japanese screen. The Japanese screenshots are in [README.md](README.md).
+
+![The Steps tab right after opening](assets/en/screenshot.png)
+
+> *The Steps tab right after opening: step 4 of the bowline, the loose form before tightening, with crossings 1 to 7 and the over-and-under tiles in the order the rope is followed*
+
+## 💡 What sets this tool apart
 
 ### Checking crossing by crossing
 
@@ -19,10 +45,20 @@ For the handcuff knot, the rope is followed from the left end to the right end: 
 
 ![Step 4 of the Steps tab: the diagram with crossings 1 to 7 and the over-and-under tiles in the order the rope is followed](img/readme-unique-1-en.png)
 
+### Over and under, set from a real rope
+
+The sources consulted do not give the over and under at the crossings of the handcuff knot.
+So the knot was tied in a real rope, pulled through, and photographed from straight above, and the over and under at each crossing was set from that photo.
+The crossings in the photo carry the same numbers as in the diagram.
+Comparing the photo on the left with the diagram (step 4) on the right, you can check that crossings 1 to 8 have the same numbers and the same rope passing over in both.
+
+![A photo of the handcuff knot tied in a real rope, and the diagram of step 4 in the tool, both with crossings numbered 1 to 8](img/readme-handcuff-photo-en.jpg)
+
 ### Look-alikes side by side
 
 The standard bowline and the cowboy bowline, which looks very like it, are shown side by side with the same numbers at the same places.
 You can see, crossing by crossing, that every crossing has the same over and under, while the order in which the crossings form when tying (1→7→6→5→4→3→2) and the side the tail comes out differ.
+The tip of each tail is circled with a dashed line and marked “Tail position differs”.
 
 ![The Compare tab with the standard bowline and the cowboy bowline side by side](img/readme-unique-2-en.png)
 
@@ -47,8 +83,13 @@ Cards 13, “Decide what to check, then check it”, and 14, “A knot that was 
 
 ![Reference card 20: the three figures for mark (shimenawa), reveal (broken seal) and block (lock)](img/readme-unique-4-en.png)
 
-## Features
+## ✨ Features
 
+- Steps (bowline): go from the preparation to tightening one move at a time; for each step, the lines above the diagram and the tiles show the crossings it passes and their over and under. The page opens on the loose form before tightening (step 4). “Start” goes back to the form before tying, and “Play through” runs to the end.
+- Over-and-under tiles: the crossing numbers with “Over” or “Under”, in the order the rope is followed from one end. Press a tile to highlight that crossing in the diagram.
+- Rotate: turn the diagram through 360 degrees to check the overlaps from the back, the right and above at a slant. “Separate overlaps” widens the gaps at angles where the ropes look stacked.
+- Display: switch the style (Illustration or Realistic), the post and the crossing numbers. The settings stay when you change the angle, the step or the tab.
+- Compare (bowline): the standard bowline is set beside the cowboy bowline or the form with the small loop twisted the other way, and the crossings whose over and under differ are circled with a dashed line. Under the other form’s diagram, the order in which its crossings form when tied is shown.
 - Knot: use “Knot” under the tabs to choose the bowline, the square knot, or the handcuff knot. The choice applies to both the Steps and Compare tabs and stays in the address (`?knot=reef` for the square knot, `?knot=handcuff` for the handcuff knot).
 - Steps (square knot): the two ends of one cord bind a parcel, in the order preparation, first half knot, second half knot, tighten. The tip of end A has stripes and the tip of end B has dots.
 - Compare (square knot): the square knot is shown beside the granny knot and the thief knot. How to tie those two is not shown.
@@ -61,8 +102,11 @@ Cards 13, “Decide what to check, then check it”, and 14, “A knot that was 
 - Freehand: when two moves undo the line, “Step by step” shows, move by move on the drawn line, which crossings disappear and which stretches move.
 - Freehand: when the line can be three-colored, “Paint in three colors”, right under the reason, shows it colored in three colors.
 - Freehand: when the tool cannot decide, the reason says what happened, why that stops the check, and what to do.
+- Reference: 27 cards in seven sections (Getting started, Reading the diagrams, About the bowline, Knot theory and the Freehand check, Checking and preparedness, Locks and seals, Knot trivia), each opened by pressing its heading.
+- When half or more of a changed diagram is off the screen, the page scrolls just enough to bring it back; while more than half of it shows, the page does not move.
+- Japanese and English screens, light and dark, usable from 320 px wide, and the reduced-motion setting is respected
 
-## Using Freehand
+## 📖 Using Freehand
 
 The Freehand tab checks, for one line, whether a knot remains when both ends are pulled.
 Load a line with an “Examples” button, or draw one by tracing the frame with a finger or mouse.
@@ -139,7 +183,7 @@ When the “Start” is closed in, it cannot be extended, so press “Clear all�
 
 ![Step 7: the “End” is closed in and the tool cannot decide](img/readme-freehand-5-en.png)
 
-## Reference cards
+## 📚 Reference cards
 
 Cards are numbered in one series, the same numbers as on the page.
 There are gaps in the numbering.
@@ -175,9 +219,136 @@ Within each section, cards are listed in number order.
 | 32 | Knot trivia | The Inka Empire kept its accounts in knots |
 | 36 | Knot trivia | Okinawan warazan: straw knots that recorded taxes |
 
-## License
+## 🎯 Use cases
 
-The code is released under the MIT License ([LICENSE](LICENSE)).
+### Ways of using this tool in particular
+
+- Turn checking a knot into a fixed list of places to look: for the bowline, check 8 crossings from the standing part and 6 from the working end, 14 in all (over, under, under, over, over, under, under, over / under, over, under, over, over, under), in order. It is practice in inspecting a knot as 14 places to compare, not by how it looks.
+- Ask whether a checklist is complete, with the thief knot: every one of its six crossings has the same over and under as the square knot; only the standing part and the tip of end A trade places. The diagram shows that a check of over and under alone misses this difference.
+- Show with numbers how one difference changes what a knot does: the granny knot has crossings 4 to 6 reversed compared with the square knot. In Freehand, the overhand knot has determinant 3, and swapping any one of its crossings changes the result to “It comes undone”. It makes an opening for talking about how one small setting can undo a protection.
+- Think about protection that reveals opening, through knots: card 20 reads the knot for tea jars, which only the person who tied it could tie again, as the same “reveal” protection as a seal. Together with Day061 Seal Tamper Lab, which is about tamper-evident seals, it helps you learn how tampering is detected.
+- See what a lock does, with a knot that has none: the handcuff knot makes two loops in a form with eight crossings, but it has no lock, so it comes off when the ends are loosened. With card 27, “From rope to handcuffs”, you can read why restraints became locks.
+
+### Other uses
+
+- Before a camping trip or a disaster drill, go through the bowline and the square knot one step at a time, then tie them in a real rope on the day.
+- Check with “Back” under “View” how a knot looks when you face the person teaching you.
+- In a knot theory class, check the determinants (3 and 5) and three-coloring of the trefoil and the figure-eight knot on a drawn line.
+- Read the incident on card 14 and discuss, in training, how to check by eye and by hand that a knot is finished.
+
+### Limits
+
+- This tool is for learning knot shapes. It cannot be used as a final check that a real knot is tied correctly.
+- Only three knots are tied step by step: the bowline, the square knot and the handcuff knot. Other knots are only named in Reference.
+- The diagrams are shapes for showing over and under at the crossings. They do not show how tight a real knot is, friction, or a short tail pulling out.
+- The Freehand check assumes that both ends of the line are pulled far away. It does not decide when an end lies inside a region closed in by the line.
+
+## 🔬 Technical notes
+
+- The core (`js/knot-core.js`) does not touch the DOM. From the knot data (`js/knots.js`) it builds the form at each step and works out the position and over and under of each crossing, the order of over and under along the rope, the differences between two compared forms, the order in which crossings form when tying, and the reading and writing of the address. The tests call it directly.
+- Crossing numbers belong to places. In the diagram of another form in Compare, the standard form’s numbers are put at the same places, so they may not follow the order in which that form is tied. That order is shown in the “Tying order” line under the diagram.
+- The Illustration diagrams (`js/diagram.js`) are drawn in SVG, with a gap in the rope that passes under. The rotated and Realistic diagrams (`js/tube.js`) are drawn with WebGL, where depth decides which rope is in front. When WebGL is not available, only the front and back views are shown.
+- The Freehand core (`js/freehand-core.js`) finds the crossings of the drawn points, swaps over and under, and goes through the five tests of the check in order (can the crossings be counted, which line passes over, where the endpoints are, two moves, the determinant). The determinant comes from a table with one row for each crossing and one column for each piece of the line. When the line can be three-colored, it also returns the coloring.
+- Japanese text is put on the screen in phrases so that no word is broken across lines (`js/i18n.js`).
+
+## 🔒 Security
+
+- Everything is calculated in the page, and there is no code that talks to the outside (no fetch). The CSP also sets `connect-src 'none'`.
+- The CSP starts from `default-src 'none'` and allows scripts and styles only from files in the same place. There are no inline scripts, styles or event handlers.
+- Text goes on the screen only through `textContent` and building elements, never interpreted as HTML.
+- Only the language and the light or dark choice are saved (localStorage).
+- External links on the page (GitHub, related tools, sources) open in a new tab with `target="_blank" rel="noopener noreferrer"`.
+
+## 🔗 References
+
+- Clifford W. Ashley, The Ashley Book of Knots (bowline #1010, cowboy bowline #1034½, square knot #1204, handcuff knot #1140)
+- Animated Knots, “Bowline” (photos of the tying steps)
+- Wikimedia Commons (the paths of the standard and cowboy bowlines, and the photos in Reference)
+- Tadashi Seki, Rope Knots (Scout Library), Scout Association of Japan (Japanese book; English title translated here)
+- Osamu Haneda, Outdoor Ropework (Japanese book; English title translated here)
+- The sources of each reference card are listed under “Sources” below the card on the page.
+- Related tools: [Seal Tamper Lab](https://ipusiron.github.io/seal-tamper-lab/), [Physical Key Ledger](https://ipusiron.github.io/physical-key-ledger/), [DialSafe Simulator](https://ipusiron.github.io/dialsafe-simulator/), [Ops Loadout](https://ipusiron.github.io/ops-loadout/), [PatternLock Security Trainer](https://ipusiron.github.io/patternlock-security-trainer/)
+
+## 🧪 Tests
+
+```bash
+npm test
+```
+
+- Runs on Node.js 22 or later, with no dependencies. GitHub Actions checks the syntax and runs `npm test` on every push and pull request.
+- The tests check the core (number and over and under of crossings, how the crossings grow step by step, the differences of compared forms, the tying order, the address), the Freehand check (crossings, swapping, undo, determinant, three-coloring), the square knot and handcuff knot data, the Japanese and English dictionaries, the rules for the wording, the structure and CSP of index.html, color contrast, US spelling in the English text, and line length.
+- The screen checks (`test/interface.browser.py`) and the startup checks (`test/startup.browser.py`) drive browsers with Playwright for Python (Chromium, Firefox and WebKit for the screen checks, Chromium and WebKit for the startup checks). They are not part of CI.
+
+## 📁 Directory structure
+
+```text
+ropework-crossing-trainer/         # repository root
+|-- .gitattributes                 # keeps line endings as LF
+|-- .gitignore                     # leaves out Python cache files
+|-- .github/                       # GitHub settings
+|   `-- workflows/                 # automatic tests
+|       `-- test.yml               # syntax check and npm test (Node 22) on every push and pull_request
+|-- LICENSE                        # MIT
+|-- README.md                      # Japanese description (the only one with YAML)
+|-- README.en.md                   # English description (same sections as README.md)
+|-- index.html                     # page (CSP, OGP, four tabs, help)
+|-- style.css                      # look, light and dark colors, layout on narrow screens
+|-- theme-init.js                  # sets light or dark before drawing
+|-- app.js                         # page logic (tabs, steps, compare, rotate, Freehand, Reference, help)
+|-- favicon.svg                    # tab icon
+|-- package.json                   # npm test (no dependencies)
+|-- js/                            # core, diagrams and wording
+|   |-- knot-core.js               # core (forms, crossings, order of over and under, differences, address; UMD, no DOM)
+|   |-- knots.js                   # knot data (bowline, square knot, handcuff knot)
+|   |-- freehand-core.js           # Freehand core (crossings, check, determinant, three-coloring)
+|   |-- diagram.js                 # Illustration diagrams in SVG (numbers, labels, marks)
+|   |-- tube.js                    # Realistic and rotated diagrams in WebGL
+|   |-- messages.js                # Japanese and English dictionaries
+|   `-- i18n.js                    # language choice and line breaks between words
+|-- assets/                        # images for sharing and the README
+|   |-- screenshot.png             # the Steps tab right after opening (OGP and README)
+|   `-- en/                        # English screen
+|       `-- screenshot.png         # the Steps tab right after opening (English)
+|-- img/                           # photos for Reference and README images
+|   |-- card2-*.jpg                # card 2 photos (hitch, bend, loop knot)
+|   |-- card3-*.jpg                # card 3 photos (laid, braided, kernmantle)
+|   |-- card14-*.jpg               # card 14 photos (a bowline partly tied and finished)
+|   |-- card17-*.jpg               # card 17 photos (nylon, polyester, manila)
+|   |-- card18-damage.jpg          # card 18 photo (worn rope)
+|   |-- card19-paracord.jpg        # card 19 photo (paracord)
+|   |-- readme-unique-*-{ja,en}.png # screens for “What sets this tool apart”
+|   |-- readme-handcuff-photo-{ja,en}.jpg # photo of a real rope and the diagram of step 4
+|   `-- readme-freehand-*-{ja,en}.png # screens for examples 1 to 5 of “Using Freehand”
+`-- test/                          # automatic tests
+    |-- core.test.js               # forms, crossings, over and under, differences, tying order, address
+    |-- reef.test.js               # square knot, granny knot, thief knot
+    |-- handcuff.test.js           # handcuff knot
+    |-- freehand.test.js           # Freehand crossings, undo and check
+    |-- i18n.test.js               # dictionary keys, reference cards, words not used
+    |-- wording.test.js            # rules for the wording and display on the page
+    |-- rope-book.test.js          # sentences and sources added from a book
+    |-- rope-musubi.test.js        # sentences and sources added from Rope Knots
+    |-- restraint-card.test.js     # cards on locks and seals
+    |-- structure.test.js          # structure of index.html, CSP, no sending or storing
+    |-- contrast.test.js           # contrast of text, background and tiles
+    |-- spelling.test.js           # US spelling in the English text
+    |-- format.test.js             # longest line and statement breaks
+    |-- interface.browser.py       # screen checks (Playwright for Python; not in CI)
+    `-- startup.browser.py         # startup checks (Playwright for Python; not in CI)
+```
+
+## 💻 Requirements
+
+- Runs on HTML, CSS and plain JavaScript (UMD) alone. Nothing to build and no external libraries at run time.
+- Open `index.html` in a browser. It works the same when downloaded and opened with `file://` and on GitHub Pages.
+- The rotated and Realistic diagrams use WebGL. Without it, only the front and back views are shown.
+- The tests need Node.js 22 or later (`npm test`). The screen checks need Python and Playwright (Chromium, Firefox, WebKit).
+
+## 📄 License
+
+The source code is released under the MIT License ([LICENSE](LICENSE), Copyright (c) 2026 ipusiron). No external library is loaded at run time. The materials listed in the references remain under their own rights.
+
+The photo on the left of `img/readme-handcuff-photo-ja.jpg` and `img/readme-handcuff-photo-en.jpg` was taken for this repository, of a real rope tied for the purpose, and is under the MIT License like the code.
 
 The photos on reference cards 2, 3, 14, 17, 18 and 19 come from Wikimedia Commons and are resized to 800 px wide (not cropped or recolored).
 Each photo stays under its own license.
@@ -197,3 +368,16 @@ Each photo stays under its own license.
 | `img/card17-nylon.jpg` | Nylon rope | Angelsharum | [File:Nylon_Rope.JPG](https://commons.wikimedia.org/wiki/File:Nylon_Rope.JPG) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), resized |
 | `img/card17-polyester.jpg` | A polyester mooring rope | Bernard Spragg. NZ | [File:The_mooring_rope._(16291085142).jpg](https://commons.wikimedia.org/wiki/File:The_mooring_rope._(16291085142).jpg) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `img/card17-manila.jpg` | Manila rope | Ditlev Petersen | [File:Manilavarer.jpg](https://commons.wikimedia.org/wiki/File:Manilavarer.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), resized |
+
+## 🛠️ About this tool
+
+This tool was developed as part of the "200 Security Tools with Generative AI" project.
+The project creates and publishes a variety of security-related tools over 100 days, with the help of AI.
+
+For details of the project and the other tools, see the following page.
+
+🔗 [https://akademeia.info/?page_id=44607](https://akademeia.info/?page_id=44607)
+
+The list of tools and the starting points for learning are on [Hacking Lab Online](https://hackinglab.online/?lang=en).
+
+You can mark your progress with this tool on [its card at Hacking Lab Online](https://hackinglab.online/?lang=en#day131).
