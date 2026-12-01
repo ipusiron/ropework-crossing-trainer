@@ -103,6 +103,18 @@
     compareOther: ['別の形', 'Other form'],
     compareTitle: ['別の形：{name}', 'Other form: {name}'],
     compareChoice: ['比べる相手', 'Compare with'],
+    compareNumbers: [[
+      '別の形の図の番号は、標準のもやい結びの番号を同じ場所に付けたものです。',
+      'その形を結ぶときに交点ができる順とは違います。', '結ぶときの順は、別の形の図の下に出します。'
+    ], [
+      'The numbers on the other form are the standard bowline’s numbers, put at the same places.',
+      'They are not the order in which the crossings form when you tie that form.',
+      'That order is shown under the other form’s diagram.'
+    ]],
+    compareAlias: [['カウボーイ・ボーラインは、オランダ・ボウライン（英語 Dutch bowline、ABoK #1034½）とも呼ばれます。'],
+      ['The cowboy bowline is also called the Dutch bowline (ABoK #1034½).']],
+    compareOrder: ['結ぶ順：{order}', 'Tying order: {order}'],
+    compareOrderSame: ['結ぶ順：番号どおり', 'Tying order: the same as the numbers'],
     first: ['最初へ', 'Start'],
     previous: ['前へ', 'Back'],
     next: ['次へ', 'Next'],
@@ -573,13 +585,18 @@
       '「比べる相手」で、標準のもやい結びと比べる形を選びます。',
       '狭い画面では、図の上のボタンで標準と別の形を切り替えます。',
       '「交点を選ぶ」の番号を押すと、2つの図の同じ交点に印が付きます。',
-      '正面では、上下が違う交点にも印が付きます。', '交点を選び、横からも重なりを確かめてください。'
+      '正面では、上下が違う交点にも印が付きます。', '交点を選び、横からも重なりを確かめてください。',
+      '別の形の図の番号は、標準のもやい結びの番号を同じ場所に付けたものです。',
+      'その形を結ぶときに交点ができる順とは違います。', '結ぶときの順は、別の形の図の下に「結ぶ順」として出ます。'
     ], [
       'Use “Compare with” to choose a form to compare with the standard bowline.',
       'On a narrow screen, use the buttons above the diagram to switch between the standard and other form.',
       'Press a number under “Pick a crossing” to mark the same crossing in both diagrams.',
       'The front view also marks crossings whose over-and-under order differs.',
-      'Select a crossing and inspect its overlap from the side as well.'
+      'Select a crossing and inspect its overlap from the side as well.',
+      'The numbers on the other form are the standard bowline’s numbers, put at the same places.',
+      'They are not the order in which the crossings form when you tie that form.',
+      'That order appears under the other form’s diagram as “Tying order”.'
     ]],
     helpFreehandBody: [[
       '枠の中をなぞるか、マウスで押したまま動かすと、線を描けます。',

@@ -216,7 +216,7 @@ test('実辞書の全強調番号とラベルの値差し込みを日英で読�
     const values = { name: M.t('shapeCowboy', {}, lang), title: M.t('ref1Title', {}, lang),
       step: M.t('ready', {}, lang), view: M.t('viewFront', {}, lang), draw: M.t('drawIllust', {}, lang), n: 7,
       subject: M.t('crossingSubject1', {}, lang), object: M.t('crossingObject1', {}, lang),
-      det: 3, list: M.t('detailsMovePull', { a: 1, b: 2 }, lang), a: 1, b: 2, m: 3 };
+      det: 3, list: M.t('detailsMovePull', { a: 1, b: 2 }, lang), a: 1, b: 2, m: 3, order: '1→7→6→5→4→3→2' };
     for (const key of Object.keys(M[lang])) {
       for (const [, text] of leaves(M.t(key, values, lang))) assert.doesNotMatch(text, /\{[^}]+\}/, key);
     }

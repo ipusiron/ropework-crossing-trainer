@@ -319,6 +319,14 @@
     return { ...frame, lines, points: lines[0].points, crossings, sequences: sequences(lines, crossings) };
   }
 
+  // The numbers in the order the crossings form while tying: the rope is laid
+  // from the standing part to the tip of the working end, and a crossing
+  // forms when the rope reaches the later of its two passes.
+  function tyingOrder(frame) {
+    const formed = c => Math.max(c.a.u, c.b.u);
+    return frame.crossings.slice().sort((a, b) => formed(a) - formed(b)).map(c => c.number);
+  }
+
   function highlightRanges(frame, id) {
     const picked = frame.crossings.find(c => c.id === id || c.number === id);
     if (!picked) return [];
@@ -531,6 +539,6 @@
 
   return Object.freeze({ build, validate, sample, pointAt, atU, atLength, findCrossings, segmentHit, sequences, displayHeights,
     project, projectFrame, compareCrossings, mirror: frame => transformFrame(frame, false), back: frame => transformFrame(frame, true),
-    normalizeAngles, snapAngles, classifyView, nearSide, sortSegments, labelPositions, highlightRanges, tubeMesh, readUrl, distance,
+    normalizeAngles, snapAngles, classifyView, nearSide, sortSegments, labelPositions, highlightRanges, tyingOrder, tubeMesh, readUrl, distance,
     braidClosure, figureEightCurve, braidFigure });
 }));

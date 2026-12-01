@@ -416,6 +416,8 @@
     node.dataset.variant = shape;
     return node;
   });
+  // What the numbers on the other form mean, and the cowboy bowline's other name.
+  const compareAbout = el('div', 'compare-about panel-prose', compareChoice);
   const localTabs = el('div', 'compare-local-tabs', comparePanel);
   const localButtons = ['knotStandard', 'compareOther'].map((key, index) => {
     const node = button(localTabs, key, () => { localFigure = index; requestRender(); });
@@ -425,7 +427,11 @@
   const figures = el('div', 'compare-figures', comparePanel);
   const compareFigures = [0, 1].map(index => {
     const parent = el('div', 'compare-figure', figures), title = el('h2', 'figure-title', parent);
-    return { parent, title, stage: stage(parent, 'compare', index) };
+    const item = stage(parent, 'compare', index);
+    // Under the other form, the order its crossings form in when it is tied.
+    const order = el('p', 'compare-order', parent);
+    order.hidden = !index;
+    return { parent, title, stage: item, order };
   });
   const pickRow = el('div', 'pick-row', comparePanel);
   words(el('span', 'small-label', pickRow), 'pickTitle');
@@ -691,13 +697,20 @@
   function renderCompare() {
     variantButtons.forEach(node => node.setAttribute('aria-pressed', String(node.dataset.variant === variant)));
     localButtons.forEach((node, index) => node.setAttribute('aria-pressed', String(index === localFigure)));
-    compareFigures.forEach(({ parent, title, stage: item }, index) => {
+    paragraphs(compareAbout, [...M.t('compareAlias', {}, lang), ...M.t('compareNumbers', {}, lang)]);
+    compareFigures.forEach(({ parent, title, stage: item, order }, index) => {
       parent.classList.toggle('is-small-hidden', index !== localFigure);
       words(title, index ? 'compareTitle' : 'knotStandard', { name: M.t(variant === 'cowboy' ? 'shapeCowboy' : 'shapeReversed', {}, lang) });
       const shape = index ? variant : 'standard';
       parent.dataset.shape = shape;
       parent.dataset.differs = variant === 'reversed-loop' ? '1' : '0';
-      renderStage(item, frameAt(4, shape, states.compare.spread));
+      const frame = frameAt(4, shape, states.compare.spread);
+      renderStage(item, frame);
+      if (!index) return;
+      const numbers = C.tyingOrder(frame);
+      order.dataset.order = numbers.join(',');
+      text(order, numbers.every((number, at) => number === at + 1) ? M.t('compareOrderSame', {}, lang)
+        : M.t('compareOrder', { order: numbers.join('→') }, lang));
     });
     pickButtons.forEach((node, index) => {
       node.setAttribute('aria-label', M.t('pickLabel', { n: index + 1 }, lang));

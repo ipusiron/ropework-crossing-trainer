@@ -110,6 +110,18 @@ test('The bowline faces the way most sources draw it, and each crossing keeps it
     ['', 'UO', 'UOUOUO', 'OUOUOUOU', 'OUUOOUUOUOUOOU', 'OUUOOUUOUOUOOU']);
 });
 
+test('The tying order of each form is read from the data', () => {
+  assert.deepEqual(Core.tyingOrder(standard), [1, 2, 3, 4, 5, 6, 7]);
+  assert.deepEqual(Core.tyingOrder(Core.build(knot, { shape: 'cowboy' })), [1, 7, 6, 5, 4, 3, 2]);
+  assert.deepEqual(Core.tyingOrder(Core.build(knot, { shape: 'reversed-loop' })), [1, 2, 3, 4, 5, 6, 7]);
+  // Each step of the standard bowline adds its own crossings in this order.
+  const added = [1, 2, 3, 4].map(position => Core.tyingOrder(Core.build(knot, { position })));
+  assert.deepEqual(added, [[1], [1, 2, 3], [1, 2, 3, 4], [1, 2, 3, 4, 5, 6, 7]]);
+  // The cowboy's working end meets 7 first and 2 last, as its traversal shows.
+  const cowboy = Core.build(knot, { shape: 'cowboy' });
+  assert.deepEqual(cowboy.sequences.main.filter(v => v.u >= 21).map(v => v.number), Core.tyingOrder(cowboy).slice(1));
+});
+
 test('A horizontal mirror with its horizontal reflection undone has no crossing differences', () => {
   assert.deepEqual(Core.compareCrossings(standard, Core.mirror(Core.mirror(standard))), { differs: [], missing: [] });
 });
