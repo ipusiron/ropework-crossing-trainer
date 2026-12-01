@@ -720,10 +720,12 @@
     // Any point along the main loop will do; the label picks one its leader can reach.
     const loop = [21, 19, 17, 16, 15, 20, 22].map(at);
     if (compare && shape === 'cowboy') return [
-      { x: 90, y: 315, key: 'roleMainLoop', anchor: loop[0], anchors: loop }, { x: 238, y: 315, key: 'roleTail', anchor: tail }
+      { x: 90, y: 315, key: 'roleMainLoop', anchor: loop[0], anchors: loop },
+      { x: 238, y: 315, key: 'tailDiffersLabel', anchor: tail, ring: 20 }
     ];
     if (compare && variant === 'cowboy') return [
-      { x: 238, y: 315, key: 'roleMainLoop', anchor: loop[0], anchors: loop }, { x: 90, y: 315, key: 'roleTail', anchor: tail }
+      { x: 238, y: 315, key: 'roleMainLoop', anchor: loop[0], anchors: loop },
+      { x: 90, y: 315, key: 'tailDiffersLabel', anchor: tail, ring: 20 }
     ];
     if (compare) return [{ x: 235, y: 310, key: 'partToLoop', anchor: at(16) },
       { x: 130, y: 65, key: 'partPulling', anchor: at(2) }];

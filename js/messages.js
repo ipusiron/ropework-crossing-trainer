@@ -423,6 +423,7 @@
     labelTwist: ['ひねる', 'Twist'],
     labelFutureLoop: ['あとで大きなループになる所', 'This becomes the main loop'],
     differsLabel: ['上下が違う', 'Over and under differ'],
+    tailDiffersLabel: ['余りの位置が違う', 'Tail position differs'],
     roleTail: ['余り', 'Tail'],
     roleMainLoop: ['大きなループにつながる', 'Leads to the main loop'],
     fallbackNote: ['図は、締める前のゆるい形のままです。', 'The diagram stays in the loose form before tightening.'],

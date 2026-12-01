@@ -184,4 +184,11 @@ test('カウボーイ・ボーラインと見比べるときは、2つの図の�
   assert.match(app, /if \(compare && knot\.id === 'bowline' && \(shape === 'cowboy' \|\| variant === 'cowboy'\)\) \{/);
   assert.match(app, /guides\.push\(\{ x: tail\.x, y: tail\.y, r: 20, differs: true \}\);/);
   assert.match(diagram, /attribute\(item\.ring, 'class', value\.differs \? 'difference-ring' : 'picked-ring'\);/);
+  // The ring carries "Tail position differs" in the color of the differences, its line ends on
+  // the ring, and the ring counts as rope for the other labels and lines.
+  assert.equal(M.ja.tailDiffersLabel, '余りの位置が違う');
+  assert.equal(M.en.tailDiffersLabel, 'Tail position differs');
+  assert.equal((app.match(/key: 'tailDiffersLabel', anchor: tail, ring: 20 \}/g) || []).length, 2);
+  assert.match(diagram, /attribute\(item\.text, 'class', ring \? 'figure-label difference-label' : 'figure-label'\);/);
+  assert.match(diagram, /inset: ring \? note\.ring : note\.inset,\n\s+extra: ring \|\| undefined, ownsExtra: !!ring,/);
 });

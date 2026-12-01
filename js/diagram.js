@@ -325,16 +325,22 @@
           const text = { x: rect.x + margin, y: rect.y + rect.height - height + margin - pad,
             width: width - 2 * margin, height: height - 2 * margin + 2 * pad };
           // The arrowhead counts for leaders only; labels keep their places beside it.
-          for (const [a, b] of bare) {
-            if (segmentHits(a, b, text, gap) || segmentHits(a, b, rect, projected.radius + clearance + rim)) { collisions++; break; }
+          // A label on a ring of its own may come close to that ring, but not over it.
+          const ownRing = job.ownsExtra ? new Set(job.extra) : null;
+          for (const segment of bare) {
+            const [a, b] = segment;
+            if (ownRing && ownRing.has(segment)) {
+              if (segmentHits(a, b, rect, clearance)) { collisions++; break; }
+            } else if (segmentHits(a, b, text, gap) || segmentHits(a, b, rect, projected.radius + clearance + rim)) { collisions++; break; }
           }
           // A label may name any of several points on the same part; take the
           // first one its leader reaches without crossing a rope.
           let anchor = job.anchor, crossesLabel = 0;
           // A turned label that already collides is not drawn, so its line need not be tried.
           if (job.line && job.anchor && !(job.turned && collisions)) {
+            const own = job.ownsExtra ? segment => !job.extra.includes(segment) : () => true;
             const clear = (job.anchors || [job.anchor]).filter(value => !leaderHits({ ...job, anchor: value }, rect,
-              namesTip(value) ? bare : rope) && !(job.turned && circleHit(rect, value)));
+              (namesTip(value) ? bare : rope).filter(own)) && !(job.turned && circleHit(rect, value)));
             // A line over an earlier label is taken only when no other place is
             // clear, and before a place too near the rope.
             anchor = clear.find(value => !placedHit(rect, value));
@@ -652,8 +658,14 @@
         const anchor = note.anchor && note.world ? Core.project(note.anchor, options) : note.anchor;
         const anchors = note.anchors && (note.world ? note.anchors.map(value => Core.project(value, options)) : note.anchors);
         attribute(item.group, 'data-label-key', note.key || '');
-        labelJobs.push({ node: item.text, line: item.line, key: note.key, at, anchor, anchors, inset: note.inset,
-          text: note.text || options.texts[note.key] || '' });
+        // A note on a dashed ring (the tail beside the cowboy bowline) is set in the color of
+        // the differences, like "Over and under differ"; its line ends on the ring, and the ring
+        // counts as rope for every other label and line.
+        const ring = Number.isFinite(note.ring) && anchor ? Array.from({ length: 24 }, (_, i) => [i, i + 1].map(k => ({
+          x: anchor.x + note.ring * Math.cos(k * Math.PI / 12), y: anchor.y + note.ring * Math.sin(k * Math.PI / 12) }))) : null;
+        attribute(item.text, 'class', ring ? 'figure-label difference-label' : 'figure-label');
+        labelJobs.push({ node: item.text, line: item.line, key: note.key, at, anchor, anchors, inset: ring ? note.ring : note.inset,
+          extra: ring || undefined, ownsExtra: !!ring, linePenalty: ring ? 40 : undefined, text: note.text || options.texts[note.key] || '' });
       });
       notes.slice(displayNotes.length).forEach(item => show(item.group, false));
       placeNotes(labelJobs, projected, visibleLabels, options, box, scale, showTip || frame.tightened ? [] : pieces);
