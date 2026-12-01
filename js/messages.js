@@ -1050,13 +1050,17 @@
     ]],
     ref8Body: [[
       { type: 'p', sentences: ['カウボーイ・ボーラインは、もやい結びとよく似た別の結びです。',
+        'オランダ・ボウライン（英語 Dutch bowline、ABoK #1034½）とも呼ばれます。',
         '違いは、余りが大きなループの外側に出ていることです。'] },
-      { type: 'p', sentences: ['見比べるタブで並べて見ると、交点の上下が違う所がわかります。',
+      { type: 'p', sentences: [
+        '見比べるタブで並べて見ると、どの交点も上下は同じで、結ぶときに交点ができる順が違うことがわかります。',
         '下のボタンを押すと、同じ状態で「見比べる」タブへ移ります。'] }
     ], [
       { type: 'p', sentences: ['The cowboy bowline is a look-alike of the standard bowline.',
+        'It is also called the Dutch bowline (ABoK #1034½).',
         'The difference is that the tail runs outside the main loop.'] },
-      { type: 'p', sentences: ['The Compare tab shows them side by side so the differing crossings stand out.',
+      { type: 'p', sentences: [
+        'Side by side in the Compare tab, every crossing has the same over and under, but the crossings form in a different order when you tie it.',
         'The button below opens the Compare tab in the same state.'] }
     ]],
     ref9Body: [[
