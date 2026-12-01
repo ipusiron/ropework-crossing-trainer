@@ -438,8 +438,8 @@
       'It passes under the rim as it enters the loop (crossing 2).',
       'It passes over the rim as it leaves the loop (crossing 3).'
     ]],
-    step3Body: [['小さなループから出た動端を、画面の右側へ出します。', 'このとき、動端は固定端の下をくぐります（交点4）。'],
-      ['Move the working end out of the small loop toward the right of the screen.',
+    step3Body: [['小さなループから出た動端を、画面の左側へ出します。', 'このとき、動端は固定端の下をくぐります（交点4）。'],
+      ['Move the working end out of the small loop toward the left of the screen.',
         'The working end passes under the standing part (crossing 4).']],
     step4Body: [[
       '動端を折り返して、固定端の上を通します（交点5）。', 'そのまま、さっきと同じ小さなループに、表から裏へ通して戻します。',
@@ -453,11 +453,11 @@
     ]],
     step5Body: [[
       '片手で固定端を持ちます。', 'もう片方の手で、余りと、その隣のしま模様のロープを、いっしょに持ちます。',
-      'しま模様のロープは、大きなループの画面の左側につながっています。',
+      'しま模様のロープは、大きなループの画面の右側につながっています。',
       '両手を、互いに遠ざける方へ引いて、結び目を締めます。', '締めても、交点の重なり方は変わりません。'
     ], [
       'Hold the standing part with one hand.', 'With the other hand, hold the tail together with the striped rope beside it.',
-      'That striped rope leads to the left side of the main loop on the screen.',
+      'That striped rope leads to the right side of the main loop on the screen.',
       'Pull your hands apart to tighten the knot.', 'The crossing order stays the same as the knot tightens.'
     ]],
     helpBody: [[

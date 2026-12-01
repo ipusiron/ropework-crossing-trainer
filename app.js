@@ -504,29 +504,30 @@
     // Any point along the main loop will do; the label picks one its leader can reach.
     const loop = [21, 19, 17, 16, 15, 20, 22].map(at);
     if (compare && shape === 'cowboy') return [
-      { x: 260, y: 315, key: 'roleMainLoop', anchor: loop[0], anchors: loop }, { x: 112, y: 315, key: 'roleTail', anchor: tail }
+      { x: 90, y: 315, key: 'roleMainLoop', anchor: loop[0], anchors: loop }, { x: 238, y: 315, key: 'roleTail', anchor: tail }
     ];
     if (compare && variant === 'cowboy') return [
-      { x: 112, y: 315, key: 'roleMainLoop', anchor: loop[0], anchors: loop }, { x: 260, y: 315, key: 'roleTail', anchor: tail }
+      { x: 238, y: 315, key: 'roleMainLoop', anchor: loop[0], anchors: loop }, { x: 90, y: 315, key: 'roleTail', anchor: tail }
     ];
-    if (compare) return [{ x: 115, y: 310, key: 'partToLoop', anchor: at(16) },
-      { x: 220, y: 65, key: 'partPulling', anchor: at(2) }];
+    if (compare) return [{ x: 235, y: 310, key: 'partToLoop', anchor: at(16) },
+      { x: 130, y: 65, key: 'partPulling', anchor: at(2) }];
     const step = currentStep();
     // Name the free ends (the top of the standing part, the tip of the working
     // end) so each leader reaches its rope without crossing another strand.
-    const names = [{ x: 293, y: 58, key: 'partStanding', anchor: at(1.1) }];
-    if (step < 5) names.push({ x: 64, y: 337, key: 'partWorking', anchor: tail });
-    if (step === 0) return names.concat({ x: 175, y: 390, key: 'labelFutureLoop', anchor: at(18) });
-    if (step === 1) return names.concat({ x: 110, y: 185, key: 'labelTwist', anchor: frame.crossings[0] },
-      { x: 260, y: 333, key: 'partToLoop', anchor: at(16) }, { x: 260, y: 100, key: 'partPulling', anchor: at(2) });
-    if (step === 4) return names.concat({ x: 185, y: 360, key: 'labelInside', anchor: { x: 185, y: 360, z: 0 } },
-      { x: 318, y: 360, key: 'labelOutside', anchor: { x: 318, y: 360, z: 0 } });
+    const names = [{ x: 57, y: 58, key: 'partStanding', anchor: at(1.1) }];
+    if (step < 5) names.push({ x: 286, y: 337, key: 'partWorking', anchor: tail });
+    // Step 0 draws the short still rope, whose bottom bend (u 8) becomes the main loop.
+    if (step === 0) return names.concat({ x: 175, y: 390, key: 'labelFutureLoop', anchor: at(8) });
+    if (step === 1) return names.concat({ x: 240, y: 185, key: 'labelTwist', anchor: frame.crossings[0] },
+      { x: 90, y: 333, key: 'partToLoop', anchor: at(16) }, { x: 90, y: 100, key: 'partPulling', anchor: at(2) });
+    if (step === 4) return names.concat({ x: 165, y: 360, key: 'labelInside', anchor: { x: 165, y: 360, z: 0 } },
+      { x: 32, y: 360, key: 'labelOutside', anchor: { x: 32, y: 360, z: 0 } });
     if (step === 5) {
       if (position >= 5 && !looseEnd) return [];
       const [upper, lower] = holdPoints(frame);
-      return [{ x: upper.x + 48, y: upper.y, key: 'labelHold', anchor: upper },
-        { x: lower.x - 48, y: lower.y + 30, key: 'labelHold', anchor: lower },
-        { x: upper.x + 42, y: upper.y - 70, key: 'labelPull', anchor: { x: upper.x, y: upper.y - 75, z: upper.z } }];
+      return [{ x: upper.x - 48, y: upper.y, key: 'labelHold', anchor: upper },
+        { x: lower.x + 48, y: lower.y + 30, key: 'labelHold', anchor: lower },
+        { x: upper.x - 42, y: upper.y - 70, key: 'labelPull', anchor: { x: upper.x, y: upper.y - 75, z: upper.z } }];
     }
     return names;
   }
@@ -2020,19 +2021,19 @@ function setupReferenceFigures(ctx) {
         : 'もやい結びの完成形です。余りは結び目から出た動端の残りです。',
       strength ? 'The completed bowline has a fixed main loop that does not tighten when the standing part is pulled.'
         : 'In the completed bowline, the tail is the remaining working end beyond the knot.', 400);
-    drawBowline(drawing, 5, 'translate(-10 26) scale(.72)', .5);
+    drawBowline(drawing, 5, 'translate(18 26) scale(.72)', .5);
     if (strength) {
-      label(drawing, 83, 28, '引く側', 'Pulling side');
-      leader(drawing, 'M83 40V67H140', 152.6, 67.4);
-      arrow(drawing, 190, 105, 190, 60);
+      label(drawing, 177, 28, '引く側', 'Pulling side');
+      leader(drawing, 'M177 40V67H120', 107.4, 67.4);
+      arrow(drawing, 70, 105, 70, 60);
       label(drawing, 130, 386, '大きさが一定', 'Fixed eye');
     } else {
       label(drawing, 130, 28, 'もやい結び', 'Bowline');
-      label(drawing, 137, 277, '余り', 'Tail');
-      leader(drawing, 'M137 255V244', 137.2, 231.7);
+      label(drawing, 123, 277, '余り', 'Tail');
+      leader(drawing, 'M123 255V244', 122.8, 231.7);
       label(drawing, 130, 386, '大きなループ', 'Main loop (eye)');
     }
-    leader(drawing, 'M130 366V354H144.8', 144.8, 343.5);
+    leader(drawing, 'M130 366V354H115.2', 115.2, 343.5);
   }
   function crossing(parent, back = false, compare = false) {
     // A is the blue rope and B the orange one, in the colours of the standing
@@ -2197,12 +2198,12 @@ function setupReferenceFigures(ctx) {
     const drawing = figure(parent, '手順の図での位置', 'Locations in the step diagram',
       '手順と同じ、締める前の形です。A〜Dの印で、呼び名と位置を対応させています。',
       'This is the open form from the tying steps. Match the A–D marks to the names below.', 360);
-    drawBowline(drawing, 4, 'translate(-10 20) scale(.68)');
+    drawBowline(drawing, 4, 'translate(32 20) scale(.68)');
     const locations = [
-      ['A', 230, 45, 'M213 45L143.7 54', 143.7, 54, '固定端', 'Standing part'],
-      ['B', 25, 185, 'M38 185H53', 60, 185, '小さなループ', 'Small loop'],
-      ['C', 25, 292, 'M42 292L66.2 287.4', 66.2, 287.4, '大きなループになる部分', 'The future main loop'],
-      ['D', 150, 254, 'M138.6 247.7', 122, 236, '動端（結び終わると余り）', 'Working end (the tail after tying)']
+      ['A', 30, 45, 'M47 45L116.3 54', 116.3, 54, '固定端', 'Standing part'],
+      ['B', 235, 185, 'M222 185H207', 200, 185, '小さなループ', 'Small loop'],
+      ['C', 235, 292, 'M218 292L193.8 287.4', 193.8, 287.4, '大きなループになる部分', 'The future main loop'],
+      ['D', 110, 254, 'M121.4 247.7', 138, 236, '動端（結び終わると余り）', 'Working end (the tail after tying)']
     ];
     const names = el('dl', 'reference-part-key', drawing.parentElement);
     locations.forEach(([letter, x, y, d, targetX, targetY, ja, en]) => {
@@ -2224,15 +2225,15 @@ function setupReferenceFigures(ctx) {
   const termCards = {
     ref1Body: [
       { english: 'working end', diagram: 'bowline', emphasis: 'working', label: ['動端', 'Working end'],
-        point: 25, nameAt: [54, 36], via: [[40, 48], [40, 130]],
+        point: 25, nameAt: [206, 36], via: [[220, 48], [220, 130]],
         alt: ['動端を濃くした、締める前のもやい結びです。矢じりがロープの先を示します。',
           'The working end is emphasized in the loose bowline; the arrowhead marks its tip.'] },
       { english: 'standing part', diagram: 'bowline', emphasis: 'standing', label: ['固定端', 'Standing part'],
-        point: 1.05, nameAt: [90, 28], via: [[90, 40], [90, 61], [137, 61]],
+        point: 1.05, nameAt: [170, 28], via: [[170, 40], [170, 61], [123, 61]],
         alt: ['固定端を濃くした、締める前のもやい結びです。青い無地の長い側です。',
           'The standing part is emphasized in the loose bowline; it is the long, plain blue section.'] },
       { english: 'tail', diagram: 'bowline', emphasis: 'tail', label: ['余り', 'Tail'],
-        target: [123.5, 246], inset: 1, nameAt: [155, 272], via: [[143, 254]],
+        target: [136.5, 246], inset: 1, nameAt: [105, 272], via: [[117, 254]],
         alt: ['余りを濃くした、締める前のもやい結びです。結び目から出た短い先の部分です。',
           'The tail is emphasized in the loose bowline; it is the short end extending beyond the knot.'] },
       { english: 'bight', diagram: 'bight', emphasis: 'all', label: ['バイト', 'Bight'],
@@ -2244,7 +2245,7 @@ function setupReferenceFigures(ctx) {
         alt: ['1本のロープが1回交わるループです。下をくぐる側に切れ目があります。',
           'A loop has one self-crossing; the strand passing under has a gap.'] },
       { english: 'small loop', diagram: 'bowline', emphasis: 'small-loop', label: ['小さなループ', 'Small loop'],
-        point: 9, nameAt: [62, 28], via: [[30, 40], [30, 189]],
+        point: 9, nameAt: [198, 28], via: [[230, 40], [230, 189]],
         alt: ['小さなループを濃くした、締める前のもやい結びです。固定端の途中に作った輪です。',
           'The small loop is emphasized in the loose bowline; it was formed in the standing part.'] },
       { english: 'eye', diagram: 'bowline', emphasis: 'main-loop', label: ['大きなループ', 'Main loop'],
@@ -2252,7 +2253,7 @@ function setupReferenceFigures(ctx) {
         alt: ['大きなループを濃くした、締める前のもやい結びです。結んでできる大きな輪です。',
           'The main loop is emphasized in the loose bowline; it is the large eye formed by the knot.'] },
       { english: 'crossing', diagram: 'bowline', emphasis: 'crossing', label: ['交点', 'Crossing'],
-        crossing: 'loop-cross', nameAt: [222, 150], via: [[190, 142]], inset: 3.5,
+        crossing: 'loop-cross', nameAt: [38, 150], via: [[70, 142]], inset: 3.5,
         alt: ['交点の2本を濃くした、締める前のもやい結びです。切れ目のある側が下をくぐります。',
           'The two strands at a crossing are emphasized in the loose bowline; the gapped strand passes under.'] }
     ]
@@ -2323,10 +2324,10 @@ function setupReferenceFigures(ctx) {
         'main-loop': [[at(13).len, at(23).len]],
         crossing: crossing ? [crossing.a, crossing.b].map(point => [point.len - 25, point.len + 25]) : []
       }[entry.emphasis];
-      termRope(drawing, points, frame.crossings, ranges, 'translate(-10 18) scale(.7)', .7);
+      termRope(drawing, points, frame.crossings, ranges, 'translate(25 18) scale(.7)', .7);
       if (!target) {
         const point = crossing || at(entry.point);
-        target = { x: point.x * .7 - 10, y: point.y * .7 + 18 };
+        target = { x: point.x * .7 + 25, y: point.y * .7 + 18 };
       }
     } else {
       const controls = entry.diagram === 'bight'
@@ -2413,14 +2414,14 @@ function setupReferenceFigures(ctx) {
     const loose = figure(parent, 'ゆるい形', 'Loose form',
       'もやい結びの、締める前のゆるい形です。固定端を引く矢印があります。',
       'The loose form of a bowline, before tightening; an arrow shows the pull on the standing part.', 360);
-    pullArrow(loose, drawBowline(loose, 4, 'translate(-10 40) scale(.6)'));
+    pullArrow(loose, drawBowline(loose, 4, 'translate(60 40) scale(.6)'));
     label(loose, 130, 348, 'ゆるい形', 'Loose');
     // The tightened knot is small, so both the standing part and the tail are
     // carried on past their cut ends to read as the long side and the tail.
     const tight = figure(parent, '締め終えた形', 'Tightened form',
       'もやい結びを締め終えた形です。固定端を引く矢印があります。',
       'The tightened bowline after pulling the standing part.', 360);
-    pullArrow(tight, drawBowline(tight, 5, 'translate(-10 42) scale(.6)', 1, 50, 'standard', 80));
+    pullArrow(tight, drawBowline(tight, 5, 'translate(60 42) scale(.6)', 1, 50, 'standard', 80));
     label(tight, 130, 348, '締めた形', 'Tightened');
     [photos.laid, photos.braid, photos.kernmantle].forEach(photo => photoFigure(parent, photo));
   }
@@ -2431,8 +2432,8 @@ function setupReferenceFigures(ctx) {
     // Widen the viewBox so the right figure never gets clipped and labels
     // sit above the ropes with a clear margin.
     twoForms.setAttribute('viewBox', '0 0 300 340');
-    drawBowline(twoForms, 4, 'translate(-20 30) scale(.5)');
-    drawBowline(twoForms, 4, 'translate(140 30) scale(.5)', 1, 0, 'cowboy');
+    drawBowline(twoForms, 4, 'translate(-15 30) scale(.5)');
+    drawBowline(twoForms, 4, 'translate(145 30) scale(.5)', 1, 0, 'cowboy');
     label(twoForms, 65, 22, '標準', 'Standard');
     label(twoForms, 225, 22, 'カウボーイ', 'Cowboy');
     label(twoForms, 150, 320, '余りの位置が違う', 'Tail position differs');
@@ -2611,17 +2612,17 @@ function setupReferenceFigures(ctx) {
     // Tightened bowline drawn from the shared data. Its tail hangs down into
     // the main loop; the ruler stands right beside it, inside the loop. The
     // standing part is carried up past the knot.
-    drawBowline(ruler, 5, 'translate(-80 -65) scale(.9)', 1, 40, 'standard', 34);
-    svg('rect', { x: 116, y: 176, width: 9, height: 54, class: 'ref-shape' }, ruler);
+    drawBowline(ruler, 5, 'translate(65 -65) scale(.9)', 1, 40, 'standard', 34);
+    svg('rect', { x: 175, y: 176, width: 9, height: 54, class: 'ref-shape' }, ruler);
     for (let y = 180; y < 230; y += 5) {
-      path(ruler, `M116 ${y}H${y % 10 === 0 ? 123 : 120}`, 'ref-stripe');
+      path(ruler, `M184 ${y}H${y % 10 === 0 ? 177 : 180}`, 'ref-stripe');
     }
-    // The knot's label is on the open right side; the tail's label sits in
+    // The knot's label is on the open left side; the tail's label sits in
     // the main loop below the tail and its leader meets the tail's tip.
-    label(ruler, 228, 74, '結び目', 'Knot');
-    leader(ruler, 'M196 68', 141, 68);
-    label(ruler, 106, 284, '余り', 'Tail');
-    leader(ruler, 'M106 264', 106.4, 228.5);
+    label(ruler, 72, 74, '結び目', 'Knot');
+    leader(ruler, 'M104 68', 159, 68);
+    label(ruler, 194, 284, '余り', 'Tail');
+    leader(ruler, 'M194 264', 193.6, 228.5);
   }
   function materials(parent) {
     // No suitable photo of Kuremona (vinylon) rope yet: keep its place with words only.
@@ -2790,9 +2791,9 @@ function setupReferenceFigures(ctx) {
     const open = figure(parent, '開いたひも', 'Open ends',
       '両端が開いたままのもやい結びです。余りの端を結び目の中から逆にたどって引き抜くと、まっすぐな1本になります。',
       'A bowline with both ends left open. Pulling the tail back out through the knot leaves one straight piece.', 320);
-    drawBowline(open, 5, 'translate(21.1 -46) scale(.55)', 1, 0, 'standard', 0, false);
-    arrow(open, 60, 214, 60, 246);
-    label(open, 165, 236, '端を引き抜ける', 'Pull the end out');
+    drawBowline(open, 5, 'translate(46.4 -46) scale(.55)', 1, 0, 'standard', 0, false);
+    arrow(open, 200, 214, 200, 246);
+    label(open, 95, 236, '端を引き抜ける', 'Pull the end out');
     rope(open, 'M40 270H220');
     label(open, 130, 306, 'まっすぐな1本', 'One straight piece');
     const closed = figure(parent, '閉じた輪', 'A closed loop',
@@ -2801,8 +2802,8 @@ function setupReferenceFigures(ctx) {
       'The same bowline with its two ends joined along the dashed path. The dashed path passes under the main loop'
         + ' and joins the tail. With the ends joined, there is no end to pull out.', 320);
     // The join goes first so that the rope of the main loop covers it where it passes under.
-    path(closed, 'M133.6 135.3L133.6 236C133.6 266 228 266 228 160C228 70 146.4 16 146.4 48.1', 'ref-dashed');
-    drawBowline(closed, 5, 'translate(21.1 -21.85) scale(.55)', 1, 0, 'standard', 0, false);
+    path(closed, 'M126.4 135.3L126.4 236C126.4 266 32 266 32 160C32 70 113.6 16 113.6 48.1', 'ref-dashed');
+    drawBowline(closed, 5, 'translate(46.4 -21.85) scale(.55)', 1, 0, 'standard', 0, false);
     label(closed, 130, 290, '両端をつなぐ', 'Join the ends');
     label(closed, 130, 312, '引き抜けない', 'Cannot be pulled out');
   }

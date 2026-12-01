@@ -585,14 +585,16 @@
       const showTwist = !!twist && flatNumbers && turn < .00001 && frame.position === 1;
       show(twistCue, showTwist);
       if (showTwist) {
+        // The small loop turns counterclockwise on the screen, from the top
+        // round the left, so the arrow does too and ends pointing up on the right.
         const radius = 14 / scale, head = 7 / scale;
         const center = { x: twist.x, y: twist.y - 25 / scale };
-        const angle = Math.PI - 2 * Math.asin(head / (2 * radius));
+        const angle = 2 * Math.asin(head / (2 * radius));
         const start = { x: center.x, y: center.y - radius };
         const base = { x: center.x + radius * Math.cos(angle), y: center.y + radius * Math.sin(angle) };
-        const tip = { x: center.x - radius, y: center.y };
+        const tip = { x: center.x + radius, y: center.y };
         attribute(twistLine, 'd', 'M' + point(start) + 'A' + number(radius) + ' ' + number(radius)
-          + ' 0 1 1 ' + point(base));
+          + ' 0 1 0 ' + point(base));
         attribute(twistArrow, 'points', triangle(tip, base, head).map(point).join(' '));
       }
       last = { projected, labels: visibleLabels, scale, view: options.view, realistic, ordered,

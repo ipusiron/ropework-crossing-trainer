@@ -80,6 +80,36 @@ test('Both alternatives have the required differences and working end traversal'
   assert.equal(visits.map(v => v.mark).join(''), 'UOOUOU');
 });
 
+test('The bowline faces the way most sources draw it, and each crossing keeps its over and under', () => {
+  // The rope down from the small loop goes round the left; the working end
+  // comes up on the right. These x values are the mirror (350 - x) of the
+  // figure as first drawn: standing part 226, left of the main loop 288,
+  // working end rising 112, tail tip 192 (cowboy 112).
+  const firstDrawn = { 1: 226, 16: 288, 20: 112 };
+  for (const shape of Data.shapeIds) {
+    const frame = Core.build(knot, { shape }), at = u => Core.atU(frame.points, u);
+    const loop = frame.points.filter(p => p.u >= 3.5 && p.u <= 12.5);
+    const centre = loop.reduce((sum, p) => sum + p.x, 0) / loop.length;
+    const rising = frame.points.filter(p => p.u >= 19 && p.u <= 21), down = frame.points.filter(p => p.u >= 14 && p.u <= 17);
+    assert.ok(rising.every(p => p.x > centre), `${shape}: working end rises on the right`);
+    assert.ok(down.every(p => p.x < centre), `${shape}: rope from the small loop goes down on the left`);
+    for (const [u, x] of Object.entries(firstDrawn)) close(at(Number(u)).x, 350 - x);
+    close(frame.points.at(-1).x, 350 - (shape === 'cowboy' ? 112 : 192));
+    close(frame.props[0].at[0], 350 - 215);
+  }
+  // The steps keep the same order of over and under, and the front of the
+  // turned figure (drawn from z) puts the same pass on top at each crossing.
+  const overs = { standard: [1.26, 30.63, 12.67, 6.49, 7.48, 24.37, 32.83], cowboy: [1.26, 26.36, 12.67, 6.73, 7.5, 32.63, 24.46],
+    'reversed-loop': [1.26, 30.63, 3.81, 6.49, 7.48, 24.37, 32.83] };
+  for (const shape of Data.shapeIds) {
+    const front = Core.projectFrame(Core.build(knot, { shape }));
+    const numbers = [4, 5, 1, 7, 2, 3, 6];
+    numbers.forEach((number, index) => close(front.crossings.find(c => c.number === number).over.u, overs[shape][index], .01));
+  }
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map(position => Core.build(knot, { position }).sequence),
+    ['', 'UO', 'UOUOUO', 'OUOUOUOU', 'OUUOOUUOUOUOOU', 'OUUOOUUOUOUOOU']);
+});
+
 test('A horizontal mirror with its horizontal reflection undone has no crossing differences', () => {
   assert.deepEqual(Core.compareCrossings(standard, Core.mirror(Core.mirror(standard))), { differs: [], missing: [] });
 });
