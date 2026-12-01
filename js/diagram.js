@@ -337,7 +337,7 @@
             if (!anchor && clear.length) { anchor = clear[0]; crossesLabel = 1; }
             if (!anchor) { anchor = job.anchor; collisions++; }
           }
-          const score = collisions * 100000 + crossesLabel * 50000 + at.distance + (layout.lines.length - 1) * 10 / scale
+          const score = collisions * 100000 + crossesLabel * 50000 + at.distance + (layout.lines.length - 1) * (job.linePenalty || 10) / scale
             + (size < 12 ? 50 / scale : 0);
           if (!best || score < best.score) best = { at, rect, layout, score, collisions, font, anchor,
             clean: !collisions && !crossesLabel };
@@ -622,8 +622,11 @@
         const pad = 4 / scale, head = 8 / scale;
         const arrowBox = { x: Math.min(target.x, start.x) - pad, y: target.y - head - pad,
           width: Math.abs(start.x - target.x) + 2 * pad, height: 2 * (head + pad) };
-        labelJobs.push({ node: viewerText, key: 'labelFrontViewer', avoid: [arrowBox],
-          at: { x: box[0] + box[2] / 2, y: box[1] + box[3] - font }, text: options.texts.labelFrontViewer || '' });
+        // The label sits above the arrow, on the viewer's side, and keeps to as few
+        // lines as it can, so its words break where the phrase does.
+        labelJobs.push({ node: viewerText, key: 'labelFrontViewer', avoid: [arrowBox], linePenalty: 60,
+          at: { x: left ? box[0] + 70 / scale : box[0] + box[2] - 70 / scale, y: target.y - font * 2.4 },
+          text: options.texts.labelFrontViewer || '' });
       }
       const displayNotes = [];
       if (plain) (options.annotations || []).forEach(note => displayNotes.push(note));
