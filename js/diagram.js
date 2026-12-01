@@ -258,9 +258,14 @@
       const obstacles = visibleLabels.map(label => ({ x: label.x - label.r - clearance,
         y: label.y - label.r - clearance, width: 2 * (label.r + clearance), height: 2 * (label.r + clearance) }));
       // A job may add a piece to the rope, as the tip arrow does. In the front
-      // and back views, where the tip is not named, the whole arrowhead counts.
+      // and back views, where the tip is not named, the whole arrowhead counts
+      // for the leaders.
       const rope = projected.lines.flatMap(line => line.points.slice(1).map((b, index) => [line.points[index], b]))
         .concat(pieces, jobs.flatMap(job => job.extra || []));
+      // A leader that names the tip of the working end ends at the arrowhead's
+      // base, so for that leader the arrowhead does not count.
+      const bare = rope.filter(segment => !pieces.includes(segment));
+      const namesTip = anchor => pieces.some(([tip]) => anchor && Math.hypot(anchor.x - tip.x, anchor.y - tip.y) < 1e-6);
       if (options.post) (projected.props || []).forEach(prop => {
         const source = lastFrame.props.find(value => value.id === prop.id);
         const at = Core.project({ x: source.at[0], y: source.at[1], z: 0 }, options);
@@ -308,21 +313,28 @@
           let collisions = obstacles.reduce((n, obstacle) => n + Number(overlaps(rect, obstacle)), 0);
           const text = { x: rect.x + margin, y: rect.y + rect.height - height + margin - pad,
             width: width - 2 * margin, height: height - 2 * margin + 2 * pad };
-          for (const [a, b] of rope) {
+          // The arrowhead counts for leaders only; labels keep their places beside it.
+          for (const [a, b] of bare) {
             if (segmentHits(a, b, text, gap) || segmentHits(a, b, rect, projected.radius + clearance + rim)) { collisions++; break; }
           }
           // A label may name any of several points on the same part; take the
           // first one its leader reaches without crossing a rope.
-          let anchor = job.anchor;
+          let anchor = job.anchor, crossesLabel = 0;
           // A turned label that already collides is not drawn, so its line need not be tried.
           if (job.line && job.anchor && !(job.turned && collisions)) {
-            anchor = (job.anchors || [job.anchor]).find(value => !leaderHits({ ...job, anchor: value }, rect, rope)
-              && !(job.turned && circleHit(rect, value)) && !placedHit(rect, value));
+            const clear = (job.anchors || [job.anchor]).filter(value => !leaderHits({ ...job, anchor: value }, rect,
+              namesTip(value) ? bare : rope) && !(job.turned && circleHit(rect, value)));
+            // A line over an earlier label is taken only when no other place is
+            // clear, and before a place too near the rope.
+            anchor = clear.find(value => !placedHit(rect, value));
+            if (!anchor && clear.length) { anchor = clear[0]; crossesLabel = 1; }
             if (!anchor) { anchor = job.anchor; collisions++; }
           }
-          const score = collisions * 100000 + at.distance + (layout.lines.length - 1) * 10 / scale + (size < 12 ? 50 / scale : 0);
-          if (!best || score < best.score) best = { at, rect, layout, score, collisions, font, anchor };
-          return !collisions;
+          const score = collisions * 100000 + crossesLabel * 50000 + at.distance + (layout.lines.length - 1) * 10 / scale
+            + (size < 12 ? 50 / scale : 0);
+          if (!best || score < best.score) best = { at, rect, layout, score, collisions, font, anchor,
+            clean: !collisions && !crossesLabel };
+          return !collisions && !crossesLabel;
         };
         const grid = (entry, stepX, stepY) => {
           const { width, height, above } = entry, candidates = [];
@@ -341,11 +353,11 @@
         };
         // A shorter wording is tried only when the full one has no clear place.
         for (const value of job.short && job.short !== text ? [text, job.short] : [text]) {
-          if (best && !best.collisions) break;
+          if (best && best.clean) break;
           entries.length = 0;
           // Only when no clear place exists at 12 px, try again at 10.5 px.
           for (const size of [12, 10.5]) for (const maxPixels of [150, 108, 78, 56]) {
-            if (size < 12 && best && !best.collisions) break;
+            if (size < 12 && best && best.clean) break;
             const font = size / scale, gap = half + 8 / scale + font * .2 + rim;
             const layout = layoutText(job.node, value, font, maxPixels / scale);
             const layoutKey = JSON.stringify([size, layout]);
