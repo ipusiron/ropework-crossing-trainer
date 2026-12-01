@@ -97,6 +97,10 @@ test('本の8か所：「この結びについて」と見比べるに、もや�
   // The key part is named by its shape: no knot names outside the Reference tab.
   assert.match(group.items.at(-1), /2本のロープをつなぐ結び（ベンド）の1つと同じ形/);
   assert.doesNotMatch(group.items.join(''), /ひとえつぎ|シート・ベンド|シートベンド/);
+  // The name of that bend is given in card 4 only, and the line points there.
+  assert.match(group.items.at(-1), /（くわしくは「座学」のカード4）$/);
+  assert.ok(M.ja.ref4Body.at(-1).sentences.some(line => /もやい結びのかなめと同じ形のシート・ベンド（ひとえつぎ）/.test(line)));
+  assert.ok(M.en.ref4Body.at(-1).sentences.some(line => /sheet bend, which has the same shape as the key part of the bowline/.test(line)));
   assert.match(groupEn.text, /Rope Knots by Tadashi Seki \(1974\), p\.26$/);
   assert.equal(groupEn.items.length, group.items.length);
   assert.match(M.ja.compareAlias.at(-1), /カウボーイが馬を横木につなぐ.*（P28）。$/);
