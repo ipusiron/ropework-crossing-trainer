@@ -2928,7 +2928,7 @@ function setupReferenceFigures(ctx) {
         + ' 159 193 151 190'
     ].forEach(d => rope(drawing, d));
     label(drawing, 76, 30, 'a', 'a');
-    label(drawing, 34, 210, 'b', 'b');
+    label(drawing, 22, 222, 'b', 'b');
     label(drawing, 240, 150, 'c', 'c');
   }
   function checkPhotos(parent) {
