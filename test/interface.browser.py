@@ -1022,6 +1022,17 @@ def check_viewer_arrow(page,key,check):
         check(key+f'/above-names/{knot}',[name for name in names if name in ('先端','Tip')],[])
         page.locator('#panel-steps [data-preset="front"]').click()
         page.wait_for_timeout(400)
+        # The side chosen before the last step stays chosen there.
+        for _ in range(8):
+            if page.locator('#step-next').get_attribute('aria-disabled') == 'true': break
+            page.locator('#step-next').click()
+            page.wait_for_timeout(80)
+        stage = page.locator('#panel-steps .knot-stage').first
+        check(key+f'/last-step-view/{knot}',[stage.get_attribute('data-view'),
+              page.locator('#panel-steps .view-badge').text_content()],
+              ['front','いま：正面' if page.evaluate('document.documentElement.lang') == 'ja' else 'Now: Front'])
+        page.locator('#step-first').click()
+        page.wait_for_timeout(120)
     page.locator('#knot-choice [data-knot="bowline"]').click()
     page.wait_for_timeout(120)
 
