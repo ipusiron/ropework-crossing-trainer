@@ -124,25 +124,25 @@
       '2回とも同じ端を上にして重ねる',
       '英語名はreef knot、またはsquare knot',
       '日本語の辞書は、真結び、こま結び（小間結び）とも呼ぶ',
-      '片方の端を、もう一方の端の側へ強く引くと、形が崩れてほどける（ABoK）',
+      '結びの事典『The Ashley Book of Knots』（ABoK）は、片方の端を、もう一方の端の側へ強く引くと、形が崩れてほどける、と書いている',
       'ABoKは、このほどきやすさを、縛る結びとしての値打ちとしている'
     ], [
       'Joins the two ends of a cord with two half knots, one on top of the other',
       'The same end goes on top both times',
       'Known in English as the reef knot or the square knot',
       'Japanese dictionaries also call it ma-musubi or koma-musubi',
-      'Jerking one end toward the other end upsets the knot, and it comes undone (ABoK)',
+      'The Ashley Book of Knots (ABoK) says that jerking one end toward the other end upsets the knot, and it comes undone',
       'ABoK counts this ease of untying as its value as a binding knot'
     ]],
     reefCautions: [[
-      '『The Ashley Book of Knots』（ABoK）は、本来の用途は縛ることだとし、2本のロープをつなぐ使い方には決して使わないよう書いている',
+      'ABoKは、本来の用途は縛ることだとし、2本のロープをつなぐ使い方には決して使わないよう書いている',
       'ABoKは、太さや硬さ、すべりやすさが違う2本では、ほとんど必ずほどける、と理由を挙げている',
       '東京消防庁や沼津市の資料は、2本のロープをつなぐ結びとして載せ、太さや材質が違うとほどける危険がある、と注意している',
       '資料によって扱いが違うので、片方の資料だけで判断しない',
       '2回目の重ね方を取り違えると、縦結びになる',
       '結んだあとは「見比べる」タブで形を比べる'
     ], [
-      'The Ashley Book of Knots (ABoK) says its true purpose is binding, and that it should never be used to join two ropes',
+      'ABoK says its true purpose is binding, and that it should never be used to join two ropes',
       'ABoK gives the reason: tied in two ends that differ in size, stiffness, or smoothness, it is almost bound to come undone',
       'Materials from the Tokyo Fire Department and Numazu City list it as a knot for joining two ropes,'
         + ' and warn that it may come undone when their thickness or material differs',
