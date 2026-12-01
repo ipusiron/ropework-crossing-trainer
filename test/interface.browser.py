@@ -624,6 +624,12 @@ def check_numbers_turned(page,key,check):
         page.locator('#'+tab).click()
         page.wait_for_timeout(100)
         panel = f'#panel-{tab} '
+        # The tightened last step shows no numbers by design (the toggle is
+        # disabled there), and an earlier check may have left the steps there.
+        for _ in range(6):
+            if tab != 'steps' or page.locator('#panel-steps .knot-stage').first.get_attribute('data-numbers') == 'on': break
+            page.locator('#step-previous').click()
+            page.wait_for_timeout(60)
         page.locator(panel + '[data-preset="front"]').click()
         page.wait_for_timeout(400)
         for moves in [['turnLeft'],['turnRight','turnRight'],['turnLeft','tiltUp'],['tiltDown','tiltDown']]:
