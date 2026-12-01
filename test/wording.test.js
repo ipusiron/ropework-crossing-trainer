@@ -171,6 +171,14 @@ test('カード9の8通りの表は、回りだけ逆＝カウボーイ、3つ�
   assert.ok(M.ja.ref9Body.flatMap(block => block.sentences).every(line => !line.includes('固定端の回り方')));
 });
 
+test('カード12の図は、a・b・cの字から部分へ引き出し線を引き、3つの交点に上を通る部分の順で1・2・3を付ける', () => {
+  const pieces = app.match(/function pieces\(parent\) \{[^]*?\n {2}\}/)[0];
+  assert.equal((pieces.match(/leader\(drawing, /g) || []).length, 3);
+  assert.match(pieces, /\[\[1, 87, 106, [^\]]+\], \[2, 133, 176, [^\]]+\], \[3, 171, 103, [^\]]+\]\]/);
+  const body = M.ja.ref12Body.map(block => (block.sentences || []).join('')).join('');
+  assert.match(body, /交点ごとに1行（図の1・2・3）、部分ごとに1列（図のa・b・c）/);
+});
+
 test('カウボーイ・ボーラインと見比べるときは、2つの図の余りの先を、違いの印と同じ丸で囲む', () => {
   const diagram = fs.readFileSync(path.join(__dirname, '..', 'js', 'diagram.js'), 'utf8');
   assert.match(app, /if \(compare && knot\.id === 'bowline' && \(shape === 'cowboy' \|\| variant === 'cowboy'\)\) \{/);

@@ -2917,9 +2917,9 @@ function setupReferenceFigures(ctx) {
   // under a crossing, so its three pieces can be named a, b and c.
   function pieces(parent) {
     const drawing = figure(parent, '止め結びの形の3つの部分', 'Three pieces of the overhand shape',
-      '止め結びの両端をつないだ形です。線は交点の下をくぐる所で切れて見え、a・b・cの3つの部分に分かれます。',
+      '止め結びの両端をつないだ形です。線は交点の下をくぐる所で切れて見え、a・b・cの3つの部分に分かれます。交点には1・2・3の番号を付けています。',
       'The overhand knot with its two ends joined. The line looks cut where it passes under a crossing,'
-        + ' which splits it into three pieces, a, b and c.');
+        + ' which splits it into three pieces, a, b and c. The crossings are numbered 1, 2 and 3.');
     [
       'M112 160L106 152 100 144 96 135 92 126 89 116 87 107 86 98 85 88 86 80 87 71 89 63 92 56 96 49 100 43 104 38 110 34'
         + ' 115 30 121 28 127 27 133 27 139 28 144 30 150 33 155 37 160 42 164 48 168 55 170 62 173 70 174 79',
@@ -2929,9 +2929,22 @@ function setupReferenceFigures(ctx) {
         + ' 221 151 222 157 222 163 221 169 219 175 216 180 212 185 207 189 202 192 196 195 189 196 182 197 174 197 167 196'
         + ' 159 193 151 190'
     ].forEach(d => rope(drawing, d));
+    // Each letter has a short leader to its piece. The crossings are numbered by the
+    // piece that passes over them (1 over a, 2 over b, 3 over c), so the rows of the
+    // table in the text read 1, 2, 3 and its columns a, b, c.
     label(drawing, 76, 30, 'a', 'a');
+    leader(drawing, 'M83 31', 100, 43);
     label(drawing, 22, 222, 'b', 'b');
+    leader(drawing, 'M28 211', 45, 188);
     label(drawing, 240, 150, 'c', 'c');
+    leader(drawing, 'M233 146', 221, 147);
+    [[1, 87, 106, 60, 88], [2, 133, 176, 133, 210], [3, 171, 103, 198, 86]].forEach(([n, x, y, cx, cy]) => {
+      const mark = svg('g', { class: 'ref-crossing-number' }, drawing);
+      const length = Math.hypot(x - cx, y - cy), r = 9;
+      path(mark, `M${cx + (x - cx) / length * r} ${cy + (y - cy) / length * r}L${x} ${y}`, 'number-line');
+      svg('circle', { cx, cy, r, class: 'number-circle' }, mark);
+      text(svg('text', { x: cx, y: cy + 4.5, class: 'number-text', 'text-anchor': 'middle', 'font-size': 13 }, mark), String(n));
+    });
   }
   function checkPhotos(parent) {
     photoFigure(parent, photos.bowlineUnfinished);

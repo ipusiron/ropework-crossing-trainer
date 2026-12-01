@@ -1653,7 +1653,7 @@
         'アレクサンダー多項式が1になる自明でない結び目は、11交点から初めて現れます。'] },
       { type: 'p', sentences: [
         'ここでいう線の部分は、交点の下をくぐって切れて見える所から、次に切れて見える所までで、止め結びの形では図のa・b・cの3つです。',
-        '行列式は、交点ごとに1行、部分ごとに1列の表（行列）を作り、各行の、上を通る部分に2、下で切れた2つの部分に−1、ほかの部分に0を書いて計算します。',
+        '行列式は、交点ごとに1行（図の1・2・3）、部分ごとに1列（図のa・b・c）の表（行列）を作り、各行の、上を通る部分に2、下で切れた2つの部分に−1、ほかの部分に0を書いて計算します。',
         '止め結びの形では、この表から最後の行と最後の列を除くと、「2、−1」「−1、2」の2行2列が残ります。',
         '残った表の左上と右下を掛けた数から、右上と左下を掛けた数を引くと、行列式は2×2−(−1)×(−1)＝3です。'] },
       { type: 'p', sentences: ['判定では、摩擦、短く残った端の抜け、大きなループがそのまま残るかどうかは見ていません。'] }
@@ -1670,7 +1670,8 @@
       { type: 'p', sentences: [
         'Here a piece of the line runs from one place where it looks cut, passing under a crossing, to the next;'
           + ' the overhand shape has three, a, b and c in the figure.',
-        'The determinant is worked out from a table (a matrix) with one row for each crossing and one column for each piece:'
+        'The determinant is worked out from a table (a matrix) with one row for each crossing (1, 2 and 3 in the figure)'
+          + ' and one column for each piece (a, b and c):'
           + ' in each row, write 2 for the piece passing over, −1 for each of the two pieces cut underneath, and 0 for any other piece.',
         'For the overhand shape, removing the last row and the last column leaves two rows, “2, −1” and “−1, 2”.',
         'Multiply the top-left and bottom-right numbers and subtract the product of the top-right and bottom-left:'
