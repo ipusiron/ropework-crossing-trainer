@@ -22,7 +22,16 @@
       order: false, hold: false, overs: [1, 3, 4, 6], post: 'labelParcel', statusPost: 'statusParcel',
       reading: ['reefRead1', 'sequenceRead2', 'reefRead3'],
       groups: [{ rope: 'a', key: 'reefGroupA', size: 6 }, { rope: 'b', key: 'reefGroupB', size: 6 }],
-      ranges: [[], [['a', 7.45, 13.6], ['b', 7.45, 13.6]], [['a', 13.6, 24], ['b', 13.6, 24]], []] }
+      ranges: [[], [['a', 7.45, 13.6], ['b', 7.45, 13.6]], [['a', 13.6, 24], ['b', 13.6, 24]], []] },
+    // Tied in the middle of one rope and put on two posts; nothing to compare it with.
+    handcuff: { name: 'knotHandcuff', standard: 'knotHandcuff', ready: 'handcuffReady', stepNumber: 'handcuffStepNumber',
+      guide: 'handcuffGuideInitial', shapes: [], shapeKeys: {}, compareAbout: () => [], order: false, hold: false,
+      overs: [1, 2, 3, 4, 5, 6], post: 'labelPost', statusPost: 'statusPosts', postOn: true, caution: 'handcuffCaution',
+      reading: ['handcuffRead1', 'sequenceRead2', 'sequenceRead3'],
+      groups: [{ rope: 'main', key: 'handcuffGroupLeft', size: 8, to: 22 },
+        { rope: 'main', key: 'handcuffGroupRight', size: 8, from: 22 }],
+      ranges: [[], [['main', 3, 21]], [['main', 23, 41]], [['main', 4, 15], ['main', 30, 40]],
+        [['main', 5, 14], ['main', 31, 39]], [], []] }
   };
   const ui = () => KNOT_UI[knot.id];
   const lastStep = () => knot.steps.length - 1, looseStep = () => knot.steps.length - 2;
@@ -33,6 +42,10 @@
   let panelHeights = null;
   let lang, active = 'steps', position = url.step, pristine = url.step === looseStep(), playing = false, stopped = false;
   let draw = 'illust', post = false, numbers = true, available = true, variant = url.vs, localFigure = 0;
+  // The handcuff knot is tied on its posts, so they are shown with it; the
+  // earlier choice comes back when another knot is chosen.
+  let postElsewhere = false;
+  if (ui().postOn) post = true;
   let hintSeen = false, animation = null, frameRequest = 0, turnAnimation = 0, playRequest = 0, through = false;
   const strands = params.get('strand') !== '0', looseEnd = params.get('tight') === 'loose';
   const states = { steps: freshView(), compare: freshView() };
@@ -371,6 +384,10 @@
     node.dataset.knot = id;
     return node;
   });
+  // A knot may carry a caution that stays above its steps (the handcuff knot has no lock).
+  const caution = el('div', 'knot-caution', stepsPanel);
+  caution.id = 'knot-caution';
+  caution.setAttribute('role', 'note');
   const about = el('details', 'knot-about', stepsPanel);
   about.id = 'knot-about';
   const aboutSummary = el('summary', '', about);
@@ -478,7 +495,11 @@
   stepBody.setAttribute('aria-live', 'polite');
   [1, 2, 3].forEach(n => words(el('p', '', safety), `safety${n}`));
   stepsPanel.append(about);
-  const comparePanel = document.getElementById('panel-compare'), compareChoice = el('div', 'compare-choice', comparePanel);
+  const comparePanel = document.getElementById('panel-compare');
+  // A knot without forms to compare (the handcuff knot) shows only this note in Compare.
+  const compareEmpty = el('div', 'compare-empty panel-prose', comparePanel);
+  compareEmpty.id = 'compare-empty';
+  const compareChoice = el('div', 'compare-choice', comparePanel);
   words(el('p', 'small-label', compareChoice), 'compareChoice');
   const compareChoices = el('div', 'choices', compareChoice);
   let variantButtons = [];
@@ -608,8 +629,22 @@
     return names.concat({ x: 230, y: 430, key: 'labelRootA', anchor: roots('a')[0], anchors: roots('a') },
       { x: 120, y: 430, key: 'labelRootB', anchor: roots('b')[0], anchors: roots('b') });
   }
+  // The handcuff knot names its two loops; the arrowheads name its two ends.
+  function handcuffNotes(frame) {
+    const step = currentStep();
+    if (step === 0 || step >= lastStep()) return [];
+    const at = u => C.atU(frame.points, u), notes = [];
+    if (step <= 3) {
+      notes.push({ x: 30, y: 60, key: 'labelLeftLoop', anchor: at(18), anchors: [18, 17, 19, 16].map(at) });
+      if (step >= 2) notes.push({ x: 320, y: 60, key: 'labelRightLoop', anchor: at(27), anchors: [27, 26, 28, 25].map(at) });
+      return notes;
+    }
+    return [{ x: 40, y: 60, key: 'labelLeftLoop', anchor: at(35), anchors: [35, 34, 36, 33].map(at) },
+      { x: 310, y: 60, key: 'labelRightLoop', anchor: at(10), anchors: [10, 11, 9, 12].map(at) }];
+  }
   function annotations(frame, compare, shape) {
     if (knot.id === 'reef') return reefNotes(frame, compare);
+    if (knot.id === 'handcuff') return handcuffNotes(frame);
     const at = u => frame.points.find(point => point.u >= u) || frame.points[frame.points.length - 1];
     const tail = frame.points[frame.points.length - 1];
     // Any point along the main loop will do; the label picks one its leader can reach.
@@ -673,11 +708,13 @@
       arrows.push({ from: [upper.x, upper.y - 20], to: [upper.x, upper.y - 75] });
     }
     const differs = compare ? compareDiffers() : [];
-    const opts = { ...state, draw: actualDraw, post, numbers: numbers && !ended, compare, strands,
+    const opts = { ...state, draw: actualDraw, post, postLabels: !ui().postOn, numbers: numbers && !ended, compare, strands,
       differences: frame.crossings.filter(c => differs.includes(c.number)).map(c => c.id),
       tipTexts: knot.id === 'reef' ? Object.fromEntries(['a', 'b'].map(rope => [rope, {
         text: M.t(rope === 'a' ? 'labelTipA' : 'labelTipB', {}, lang), short: M.t(rope === 'a' ? 'labelEndA' : 'labelEndB', {}, lang)
-      }])) : {},
+      }])) : knot.id === 'handcuff' ? {
+        'main:start': { text: M.t('labelTipLeft', {}, lang), short: M.t('labelEndLeft', {}, lang) },
+        main: { text: M.t('labelTipRight', {}, lang), short: M.t('labelEndRight', {}, lang) } } : {},
       annotations: annotations(frame, compare, shape).map(note => ({ ...note, text: M.t(note.key, {}, lang), world: true })), guides,
       arrows,
       texts: { ...Object.fromEntries(['labelTip', 'labelTipShort', 'labelFrontViewer', 'differsLabel'].map(key => [key, M.t(key, {}, lang)])),
@@ -821,6 +858,10 @@
     return copy;
   }
   function renderCompare() {
+    const none = !ui().shapes.length;
+    compareEmpty.hidden = !none;
+    [compareChoice, localTabs, figures, pickRow, viewGroups.compare.root].forEach(node => { node.hidden = none; });
+    if (none) { paragraphs(compareEmpty, M.t('compareNone', { name: M.t(ui().name, {}, lang) }, lang)); return; }
     variantButtons.forEach(node => node.setAttribute('aria-pressed', String(node.dataset.variant === variant)));
     localButtons.forEach((node, index) => node.setAttribute('aria-pressed', String(index === localFigure)));
     paragraphs(compareAbout, ui().compareAbout(variant).flatMap(key => M.t(key, {}, lang)));
@@ -847,6 +888,12 @@
   }
   function render() {
     if (!lang) return;
+    // In Compare, a knot with nothing to compare cannot be chosen.
+    knotButtons.forEach(node => {
+      const none = active === 'compare' && !KNOT_UI[node.dataset.knot].shapes.length;
+      disable(node, none);
+      if (none) node.setAttribute('aria-describedby', compareEmpty.id); else node.removeAttribute('aria-describedby');
+    });
     if (active === 'steps') renderSteps();
     if (active === 'compare') renderCompare();
   }
@@ -925,6 +972,8 @@
       bulletList(body, M.t(key, {}, lang), M.has(key + 'Note') ? M.t(key + 'Note', {}, lang) : []);
     });
     referenceLink.hidden = !knot.about.genre;
+    caution.hidden = !ui().caution;
+    if (ui().caution) paragraphs(caution, M.t(ui().caution, {}, lang));
     infoMeasures.forEach((measure, step) => {
       words(measure.title, step ? ui().stepNumber : ui().ready, { n: step });
       paragraphs(measure.copy, stepLines(step));
@@ -936,7 +985,10 @@
     cancelAnimationFrame(turnAnimation);
     turnAnimation = 0;
     stages.forEach(item => item.cancel());
+    const postBefore = Boolean(ui().postOn);
     knot = D.get(id);
+    if (ui().postOn && !postBefore) { postElsewhere = post; post = true; }
+    else if (!ui().postOn && postBefore) post = postElsewhere;
     position = looseStep();
     pristine = true;
     stopped = false;

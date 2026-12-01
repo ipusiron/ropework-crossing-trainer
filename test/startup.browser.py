@@ -33,6 +33,10 @@ def run(args):
                 {'name':'storage unavailable','locale':'en-US','query':'?lang=ja','lang':'ja','theme':'light','blocked':True},
                 {'name':'square knot from the address','locale':'ja-JP','query':'?knot=reef&step=1','lang':'ja','theme':'light',
                  'knot':'reef','step':'1'},
+                {'name':'handcuff knot from the address','locale':'ja-JP','query':'?knot=handcuff','lang':'ja','theme':'light',
+                 'knot':'handcuff','step':'5'},
+                {'name':'handcuff knot at its first step','locale':'en-US','query':'?knot=handcuff&step=0','lang':'en',
+                 'theme':'dark','knot':'handcuff','step':'0'},
             ]
             for width,height in [(320,568),(390,844),(1280,1000)]:
                 for case in cases:
@@ -61,10 +65,13 @@ def run(args):
                       undo:document.querySelector('#freehand-undo').getAttribute('aria-disabled'),
                       step:document.querySelector('#panel-steps .knot-stage').dataset.step,
                       knot:document.querySelector('#panel-steps .knot-stage').dataset.knot,
-                      pressed:document.querySelector('#knot-choice [aria-pressed=true]').dataset.knot})""")
+                      pressed:document.querySelector('#knot-choice [aria-pressed=true]').dataset.knot,
+                      caution:!document.getElementById('knot-caution').hidden,
+                      post:document.querySelector('#panel-steps [data-switch=post]').getAttribute('aria-checked')})""")
                     expected={'lang':case['lang'],'theme':case['theme'],'scroll':0,'overflow':False,'active':'steps',
                               'introRemoved':True,'tabsFirst':True,'genres':1,'cards':0,'undo':'true','step':case.get('step','4'),
-                              'knot':case.get('knot','bowline'),'pressed':case.get('knot','bowline')}
+                              'knot':case.get('knot','bowline'),'pressed':case.get('knot','bowline'),
+                              'caution':case.get('knot')=='handcuff','post':'true' if case.get('knot')=='handcuff' else 'false'}
                     report['cases'].append({'engine':engine,'width':width,'case':case['name'],'actual':actual,
                                             'expected':expected,'errors':list(errors),'external':list(external),
                                             'pass':actual==expected and not errors and not external})

@@ -17,8 +17,8 @@
     helpButton: ['ヘルプ', 'Help'],
     close: ['閉じる', 'Close'],
     introTitle: ['このページでできること', 'What you can do here'],
-    intro1: ['ロープが交わる所でどちらが上を通るかを確かめながら、もやい結びと本結びを1手ずつ学ぶページです。',
-      'Learn the bowline and the square knot step by step while checking which rope passes over at each crossing.'],
+    intro1: ['ロープが交わる所でどちらが上を通るかを確かめながら、もやい結び・本結び・ハンドカフノットを1手ずつ学ぶページです。',
+      'Learn the bowline, the square knot, and the handcuff knot step by step while checking which rope passes over at each crossing.'],
     intro2: ['もやい結びは、ロープの先に、引いても締まらないループ（輪）を作る結びです。',
       'A bowline makes a fixed loop at the end of a rope.'],
     intro3: ['図を回して別の形と見比べたり、自分で線を描いて交点の上下を入れ替えたりできます。',
@@ -161,6 +161,73 @@
       'Reefing and furling sails at sea (ABoK)',
       'Tying the obijime cord of a kimono (a source on a Kanagawa Prefecture website)'
     ]],
+    // The handcuff knot, tied on two posts.
+    knotHandcuff: ['ハンドカフノット', 'Handcuff knot'],
+    handcuffReady: ['準備（手順は全部で6つ）', 'Preparation (6\u00a0steps follow)'],
+    handcuffStepNumber: ['手順{n}／6', 'Step {n} of 6'],
+    handcuffGuideInitial: ['初めは、2本の棒に通した、締める前のハンドカフノットを表示しています。',
+      'The open handcuff knot on its two posts is shown first.'],
+    handcuffGroupLeft: ['左の端から真ん中まで', 'From the left end to the middle'],
+    handcuffGroupRight: ['真ん中から右の端まで', 'From the middle to the right end'],
+    handcuffRead1: ['ロープを、左の端（画面の左下）から右の端まで、指でたどったつもりで読みます。',
+      'Imagine following the rope from the left end, at the bottom left of the screen, to the right end.'],
+    handcuffSubject1: ['左の端から来たロープ', 'the rope from the left end'],
+    handcuffSubject2: ['左から来たロープ', 'the rope from the left'],
+    handcuffSubject3: ['右の輪', 'the right loop'],
+    handcuffSubject4: ['右の輪', 'the right loop'],
+    handcuffSubject5: ['左の輪から引き出すロープ', 'the rope pulled out of the left loop'],
+    handcuffSubject6: ['左の輪から引き出すロープ', 'the rope pulled out of the left loop'],
+    handcuffSubject7: ['右の輪から引き出すロープ', 'the rope pulled out of the right loop'],
+    handcuffSubject8: ['右の輪から引き出すロープ', 'the rope pulled out of the right loop'],
+    handcuffObject1: ['右へ続くロープ', 'the rope leading right'],
+    handcuffObject2: ['右の端へ下りるロープ', 'the rope going down to the right end'],
+    handcuffObject3: ['左の輪', 'the left loop'],
+    handcuffObject4: ['左の輪', 'the left loop'],
+    handcuffObject5: ['右の輪のふち', 'the rim of the right loop'],
+    handcuffObject6: ['右の輪のふち', 'the rim of the right loop'],
+    handcuffObject7: ['左の輪のふち', 'the rim of the left loop'],
+    handcuffObject8: ['左の輪のふち', 'the rim of the left loop'],
+    labelLeftLoop: ['左の輪', 'Left loop'],
+    labelRightLoop: ['右の輪', 'Right loop'],
+    labelEndLeft: ['左の端', 'Left end'],
+    labelEndRight: ['右の端', 'Right end'],
+    labelTipLeft: ['左の端の先', 'Tip of the left end'],
+    labelTipRight: ['右の端の先', 'Tip of the right end'],
+    handcuffFeatures: [[
+      'ロープの途中に同じ形の輪を2つ作って重ね、互いに通して引き出す結び',
+      '英語名はhandcuff knotで、訳すと「手錠結び」',
+      '名前は手錠だが、錠のない、輪が締まる結び',
+      'もやい結びの輪は引いても大きさが変わらないが、この結びの2つの輪は、端を引くと締まる',
+      '締める前は、すべりやすく、輪の大きさを変えやすい（英語版Wikipedia）',
+      '錠の働き（locking action）はほとんどない（英語版Wikipedia、Animated Knots、Knots 3D）'
+    ], [
+      'Two identical loops are made in the middle of a rope, overlapped, and each pulled through the other',
+      'Known in English as the handcuff knot',
+      'Despite the name, it has no lock, and its loops tighten when the ends are pulled',
+      'A bowline’s loop keeps its size when pulled, but the two loops of this knot tighten when the ends are pulled',
+      'Before it is drawn up, it is slippery and easy to adjust (English Wikipedia)',
+      'It has little or no locking action (English Wikipedia, Animated Knots, Knots 3D)'
+    ]],
+    handcuffFeaturesNote: [['結びの事典『The Ashley Book of Knots』（ABoK）では#1140で、Animated Knotsは#1134と書いています。'],
+      ['In The Ashley Book of Knots (ABoK) it is #1140; Animated Knots gives #1134.']],
+    handcuffCautions: [[
+      '錠がないので、端をゆるめれば外れ、拘束の道具には適さない',
+      'Knots 3Dは、けがのおそれがあるので、慎重に使うよう書いている',
+      '人や動物には結ばない'
+    ], [
+      'It has no lock: loosen the ends and it comes off, so it is not suitable as a restraint',
+      'Knots 3D says to use it with care because of the potential for injury',
+      'Do not tie it on people or animals'
+    ]],
+    handcuffUses: [[
+      '運びにくい物に、2つの輪の持ち手を付ける（Knots 3D）',
+      'ハーブの束を逆さにつるして干す（Knots 3D）'
+    ], [
+      'A simple two-loop handle for carrying awkward objects (Knots 3D)',
+      'Hanging bundles of herbs upside down to dry (Knots 3D)'
+    ]],
+    handcuffUsesNote: [['このツールでは、棒に結ぶ形だけを扱います。', '人や動物に結ぶ使い方は扱いません。'],
+      ['This tool shows the knot tied on posts only.', 'It does not cover tying it on people or animals.']],
     disabledNumbers: ['締め終えた形では、番号を出しません。', 'Numbers are hidden in the tightened form.'],
     disabledFallbackNumbers: ['締める前の形を使う表示では、番号を出しません。', 'Numbers are hidden when the open form is used for this step.'],
     sequenceTightHint: ['締め終えた形では、交点を選べません。', 'Crossings cannot be selected in the tightened form.'],
@@ -643,6 +710,94 @@
       'Pull your hands slowly apart to tighten the knot.',
       'The crossing order stays the same as the knot tightens.'
     ]],
+    handcuffCaution: [['この結びには錠がありません。', '端をゆるめれば外れます。', '拘束の道具には適しません。', '人や動物には結ばないでください。'],
+      ['This knot has no lock.', 'Loosen the ends and it comes off.', 'It is not suitable as a restraint.', 'Do not tie it on people or animals.']],
+    compareNone: [['ハンドカフノットには、見比べる形がありません。', 'タブの下の「結び」で、もやい結びか本結びを選ぶと、よく似た別の形と見比べられます。'],
+      ['The handcuff knot has no forms to compare here.',
+        'Choose the bowline or the square knot under “Knot” below the tabs to compare it with look-alike forms.']],
+    statusPosts: [['左右に並べた2本の棒です。', '棒は、輪を通す物の一例で、手順5から表示します。'],
+      ['These are the two posts, side by side.', 'The posts are one example of something to put the loops on; they appear from step\u00a05.']],
+    handcuffStep0Body: [[
+      'ロープの途中を使って結びます。',
+      'ロープを、図のように2つの山の形に置きます。',
+      'ロープの両端は、画面の下側へ垂らしておきます。',
+      '図では、左の端の先にしま模様、右の端の先に点の模様を付けています。',
+      '左右に並べた2本の棒は、手順5で使います。',
+      'この結びは、人や動物には結びません。'
+    ], [
+      'Use the middle of the rope.',
+      'Lay the rope in two peaks, as shown.',
+      'Let both ends hang toward the bottom of the screen.',
+      'In the diagram, the tip of the left end has stripes and the tip of the right end has dots.',
+      'The two posts, side by side, are used in step\u00a05.',
+      'Do not tie this knot on people or animals.'
+    ]],
+    handcuffStep1Body: [[
+      'ロープの左寄りの所をひねって、輪を1つ作ります。',
+      'ひねると、ロープが自分自身と1か所で交わります（交点1）。',
+      'ここでは、左の端から来たロープが、右へ続くロープの上を通るようにします。'
+    ], [
+      'Twist the rope on the left to make a loop.',
+      'The rope meets itself at one place (crossing\u00a01).',
+      'Here, the rope from the left end passes over the rope leading right.'
+    ]],
+    handcuffStep2Body: [[
+      'ロープの右寄りの所を、手順1と同じひねり方でひねって、もう1つ輪を作ります（交点2）。',
+      'ここでも、左から来たロープが、右の端へ下りるロープの上を通ります。',
+      '2つの輪は、同じ形になります。'
+    ], [
+      'Twist the rope on the right the same way as in step\u00a01 to make a second loop (crossing\u00a02).',
+      'Here too, the rope from the left passes over the rope going down to the right end.',
+      'The two loops have the same shape.'
+    ]],
+    handcuffStep3Body: [[
+      '右の輪を、左の輪に半分ほど重ねます。',
+      '重ねると、2つの輪が2か所で交わります（交点3・4）。',
+      '上の交点3では、右の輪が、左の輪の上を通ります。',
+      '下の交点4でも、右の輪が、左の輪の上を通ります。',
+      '2つの輪が重なった所に、細長いすき間ができます。'
+    ], [
+      'Lay the right loop halfway over the left loop.',
+      'The two loops now cross at two places (crossings 3 and\u00a04).',
+      'At crossing\u00a03, at the top, the right loop passes over the left loop.',
+      'At crossing\u00a04, at the bottom, the right loop again passes over the left loop.',
+      'A long, narrow gap forms where the loops overlap.'
+    ]],
+    handcuffStep4Body: [[
+      '重なった所にある左の輪のロープを、右の輪の中へ通して、右の外へ引き出します。',
+      '引き出すロープは、右の輪のふちを2か所で越え、どちらでも上を通ります（交点5・6）。',
+      '重なった所にある右の輪のロープを、左の輪の中へ通して、左の外へ引き出します。',
+      '引き出すロープは、左の輪のふちを2か所で越え、どちらでも下をくぐります（交点7・8）。',
+      '引き出したロープが、新しい2つの輪になります。',
+      'はじめの2つの輪の残りは、真ん中で1つの輪になります。'
+    ], [
+      'Take the left loop’s rope that lies in the overlap, pass it through the right loop, and pull it out to the right.',
+      'It crosses the right loop’s rim at two places and passes over it both times (crossings 5 and\u00a06).',
+      'Take the right loop’s rope that lies in the overlap, pass it through the left loop, and pull it out to the left.',
+      'It crosses the left loop’s rim at two places and passes under it both times (crossings 7 and\u00a08).',
+      'The ropes you pulled out become two new loops.',
+      'What is left of the first two loops forms one loop in the middle.'
+    ]],
+    handcuffStep5Body: [[
+      '左の輪に左の棒を、右の輪に右の棒を通します。',
+      '図は棒を真上から見ているので、棒は丸く見えます。',
+      '2つの輪は、まだゆるいままです。'
+    ], [
+      'Put the left post through the left loop and the right post through the right loop.',
+      'The diagram looks straight down on the posts, so they appear as circles.',
+      'The two loops are still loose.'
+    ]],
+    handcuffStep6Body: [[
+      'ロープの両端を、下側へいっしょに引きます。',
+      '2つの輪が小さくなり、棒に触れたところで止めます。',
+      '締めても、交点の重なり方は変わりません。',
+      'この結びには錠がないので、端をゆるめて輪を広げれば、棒から外れます。'
+    ], [
+      'Pull both ends down together.',
+      'Stop when the two loops have become small and touch the posts.',
+      'The crossing order stays the same as the knot tightens.',
+      'This knot has no lock, so loosening the ends and widening the loops takes it off the posts.'
+    ]],
     helpBody: [[
       '無地のロープが「固定端」です。', '結ぶあいだ動かさない長い側で、最後にここを引きます。',
       'しま模様で、先が矢じりの形のロープが「動端」です。', '結ぶときは、この端を動かします。',
@@ -654,7 +809,9 @@
       '左右を逆にして結んだ形（鏡写し）も、同じもやい結びです。',
       '資料によっては、動端を「端」、固定端を「元」と呼ぶこともあります。', '図では、ロープの長さを実物どおりには描いていません。',
       '本結びの図では、ひもの2つの端を「端A」「端B」と呼びます。', '端Aの先はしま模様、端Bの先は点の模様で、無地の所はそれぞれの端の元です。',
-      '元は画面の下側へ伸び、画面の外で包みを回ってつながっています。'
+      '元は画面の下側へ伸び、画面の外で包みを回ってつながっています。',
+      'ハンドカフノットの図では、ロープの左の端の先をしま模様、右の端の先を点の模様で示し、真ん中の無地の所で結びます。',
+      '2本の棒は、真上から見た丸で描いています。'
     ], [
       'The plain rope is the standing part.', 'It is the long side kept still while tying and pulled at the end.',
       'The striped rope with an arrow-shaped tip is the working end.', 'Move that end while tying.',
@@ -668,7 +825,9 @@
       'The diagram does not preserve the length of a real rope.',
       'In the square knot, the two ends of the cord are called end A and end B.',
       'The tip of end A has stripes and the tip of end B has dots; the plain sections are their standing parts.',
-      'The standing parts run down off the screen and join round the parcel.'
+      'The standing parts run down off the screen and join round the parcel.',
+      'In the handcuff knot, the tip of the left end has stripes and the tip of the right end has dots; the knot is tied in the plain middle.',
+      'The two posts are drawn as circles, seen from straight above.'
     ]]
   };
 
@@ -697,8 +856,8 @@
     ]],
     helpOpenTab: ['このタブを開く', 'Open this tab'],
     helpOpenTabLabel: ['{name}のタブを開く', 'Open the {name} tab'],
-    helpCanSteps: ['もやい結びと本結びの手順を1手ずつ進め、交点の上下を文字と図で確かめられます。',
-      'Follow each step of the bowline or the square knot and check its crossings in words and diagrams.'],
+    helpCanSteps: ['もやい結び・本結び・ハンドカフノットの手順を1手ずつ進め、交点の上下を文字と図で確かめられます。',
+      'Follow each step of the bowline, the square knot, or the handcuff knot and check its crossings in words and diagrams.'],
     helpCanCompare: ['よく似た別の形と見比べ、上下が違う交点や、結ぶときに交点ができる順の違いを確かめられます。',
       'Compare similar forms and check which crossings differ, and how the order of the crossings differs when tying.'],
     helpCanRotate: ['図を360度回して裏からも見ながら、ロープの重なりを確かめられます。',
@@ -739,6 +898,7 @@
       '「イラスト風」にすると、切れ目で上下を示す図に戻ります。',
       '描き方は、図を回したり「最初へ」「正面」「裏」を押したりしても変わりません。',
       '「棒の表示」を入れると、大きなループを棒にかけた例を表示します。', '本結びでは、ひもで縛る包みを表示します。',
+      'ハンドカフノットでは、手順5から左右2本の棒を表示します。', 'ハンドカフノットを選ぶと、「棒の表示」が入ります。',
       '「交点の番号」を切ると、図の番号が消えます。', '番号がなくても、札から交点を選べます。',
       '図にフォーカスを置くと、矢印キーで回せます。', 'Homeキーで正面、Endキーで裏になります。',
       '回した図は、見た目で確かめるための補助です。', '読み上げでは、手順の文と上下の列で交点を確かめられます。'
@@ -756,6 +916,7 @@
       'Set it to “Illustration” to show which rope passes under with gaps.',
       'The style stays the same when you rotate or press “Start”, “Front”, or “Back”.',
       'Turn on “Show post” to see the main loop placed over a post.', 'With the square knot, it shows the parcel the cord binds.',
+      'With the handcuff knot, it shows the two posts from step\u00a05.', 'Choosing the handcuff knot turns “Show post” on.',
       'Turn off “Crossing numbers” to hide the numbers on the diagram.', 'You can still select crossings with the tiles.',
       'Focus the diagram to rotate it with the arrow keys.', 'Home shows the front; End shows the back.',
       'Rotation is a visual aid.', 'With a screen reader, use the step text and crossing sequence to check the crossings.'
@@ -765,13 +926,15 @@
       '「次へ」で1手ずつ進み、「前へ」で戻ります。',
       '「続けて再生」で最後の手順まで進み、「止める」でその場で止まります。',
       '交点の番号と上下の列を、手順の文と見比べてください。',
-      'タブの下の「結び」で、もやい結びと本結びを切り替えます。', '選んだ結びは、「見比べる」タブにも使われます。'
+      'タブの下の「結び」で、もやい結び・本結び・ハンドカフノットを切り替えます。', '選んだ結びは、「見比べる」タブにも使われます。',
+      'ハンドカフノットを選んでいるあいだは、手順の上に注意の文がいつも出ます。'
     ], [
       'The open bowline is shown first, before tightening.', 'Press “Start” to return to the untied form.',
       'Press “Next” to advance one step or “Back” to go back.',
       '“Play through” runs to the last step; “Stop” pauses at the current position.',
       'Compare the crossing numbers and sequence with the step text.',
-      'Use “Knot” under the tabs to switch between the bowline and the square knot.', 'The knot you choose is also used in the Compare tab.'
+      'Use “Knot” under the tabs to choose the bowline, the square knot, or the handcuff knot.', 'The knot you choose is also used in the Compare tab.',
+      'While the handcuff knot is chosen, a caution always stays above its steps.'
     ]],
     helpCompareBody: [[
       '「比べる相手」で、標準のもやい結びと比べる形を選びます。',
@@ -781,7 +944,8 @@
       '別の形の図には、標準のもやい結びと同じ場所の交点に、同じ番号を付けています。',
       'そのため、番号の順は、その形を結ぶときに交点ができる順と同じとは限りません。',
       '結ぶときに交点ができる順は、図の下の「結ぶ順」の行で確かめてください。',
-      '本結びを選んだときは、縦結び・泥棒結びと比べます。', '本結びの組では、「結ぶ順」の行は出しません。'
+      '本結びを選んだときは、縦結び・泥棒結びと比べます。', '本結びの組では、「結ぶ順」の行は出しません。',
+      'ハンドカフノットには見比べる形がないので、「見比べる」タブでは選べません。'
     ], [
       'Use “Compare with” to choose a form to compare with the standard bowline.',
       'On a narrow screen, use the buttons above the diagram to switch between the standard and other form.',
@@ -792,7 +956,8 @@
       'So the numbers may not follow the order in which the crossings form when you tie that form.',
       'For that order, see the “Tying order” line under the diagram.',
       'With the square knot chosen, it is compared with the granny knot and the thief knot.',
-      'The square knot forms have no “Tying order” line.'
+      'The square knot forms have no “Tying order” line.',
+      'The handcuff knot has no forms to compare, so it cannot be chosen in the Compare tab.'
     ]],
     helpFreehandBody: [[
       '枠の中をなぞるか、マウスで押したまま動かすと、線を描けます。',
@@ -1124,8 +1289,8 @@
     ]],
     ref2Body: [[
       { type: 'p', sentences: ['結びは、働きで分けて呼ぶことがあります。',
-        'このツールでは、もやい結びと本結びを手順で扱います。',
-        '「見比べる」タブでは、それぞれによく似た別の形も並べますが、その形の結び方は書きません。',
+        'このツールでは、もやい結び・本結び・ハンドカフノットを手順で扱います。',
+        '「見比べる」タブでは、もやい結びと本結びによく似た別の形も並べますが、その形の結び方は書きません。',
         'ほかの結びは、形も結び方も書きません。'] },
       { type: 'term', term: 'ノット（knot）', sentences: ['広い意味では、ロープで作る結びの全体を指します。',
         '狭い意味では、1本のロープだけでできあがる結びを指します。'] },
@@ -1142,8 +1307,8 @@
       { type: 'term', term: 'ホイッピング（whipping）', sentences: ['ロープの先がほつれないように、細いひもで巻いて留める方法です。'] }
     ], [
       { type: 'p', sentences: ['Knots are grouped by what they do.',
-        'This tool follows the bowline and the square knot step by step.',
-        'The Compare tab also shows forms that look like each of them, without how to tie those forms.',
+        'This tool follows the bowline, the square knot, and the handcuff knot step by step.',
+        'The Compare tab also shows forms that look like the bowline and the square knot, without how to tie those forms.',
         'Other knots are not shown as shapes or tying steps.'] },
       { type: 'term', term: 'Knot', sentences: ['Broadly, any shape formed by rope.',
         'Narrowly, a shape completed with a single rope.'] },
@@ -1374,7 +1539,7 @@
         '本結びは4つに出てきます。'] },
       { type: 'p', sentences: ['羽根田治『アウトドア・ロープワーク』も、覚える結びを絞ることをすすめています（P84）。',
         '「広く浅く」ではなく「狭く深く」、少数精鋭主義で、よく使う結びを確実に結べるようにする、という考え方です。'] },
-      { type: 'p', sentences: ['このツールが1手ずつ扱う結びを、もやい結びと本結びの2つにしぼっているのも、同じ考えからです。'] }
+      { type: 'p', sentences: ['このツールが1手ずつ扱う結びを、もやい結び・本結び・ハンドカフノットの3つにしぼっているのも、同じ考えからです。'] }
     ], [
       { type: 'p', sentences: ['Portland’s neighborhood emergency team manual limits the knots to learn to eight.',
         'The idea is that fewer knots, tied correctly under stress, beat a long list only half remembered.'] },
@@ -1385,7 +1550,7 @@
         'The square knot appears in four of them.'] },
       { type: 'p', sentences: ['Osamu Haneda, Outdoor Ropework (1990), p.84, also suggests limiting the knots to learn.',
         'The idea is “narrow and deep” rather than “broad and shallow” — a small roster, learned well enough to tie confidently when it matters.'] },
-      { type: 'p', sentences: ['This tool keeps its step-by-step knots to two, the bowline and the square knot, for the same reason.'] }
+      { type: 'p', sentences: ['This tool keeps its step-by-step knots to three, the bowline, the square knot, and the handcuff knot, for the same reason.'] }
     ]],
     ref16Body: [[
       { type: 'p', sentences: ['余りをどれだけ残すかは、資料によって違います。'] },

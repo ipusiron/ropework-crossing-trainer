@@ -558,6 +558,8 @@ def run(args):
                         if width in (320, 390, 1280):
                             check_reef(page,key,check)
                             page.locator('#reference').click()
+                            check_handcuff(page,key,check)
+                            page.locator('#reference').click()
                         if width in (320, 390, 600, 900, 1280):
                             check_numbers_turned(page,key,check)
                             check_labels_turned(page,key,check)
@@ -820,7 +822,7 @@ def check_reef(page,key,check):
         page.locator('#steps').click()
         page.wait_for_timeout(60)
         check(key+'/reef/row',[page.locator('#knot-choice').is_visible(),page.locator('#knot-choice button').count(),
-              page.locator('#knot-choice [data-knot="bowline"]').get_attribute('aria-pressed')],[True,2,'true'])
+              page.locator('#knot-choice [data-knot="bowline"]').get_attribute('aria-pressed')],[True,3,'true'])
         page.locator('#knot-choice [data-knot="reef"]').click()
         page.wait_for_timeout(120)
         check(key+'/reef/address',page.evaluate("new URLSearchParams(location.search).get('knot')"),'reef')
@@ -883,6 +885,89 @@ def check_reef(page,key,check):
         check(key+'/reef/back to bowline',[page.evaluate("new URLSearchParams(location.search).has('knot')"),
               stage.get_attribute('data-knot'),stage.get_attribute('data-crossings'),stage.get_attribute('data-sequence')],
               [False,'bowline','7','OUUOOUUOUOUOOU'])
+    finally:
+        reader.close()
+
+
+# The handcuff knot, tied on two posts: a caution always above its steps,
+# crossings made 0, 1, 2, 4, 8, 8, 8 over its six steps, the posts shown from
+# step 5, and no forms to compare. Choosing another knot puts the earlier
+# post setting back.
+def check_handcuff(page,key,check):
+    reader = page.context.browser.new_page()
+    try:
+        page.locator('#steps').click()
+        page.wait_for_timeout(60)
+        post = page.locator('#panel-steps [data-switch="post"]')
+        before = post.get_attribute('aria-checked')
+        page.locator('#knot-choice [data-knot="handcuff"]').click()
+        page.wait_for_timeout(120)
+        check(key+'/handcuff/address',page.evaluate("new URLSearchParams(location.search).get('knot')"),'handcuff')
+        check(key+'/handcuff/pressed',page.locator('#knot-choice [data-knot="handcuff"]').get_attribute('aria-pressed'),'true')
+        check(key+'/handcuff/post on',post.get_attribute('aria-checked'),'true')
+        stage = page.locator('#panel-steps .knot-stage').first
+        check(key+'/handcuff/open form',[stage.get_attribute('data-knot'),stage.get_attribute('data-crossings'),
+              stage.get_attribute('data-sequence'),page.locator('#panel-steps .sequence-tile:visible').count()],
+              ['handcuff','8','OUOOUOOUOUUOUUOU',16])
+        caution = """() => { const box = document.getElementById('knot-caution'), tools = document.querySelector('.step-tools');
+          const a = box.getBoundingClientRect(), b = tools.getBoundingClientRect();
+          return [!box.hidden && a.height > 0, box.querySelectorAll('p').length, a.bottom <= b.top + 0.5]; }"""
+        page.locator('#step-first').click()
+        page.wait_for_timeout(60)
+        counts, posts = [], []
+        for step in range(8):
+            counts.append(int(stage.get_attribute('data-crossings')))
+            posts.append(page.locator('#panel-steps .flat-post:visible').count())
+            check(key+f'/handcuff/caution/{step}',page.evaluate(caution),[True,4,True])
+            check(key+f'/handcuff/steps-clear/{step}',page.evaluate(STEPS_CLEAR,'#panel-steps'),[])
+            issues = page.evaluate(MEASURE)
+            report_layouts.append({'case':key+f'/handcuff/steps/{step}','issues':issues})
+            check(key+f'/handcuff/steps/{step}/layout',all(not value for value in issues.values()))
+            if page.locator('#step-next').get_attribute('aria-disabled') == 'true': break
+            page.locator('#step-next').click()
+            page.wait_for_timeout(60)
+        check(key+'/handcuff/step counts',counts,[0,1,2,4,8,8,8])
+        check(key+'/handcuff/posts by step',posts,[0,0,0,0,0,2,2])
+        page.locator('#step-previous').click()
+        page.wait_for_timeout(60)
+        # A tile picks its crossing, and the side view turns to it.
+        page.locator('#panel-steps .sequence-tile[data-crossing="3"]').first.click()
+        page.wait_for_timeout(60)
+        check(key+'/handcuff/picked',stage.get_attribute('data-picked'),'3')
+        page.locator('#panel-steps [data-action="side"]').click()
+        page.wait_for_timeout(700)
+        check(key+'/handcuff/side view',[stage.get_attribute('data-turn'),stage.get_attribute('data-spread')],['90','on'])
+        check(key+'/handcuff/side-clear',page.evaluate(STEPS_CLEAR,'#panel-steps'),[])
+        page.locator('#panel-steps [data-action="clear"]').click()
+        page.locator('#panel-steps [data-preset="front"]').click()
+        page.wait_for_timeout(500)
+        for name in ['turnLeft','tiltDown']:
+            page.locator(f'#panel-steps [data-turn="{name}"]').click()
+            page.wait_for_timeout(60)
+        stages = page.evaluate(NUMBERS_SHOWN,'#panel-steps')
+        check(key+'/handcuff/numbers-turned',stages,
+              [{'numbers':'on','crossings':8,'shown':[str(n) for n in range(1,9)]} for _ in stages])
+        result = turned_clear(page,'#panel-steps',reader)
+        check(key+'/handcuff/labels-turned',{'turned':result['turned']>0,'issues':result['issues']},
+              {'turned':True,'issues':[]})
+        page.locator('#panel-steps [data-preset="front"]').click()
+        page.wait_for_timeout(400)
+        # Compare has nothing for this knot: only its note shows, and the knot cannot be chosen there.
+        page.locator('#compare').click()
+        page.wait_for_timeout(100)
+        check(key+'/handcuff/compare',[page.locator('#compare-empty').is_visible(),
+              page.locator('#panel-compare .compare-figures').is_visible(),
+              page.locator('#knot-choice [data-knot="handcuff"]').get_attribute('aria-disabled')],[True,False,'true'])
+        check(key+'/handcuff/compare-clear',page.evaluate(STEPS_CLEAR,'#panel-compare'),[])
+        page.locator('#steps').click()
+        page.wait_for_timeout(60)
+        check(key+'/handcuff/steps again',[stage.get_attribute('data-knot'),
+              page.locator('#knot-choice [data-knot="handcuff"]').get_attribute('aria-disabled')],['handcuff','false'])
+        page.locator('#knot-choice [data-knot="bowline"]').click()
+        page.wait_for_timeout(120)
+        check(key+'/handcuff/back to bowline',[page.evaluate("new URLSearchParams(location.search).has('knot')"),
+              stage.get_attribute('data-knot'),post.get_attribute('aria-checked'),page.locator('#knot-caution').is_visible()],
+              [False,'bowline',before,False])
     finally:
         reader.close()
 
