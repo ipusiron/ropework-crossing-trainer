@@ -550,3 +550,15 @@ test('組みひものカードの8の字結び目は、4つの交点のどの2�
     }
   }
 });
+
+test('a compared shape can give each rope its own parts', () => {
+  const copy = JSON.parse(JSON.stringify(knot));
+  const shape = copy.shapes[0], rope = copy.ropes[0];
+  const swapped = rope.parts.map(part => ({ ...part, role: part.role === 'working' ? 'standing' : 'working' }));
+  shape.ropeParts = { [rope.id]: swapped };
+  const frame = Core.build(copy, { shape: shape.id });
+  const line = frame.lines.find(item => item.id === rope.id);
+  assert.deepEqual(line.parts, swapped);
+  const plain = Core.build(knot, { shape: shape.id }).lines.find(item => item.id === rope.id);
+  assert.notDeepEqual(plain.parts, swapped);
+});

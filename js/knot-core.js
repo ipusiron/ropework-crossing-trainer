@@ -188,7 +188,8 @@
         if (patch.to - patch.from + 1 !== patch.points.length) throw new Error('Invalid patch length');
         patch.points.forEach((point, i) => { pose.controls[patch.from + i] = point.slice(); });
       });
-      let parts = variant && variant.parts ? variant.parts : rope.parts;
+      // 見比べる形は、ロープごとに別の parts を持てる（泥棒結びは片方のロープの元と先が入れ替わる）
+      let parts = (variant && variant.ropeParts && variant.ropeParts[rope.id]) || (variant && variant.parts) || rope.parts;
       if (position === 0 && rope.readyStill) {
         pose.controls = rope.readyStill.points;
         pose.from = 0; pose.to = pose.controls.length - 1; parts = rope.readyStill.parts;
