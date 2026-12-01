@@ -1014,6 +1014,12 @@ def check_viewer_arrow(page,key,check):
         page.locator('#panel-steps [data-preset="right"]').click()
         page.wait_for_timeout(500)
         check(key+f'/viewer-arrow/{knot}',page.evaluate(VIEWER_CLEAR),[])
+        # From above, a turned figure names the ends as the front figure does.
+        page.locator('#panel-steps [data-preset="above"]').click()
+        page.wait_for_timeout(500)
+        names = page.evaluate("""() => [...document.querySelectorAll('#panel-steps .knot-stage [data-label-key="labelTip"]')]
+          .filter(node => node.checkVisibility() && node.getBoundingClientRect().width > 0).map(node => node.textContent)""")
+        check(key+f'/above-names/{knot}',[name for name in names if name in ('先端','Tip')],[])
         page.locator('#panel-steps [data-preset="front"]').click()
         page.wait_for_timeout(400)
     page.locator('#knot-choice [data-knot="bowline"]').click()

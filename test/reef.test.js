@@ -202,3 +202,8 @@ test('縦結びがすべることはABoK #1405（p.258）でも示し、泥棒�
   assert.doesNotMatch(M.ja.reefLookThief.join(''), /ABoK/);
   assert.match(M.ja.reefLookThief.at(-1), /^英語版Wikipediaによると、本結びよりさらにほどけやすい/);
 });
+
+test('回した図で動端の先を短く呼ぶときは、正面の図と同じ「動端」を使う', () => {
+  for (const lang of M.LANGS) assert.equal(M[lang].labelTipShort, M[lang].partWorking, lang);
+  assert.ok(!Object.values(M.ja).flat(Infinity).some(value => typeof value === 'string' && value === '先端'));
+});
