@@ -108,7 +108,7 @@ test('行列式・三色彩色・消した交点の順を、カード12と「く
   assert.match(M.ja.detailsLead1, /止め結びの形では3、ほどける形では1/);
   assert.match(M.ja.detailsLead2, /カード12/);
   assert.match(M.ja.detailsStepsMeaning, /2つの動かし方で消せた交点を、消した順に並べたもの$/);
-  assert.match(M.ja.detailsTricolorMeaning, /全部同じ色か全部違う色/);
+  assert.match(M.ja.detailsTricolorMeaning, /3色のうち少なくとも2色を使い、どの交点でも、集まる3つの部分が全部同じ色か全部違う色/);
   assert.match(app, /\['detailsNone'\], \['detailsStepsMeaning'\]/);
 });
 

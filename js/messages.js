@@ -525,8 +525,9 @@
     detailsTricolorYes: ['三色彩色：できる', 'Three-coloring: possible'],
     detailsTricolorNo: ['三色彩色：できない', 'Three-coloring: not possible'],
     detailsTricolorRule: ['行列式が3の倍数のときだけできる', 'Possible only when the determinant is a multiple of\u00a03'],
-    detailsTricolorMeaning: ['三色彩色は、交点で区切った線の各部分を、どの交点でも集まる3つの部分が全部同じ色か全部違う色になるように、2色以上を使って塗り分けること',
-      'Three-coloring means coloring each piece of the line between crossings, using at least two of three colors,'
+    detailsTricolorMeaning: ['三色彩色は、交点で区切った線の各部分を、3色のうち少なくとも2色を使い、'
+      + 'どの交点でも、集まる3つの部分が全部同じ色か全部違う色になるように塗ること',
+      'Three-coloring means painting each piece of the line between crossings with three colors, using at least two of them,'
         + ' so that at every crossing the three pieces that meet are all the same color or all different'],
     detailsNameTrefoil: ['名前：三葉結び目（止め結びの形）', 'Name: the trefoil knot (the shape of an overhand knot)'],
     detailsNameFigureEight: ['名前：8の字結び目', 'Name: the figure-eight knot'],
