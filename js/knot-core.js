@@ -175,9 +175,11 @@
 
   function build(knot, options = {}) {
     validate(knot);
-    const position = clamp(Number.isFinite(options.position) ? options.position : 4, 0, 5);
+    // The last step tightens the knot; the step before it ends in the complete loose form.
+    const last = knot.steps.length - 1, loose = last - 1;
+    const position = clamp(Number.isFinite(options.position) ? options.position : loose, 0, last);
     const shape = options.shape || 'standard', stepIndex = Math.ceil(position);
-    if (shape !== 'standard' && position !== 4) throw new Error('This shape has only its complete loose form');
+    if (shape !== 'standard' && position !== loose) throw new Error('This shape has only its complete loose form');
     const variant = (knot.shapes || []).find(s => s.id === shape);
     if (shape !== 'standard' && !variant) throw new Error('Unknown shape');
     const progress = position === 0 ? 0 : position % 1 || 1, width = knot.ropeWidth || 14;
@@ -206,7 +208,7 @@
       return { ...c, reach, visible: !(position < 1 && reach < 2 * width) };
     });
     const visible = forming.filter(c => c.visible);
-    if (position <= 4) {
+    if (position <= loose) {
       let pending = [];
       if (position >= 1 && shape === 'standard') {
         const full = lines.map(line => ({ ...line,
@@ -227,7 +229,7 @@
     } else {
       const firstAt = step.frames[1].at, time = ease(progress);
       if (time < firstAt) {
-        const base = build(knot, { position: 4, subdivisions }), fraction = time / firstAt;
+        const base = build(knot, { position: loose, subdivisions }), fraction = time / firstAt;
         lines = lines.map(line => {
           const baseline = base.lines.find(other => other.id === line.id).points;
           return { ...line, points: line.points.map(p => ({ ...p, z: lerp(atU(baseline, p.u).z, p.z, fraction) })) };
@@ -239,8 +241,8 @@
     const main = lines.find(line => line.id === 'main') || lines[0];
     return { id: knot.id, shape, position, step: stepIndex, progress, viewBox: knot.viewBox.slice(), ropeWidth: width,
       radius: width / 2, lines, points: main.points, crossings, rawCrossings: raw, formingCrossings: forming, sequences: seq,
-      sequence: seq[main.id].map(p => p.mark).join(''), props: knot.props || [], tightened: position === 5,
-      spread: Boolean(options.spread && position <= 4), subdivisions };
+      sequence: seq[main.id].map(p => p.mark).join(''), props: knot.props || [], tightened: position === last,
+      spread: Boolean(options.spread && position <= loose), subdivisions, last };
   }
 
   function normalizeAngles({ turn = 0, tilt = 0 } = {}) {
@@ -343,6 +345,8 @@
     // A small figure may ask for circles a little larger than the rope, to
     // hold 10 px text; the circles are spaced by the size actually drawn.
     const r = options.radius || frame.ropeWidth * 0.8, placed = [];
+    // Every rope counts, so a circle keeps clear of both ends of a square knot.
+    const rope = frame.lines ? frame.lines.flatMap(line => line.points) : frame.points;
     frame.crossings.slice().sort((a, b) => a.number - b.number).forEach(c => {
       let best = null;
       for (let ring = 0; ring < 8 && !best; ring++) {
@@ -352,7 +356,7 @@
           if (placed.some(q => Math.hypot(q.x - p.x, q.y - p.y) < 2 * r + 2)) continue;
           if (options.post && frame.props.some(q => pointSegmentDistance(p, q.a, q.b) < q.radius + r + 2)) continue;
           let score = Infinity;
-          for (const q of frame.points) {
+          for (const q of rope) {
             score = Math.min(score, (p.x - q.x) ** 2 + (p.y - q.y) ** 2);
             if (best && score <= best.score) break;
           }
@@ -532,14 +536,28 @@
     };
   }
 
+  // Each knot has its own last step and its own forms to compare. The open
+  // form before tightening is the default step; the bowline needs no `knot`.
+  const URL_FORMS = Object.freeze({ bowline: { last: 5, vs: ['cowboy', 'reversed-loop'] },
+    reef: { last: 3, vs: ['granny', 'thief'] } });
   function readUrl(search) {
     const params = new URLSearchParams(search), step = params.get('step'), vs = params.get('vs');
-    return { knot: 'bowline', step: /^[0-5]$/.test(step || '') ? Number(step) : 4,
-      vs: ['cowboy', 'reversed-loop'].includes(vs) ? vs : 'cowboy' };
+    const knot = Object.hasOwn(URL_FORMS, params.get('knot')) ? params.get('knot') : 'bowline', form = URL_FORMS[knot];
+    const valid = /^\d$/.test(step || '') && Number(step) <= form.last;
+    return { knot, step: valid ? Number(step) : form.last - 1, vs: form.vs.includes(vs) ? vs : form.vs[0] };
+  }
+  // The query for a knot: other fields stay, and the bowline drops `knot`.
+  function writeKnot(search, knot) {
+    const params = new URLSearchParams(search);
+    params.delete('step'); params.delete('vs');
+    if (knot === 'bowline') params.delete('knot'); else params.set('knot', knot);
+    const query = params.toString();
+    return query ? '?' + query : '';
   }
 
   return Object.freeze({ build, validate, sample, pointAt, atU, atLength, findCrossings, segmentHit, sequences, displayHeights,
     project, projectFrame, compareCrossings, mirror: frame => transformFrame(frame, false), back: frame => transformFrame(frame, true),
-    normalizeAngles, snapAngles, classifyView, nearSide, sortSegments, labelPositions, highlightRanges, tyingOrder, tubeMesh, readUrl, distance,
+    normalizeAngles, snapAngles, classifyView, nearSide, sortSegments, labelPositions, highlightRanges, tyingOrder, tubeMesh, readUrl,
+    writeKnot, distance,
     braidClosure, figureEightCurve, braidFigure });
 }));

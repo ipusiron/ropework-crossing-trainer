@@ -82,7 +82,7 @@
     const a = points[index], b = points[index + 1];
     const mix = Math.max(0, Math.min(1, (length - a.len) / (b.len - a.len || 1)));
     return { x: a.x + (b.x - a.x) * mix, y: a.y + (b.y - a.y) * mix,
-      len: length, role: mix < .5 ? a.role : b.role, dx: b.x - a.x, dy: b.y - a.y };
+      len: length, role: mix < .5 ? a.role : b.role, part: mix < .5 ? a.part : b.part, dx: b.x - a.x, dy: b.y - a.y };
   }
   function flatRuns(frame, scale) {
     const result = [];
@@ -104,15 +104,21 @@
         const start = stops[index - 1], end = stops[index], mid = (start + end) / 2;
         if (end - start < .01 || cuts.some(cut => mid > cut[0] && mid < cut[1])) continue;
         const part = [pointAt(points, start), ...points.filter(p => p.len > start && p.len < end), pointAt(points, end)];
-        const role = pointAt(points, mid).role;
+        const middle = pointAt(points, mid), role = middle.role;
+        // A working part is striped unless its part asks for dots (end B of the square knot).
+        const dots = role === 'working' && (line.parts || []).some(part => part.id === middle.part && part.pattern === 'dots');
         let stripes = '';
-        if (role === 'working') for (let at = Math.ceil(start / 20) * 20; at <= end; at += 20) {
+        if (dots) for (let at = Math.ceil(start / 14) * 14; at <= end; at += 14) {
+          const p = pointAt(points, at);
+          stripes += 'M' + point(p) + 'h0.01';
+        }
+        else if (role === 'working') for (let at = Math.ceil(start / 20) * 20; at <= end; at += 20) {
           const p = pointAt(points, at), length = Math.hypot(p.dx, p.dy) || 1;
           const radius = Math.max(0, frame.radius - 1.5 / scale);
           stripes += path([{ x: p.x - p.dy / length * radius, y: p.y + p.dx / length * radius },
             { x: p.x + p.dy / length * radius, y: p.y - p.dx / length * radius }]);
         }
-        result.push({ d: path(part), role, stripes });
+        result.push({ d: path(part), role, stripes, dots });
       }
     });
     return result;
@@ -146,9 +152,8 @@
     const notes = [];
     const textWidths = new Map();
     let cachedNotes = null;
-    const tipArrow = element('polygon', 'tip-arrow', marks);
-    const tipLine = element('path', 'label-line', annotation);
-    const tipText = element('text', 'figure-label', annotation);
+    const tipNodes = [{ arrow: element('polygon', 'tip-arrow', marks),
+      line: element('path', 'label-line', annotation), text: element('text', 'figure-label', annotation) }];
     const viewerLine = element('path', 'label-line', annotation);
     const viewerArrow = element('polygon', 'view-arrow', annotation);
     const viewerText = element('text', 'figure-label', annotation);
@@ -459,7 +464,8 @@
         attribute(item.color, 'stroke-width', number(Math.max(1, frame.ropeWidth - 3 / scale)));
         attribute(item.shine, 'stroke-width', number(Math.max(1 / scale, frame.ropeWidth * .12)));
         attribute(item.stripe, 'd', value.stripes);
-        attribute(item.stripe, 'stroke-width', number(1.3 / scale));
+        attribute(item.stripe, 'class', value.dots ? 'rope-stripe rope-dots' : 'rope-stripe');
+        attribute(item.stripe, 'stroke-width', number(value.dots ? frame.ropeWidth * .4 : 1.3 / scale));
       });
       segments.slice(values.length).forEach(item => show(item.group, false));
       const props = options.post ? frame.props || [] : [];
@@ -550,22 +556,36 @@
           text: options.texts.differsLabel || '' });
       });
       rings.slice(ringCount).forEach(item => show(item.group, false));
-      const points = projected.points;
-      const tip = points[points.length - 1];
-      const previous = points[Math.max(0, points.length - 3)];
-      const tipLength = Math.hypot(tip.x - previous.x, tip.y - previous.y) || 1;
-      const arrowTip = { x: tip.x + (tip.x - previous.x) / tipLength * frame.ropeWidth * 1.2,
-        y: tip.y + (tip.y - previous.y) / tipLength * frame.ropeWidth * 1.2 };
-      attribute(tipArrow, 'points', triangle(arrowTip, tip, frame.ropeWidth * 1.2).map(point).join(' '));
-      const showTip = !plain;
-      show(tipLine, showTip);
-      show(tipText, showTip);
-      // The line points at the tip of the arrow, and the arrow's broad half
-      // counts as rope, so neither the line nor the label runs over it.
-      if (showTip) labelJobs.push({ node: tipText, line: tipLine, key: 'labelTip', turned: true,
-        at: { x: arrowTip.x + 60 / scale, y: arrowTip.y + 22 / scale }, anchor: arrowTip, inset: 0,
-        extra: [[tip, { x: (tip.x + arrowTip.x) / 2, y: (tip.y + arrowTip.y) / 2 }]], text: options.texts.labelTip || '',
-        short: options.texts.labelTipShort || '' });
+      // Every free end of a working part ends in an arrowhead: the bowline has
+      // one, the square knot two (and the thief knot's end A starts with one).
+      const tips = [];
+      projected.lines.forEach(line => {
+        const points = line.points, n = points.length;
+        if (points[n - 1].role === 'working') tips.push({ rope: line.id, tip: points[n - 1], previous: points[Math.max(0, n - 3)] });
+        if (points[0].role === 'working') tips.push({ rope: line.id, tip: points[0], previous: points[Math.min(n - 1, 2)] });
+      });
+      const showTip = !plain, pieces = [];
+      tips.forEach((value, index) => {
+        if (!tipNodes[index]) tipNodes.push({ arrow: element('polygon', 'tip-arrow', marks),
+          line: element('path', 'label-line', annotation), text: element('text', 'figure-label', annotation) });
+        const { tip, previous } = value, nodes = tipNodes[index];
+        const tipLength = Math.hypot(tip.x - previous.x, tip.y - previous.y) || 1;
+        const arrowTip = { x: tip.x + (tip.x - previous.x) / tipLength * frame.ropeWidth * 1.2,
+          y: tip.y + (tip.y - previous.y) / tipLength * frame.ropeWidth * 1.2 };
+        show(nodes.arrow, true);
+        attribute(nodes.arrow, 'points', triangle(arrowTip, tip, frame.ropeWidth * 1.2).map(point).join(' '));
+        show(nodes.line, showTip);
+        show(nodes.text, showTip);
+        pieces.push([tip, arrowTip]);
+        // The line points at the tip of the arrow, and the arrow's broad half
+        // counts as rope, so neither the line nor the label runs over it.
+        const named = (options.tipTexts || {})[value.rope] || {};
+        if (showTip) labelJobs.push({ node: nodes.text, line: nodes.line, key: 'labelTip', turned: true,
+          at: { x: arrowTip.x + 60 / scale, y: arrowTip.y + 22 / scale }, anchor: arrowTip, inset: 0,
+          extra: [[tip, { x: (tip.x + arrowTip.x) / 2, y: (tip.y + arrowTip.y) / 2 }]],
+          text: named.text || options.texts.labelTip || '', short: named.short || options.texts.labelTipShort || '' });
+      });
+      tipNodes.slice(tips.length).forEach(nodes => [nodes.arrow, nodes.line, nodes.text].forEach(node => show(node, false)));
       const side = options.view === 'right' || options.view === 'left';
       [viewerLine, viewerArrow, viewerText].forEach(node => show(node, side));
       if (side) {
@@ -599,7 +619,7 @@
           text: note.text || options.texts[note.key] || '' });
       });
       notes.slice(displayNotes.length).forEach(item => show(item.group, false));
-      placeNotes(labelJobs, projected, visibleLabels, options, box, scale, showTip || frame.tightened ? [] : [[tip, arrowTip]]);
+      placeNotes(labelJobs, projected, visibleLabels, options, box, scale, showTip || frame.tightened ? [] : pieces);
       twist = labelJobs.find(job => job.key === 'labelTwist')?.placed;
       const showTwist = !!twist && flatNumbers && turn < .00001 && frame.position === 1;
       show(twistCue, showTwist);

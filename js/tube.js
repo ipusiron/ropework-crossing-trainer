@@ -37,7 +37,11 @@
     ' vec3 tangent=normalize(v_tangent);',
     ' float facing=min(1.,abs(n.z)/max(.001,sqrt(max(0.,1.-tangent.z*tangent.z))));',
     ' vec3 base=post?u_post:(v_path.w>.5?u_working:u_standing);',
-    ' if(!post && v_path.w>.5 && abs(mod(v_path.y+10.,20.)-10.)<.65/u_scale) base=u_stripe;'
+    // Material .75 is a working part with dots instead of stripes.
+    ' bool dots=v_path.w>.5 && v_path.w<.875;',
+    ' if(!post && v_path.w>.875 && abs(mod(v_path.y+10.,20.)-10.)<.65/u_scale) base=u_stripe;',
+    ' float across=(fract(v_path.z*2.)-.5)*3.14159*u_radius, along=mod(v_path.y+7.,14.)-7.;',
+    ' if(!post && dots && across*across+along*along<u_radius*u_radius*.16) base=u_stripe;'
   ];
   const FRAGMENT_END = [
     ' bool selected=(v_path.y>=u_ranges.x && v_path.y<=u_ranges.y)',
@@ -125,20 +129,21 @@
       unavailable(error);
     }
 
-    function addMesh(points, radius, role) {
+    function addMesh(points, radius, role, line) {
+      const dotted = new Set(((line && line.parts) || []).filter(part => part.pattern === 'dots').map(part => part.id));
+      const material = point => role === 2 ? 2 : point.role === 'working' ? (dotted.has(point.part) ? .75 : 1) : 0;
       const mesh = Core.tubeMesh(points, { radius, sides: 12 });
       const count = mesh.positions.length / 3;
       const data = new Float32Array((count + 2) * 13);
       for (let index = 0; index < count; index++) {
         const source = points[Math.min(points.length - 1, Math.floor(index / 12))];
         const length = mesh.lengths ? mesh.lengths[index] : source.len || 0;
-        const material = role === 2 ? 2 : mesh.roles ? mesh.roles[index] : source.role === 'working' ? 1 : 0;
         const ring = Math.floor(index / 12), a = points[Math.max(0, ring - 1)], b = points[Math.min(points.length - 1, ring + 1)];
         const tangent = [b.x - a.x, b.y - a.y, b.z - a.z];
         const magnitude = Math.hypot(...tangent) || 1;
         data.set(mesh.positions.subarray(index * 3, index * 3 + 3), index * 13);
         data.set(mesh.normals.subarray(index * 3, index * 3 + 3), index * 13 + 3);
-        data.set([mesh.uv[index * 2], length, mesh.uv[index * 2 + 1], material], index * 13 + 6);
+        data.set([mesh.uv[index * 2], length, mesh.uv[index * 2 + 1], material(source)], index * 13 + 6);
         data.set(tangent.map(value => value / magnitude), index * 13 + 10);
       }
       const elementData = new Uint16Array(mesh.indices.length + 72);
@@ -148,7 +153,7 @@
         const neighbor = points[pointIndex === 0 ? 1 : pointIndex - 1];
         const length = Math.hypot(p.x - neighbor.x, p.y - neighbor.y, p.z - neighbor.z) || 1;
         const normal = [(p.x - neighbor.x) / length, (p.y - neighbor.y) / length, (p.z - neighbor.z) / length];
-        data.set([p.x, p.y, p.z, ...normal, p.u, p.len, 0, role === 2 ? 2 : p.role === 'working' ? 1 : 0,
+        data.set([p.x, p.y, p.z, ...normal, p.u, p.len, 0, material(p),
           ...normal], (count + end) * 13);
         for (let side = 0; side < 12; side++) {
           const a = pointIndex * 12 + side, b = pointIndex * 12 + (side + 1) % 12;
@@ -163,14 +168,14 @@
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices);
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, elementData, gl.STATIC_DRAW);
-      meshes.push({ vertices, indices, count: elementData.length, role, radius });
+      meshes.push({ vertices, indices, count: elementData.length, role, radius, rope: line ? line.id : null });
     }
 
     function prepare(frame) {
       buffers.forEach(buffer => gl.deleteBuffer(buffer));
       buffers = [];
       meshes = [];
-      frame.lines.forEach(line => addMesh(line.points, frame.radius, 0));
+      frame.lines.forEach(line => addMesh(line.points, frame.radius, 0, line));
       (frame.props || []).forEach(prop => {
         if (prop.shape !== 'post') return;
         const half = prop.length / 2;
@@ -217,9 +222,12 @@
       const center = [frame.viewBox[0] + frame.viewBox[2] / 2, frame.viewBox[1] + frame.viewBox[3] / 2];
       gl.uniform2fv(uniforms.center, center);
       const ranges = opts.picked ? Core.highlightRanges(frame, opts.picked) : [];
-      const ends = ranges.flatMap(range => [range.from, range.to]);
-      while (ends.length < 4) ends.push(-1);
-      gl.uniform4fv(uniforms.ranges, ends.slice(0, 4));
+      // Each rope lights only its own ranges, measured along that rope.
+      const rangesFor = mesh => {
+        const ends = ranges.filter(range => range.rope === mesh.rope).flatMap(range => [range.from, range.to]);
+        while (ends.length < 4) ends.push(-1);
+        return ends.slice(0, 4);
+      };
       gl.uniform1f(uniforms.focused, ranges.length ? 1 : 0);
       gl.uniform1f(uniforms.strands, opts.strands === true ? 1 : 0);
       gl.uniform1f(uniforms.scale, scale);
@@ -243,6 +251,7 @@
         gl.uniform1f(uniforms.radius, mesh.radius);
         gl.uniform1f(uniforms.inflate, pass ? 1.5 / scale : 0);
         gl.uniform1f(uniforms.pass, pass);
+        gl.uniform4fv(uniforms.ranges, rangesFor(mesh));
         gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
       }
       active.forEach(mesh => draw(mesh, 0));

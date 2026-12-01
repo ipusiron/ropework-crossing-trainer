@@ -162,7 +162,8 @@ summary { min-height: 44px; cursor: pointer; font-weight: 600; }
 }
 .panels.is-measuring > section[hidden] { contain: none; }
 .panel-baseline { grid-area: 1 / 1; display: block; width: 1px; visibility: hidden; pointer-events: none; }
-.knot-choice { display: flex; gap: 12px; align-items: center; margin-bottom: 4px; }
+.knot-choice { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 12px 0 4px; }
+.knot-choice[hidden] { display: none; }
 .knot-about { margin-top: 16px; }
 .knot-about-line {
   display: block;
@@ -452,6 +453,7 @@ noscript { display: block; padding: 24px; }
 .rope-color.working { fill: var(--rope-working); }
 .rope-shine { stroke: var(--rope-shine); opacity: .32; }
 .rope-stripe { stroke: var(--rope-stripe); stroke-linecap: butt; }
+.rope-stripe.rope-dots { stroke-linecap: round; }
 .post-edge { stroke: var(--post-outline); }
 .post-color { fill: var(--post-fill); }
 .rope-muted { opacity: .4; }
