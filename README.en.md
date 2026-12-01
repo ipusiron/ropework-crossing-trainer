@@ -8,6 +8,36 @@ This page is for learning knot shapes.
 It does not guarantee safety when supporting people or loads.
 Before practical use, take training and have an experienced person check your knot.
 
+## What sets this tool apart
+
+### Checking crossing by crossing
+
+Each crossing of the knot has a number, and you read, one at a time along the steps, which rope passes over at each.
+You check whether the knot is tied by its order of over and under (for the bowline, over, under, under, over, over, under, under, over, under, over, under, over, over, under), not by how the shape looks.
+
+![Step 4 of the Steps tab: the diagram with crossings 1 to 7 and the over-and-under tiles in the order the rope is followed](img/readme-unique-1-en.png)
+
+### Look-alikes side by side
+
+The standard bowline and the cowboy bowline, which looks very like it, are shown side by side with the same numbers at the same places.
+You can see, crossing by crossing, that every crossing has the same over and under, while the order in which the crossings form when tying (1→7→6→5→4→3→2) and the side the tail comes out differ.
+
+![The Compare tab with the standard bowline and the cowboy bowline side by side](img/readme-unique-2-en.png)
+
+### Your own line, checked by mathematics
+
+For a line drawn freehand, the page works out from its crossings whether a knot is left when both ends are pulled.
+When two moves undo the line, you can watch, move by move, which crossings disappear in turn.
+
+![Watching the “Tangle that comes undone” example move by move](img/readme-freehand-3-en.png)
+
+### A link to security
+
+Reference card 20, “Mark, reveal, and block: three ways to protect”, sets shimenawa, seals and locks side by side as three ways to protect: marking a boundary, revealing that something was opened, and blocking it from being opened.
+Cards 13, “Decide what to check, then check it”, and 14, “A knot that was not finished”, take up the same habit for knots: decide what to check instead of trusting how the knot looks.
+
+![Reference card 20: the three figures for mark (shimenawa), reveal (broken seal) and block (lock)](img/readme-unique-4-en.png)
+
 ## Features
 
 - Freehand: for a drawn line or an example line, the page checks whether a knot remains when both ends are pulled.

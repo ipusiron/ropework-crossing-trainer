@@ -1676,6 +1676,8 @@ function setupPanels(ctx) {
     ['about', 'introTitle'], ['diagram', 'helpDiagram'], ['rotate', 'helpRotate'], ['tabs', 'helpTabs'],
     ['safety', 'helpSafety'], ['sources', 'helpSources'], ['related', 'helpRelated']
   ];
+  // The top of the help: what the page is, then what sets it apart, before the contents.
+  const helpTop = el('div', 'help-top', helpProse);
   const toc = el('nav', 'help-toc', helpProse);
   bind(toc, 'helpContents', null, 'aria-label');
   label('h3', '', toc, 'helpContents');
@@ -1696,7 +1698,11 @@ function setupPanels(ctx) {
   function lines(parent, keys) {
     return sentenceBlock(parent, language => keys.map(key => M.t(key, {}, language)));
   }
-  lines(helpSections.about, ['intro1', 'intro2', 'intro3']);
+  lines(helpTop, ['intro1', 'intro2', 'intro3']);
+  // What sets this tool apart, one line each, with the tab or cards to open.
+  label('h3', '', helpTop, 'helpUniqueTitle');
+  const unique = el('ul', 'help-unique', helpTop);
+  [0, 1, 2, 3].forEach(index => sentenceBlock(el('li', '', unique), language => [M.t('helpUnique', {}, language)[index]]));
   const capabilities = el('ul', 'help-capabilities', helpSections.about);
   let tabAfterHelp = null;
   [

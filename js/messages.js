@@ -505,6 +505,19 @@
     helpSafety: ['安全について', 'Safety'],
     helpSources: ['出典', 'Sources'],
     helpRelated: ['関連ツール', 'Related tools'],
+    helpUniqueTitle: ['このツールならではの点', 'What sets this tool apart'],
+    helpUnique: [[
+      '交点ごとに上下で確かめる：番号を振った交点ごとに、どちらのロープが上を通るかを読み、結べたかを上下の並びで確かめます（「手順で結ぶ」タブ）。',
+      '取り違えを並べて見比べる：標準のもやい結びとカウボーイ・ボーラインを同じ番号で並べ、交点ごとの違いを見ます（「見比べる」タブ）。',
+      '自分で描いた線を数学で判定する：描いた線の両端を引いたとき結び目が残るかを、交点の上下から計算します（「フリーハンド」タブ）。',
+      'セキュリティの見方とつなげる：注連縄・封・錠の3つの守り方と、見る所を決めて確かめる考え方を読めます（「座学」のカード13・14・20）。'
+    ], [
+      'Crossing by crossing: read which rope passes over at each numbered crossing, and check the knot by its order of over and under (Steps tab).',
+      'Look-alikes side by side: the standard bowline and the cowboy bowline carry the same numbers, so you can compare them crossing by crossing (Compare tab).',
+      'Your own line, checked by mathematics: whether a knot is left when both ends of a drawn line are pulled is worked out from its crossings (Freehand tab).',
+      'A link to security: read about three ways to protect, by marking, revealing, and blocking, and about deciding what to check before checking it'
+        + ' (Reference, cards 13, 14, and 20).'
+    ]],
     helpOpenTab: ['このタブを開く', 'Open this tab'],
     helpOpenTabLabel: ['{name}のタブを開く', 'Open the {name} tab'],
     helpCanSteps: ['もやい結びの手順を1手ずつ進め、交点の上下を文字と図で確かめられます。',
