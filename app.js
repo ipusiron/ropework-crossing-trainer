@@ -819,7 +819,7 @@
     words(group.spread, state.spread ? 'unspread' : 'spread');
     disable(group.spread, !available || ended || ['front', 'back'].includes(view));
     const reasonKeys = [];
-    if (!available) reasonKeys.push('disabledRotation');
+    if (!available) reasonKeys.push('statusUnavailable');
     else {
       if (ended) reasonKeys.push(looseEnd ? 'disabledSpreadFinal' : 'disabledSpreadTight');
       else if (['front', 'back'].includes(view)) reasonKeys.push('disabledSpreadFlat');
@@ -843,8 +843,9 @@
       notice: ended && state.notice === 'hidden' ? '' : state.notice,
       tightened: ended && !looseEnd, nearSide: !ended && C.nearSide(state), unavailable: !available,
       postKey: ui().statusPost }, lang);
+    // Why the figure cannot be turned is said once, under the turning buttons.
     if (!available) {
-      sentences = M.t('statusUnavailable', {}, lang);
+      sentences = [];
       if (view === 'back') sentences.push(...M.t('statusBack', {}, lang));
       if (ended && !looseEnd) sentences.push(...M.t('statusTight', {}, lang));
     }

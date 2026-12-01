@@ -74,15 +74,15 @@ def rotation_cases(p, engine, report):
                                     'expected': turnable, 'errors': errors, 'external': [], 'pass': ok and not errors})
         else:
             stopped = after['available'] == 'false' and after['right'] == 'true' and after['retry'] == 'shown' \
-                and after['reason'].startswith('この端末では、') \
-                and {k: during[k] for k in turnable} == turnable
+                and after['reason'].startswith('この端末では、図を回して表示できません。') \
+                and '図を回して' not in after['status'] and {k: during[k] for k in turnable} == turnable
             page.locator('#panel-steps [data-action=retry]').click()
             page.wait_for_timeout(300)
             again = page.evaluate(ROTATION)
             report['cases'].append({'engine': engine, 'width': 390, 'case': name+'/stop, then try again',
                                     'actual': [during, after, again], 'expected': turnable, 'errors': errors,
                                     'external': [], 'pass': stopped and {k: again[k] for k in turnable} == turnable
-                                    and 'この端末では' not in again['reason'] and not errors})
+                                    and '図を回して' not in again['reason'] and not errors})
         page.close()
     browser.close()
 
