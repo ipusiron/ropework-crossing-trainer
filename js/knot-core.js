@@ -538,6 +538,15 @@
     };
   }
 
+  // A crossing where one rope closes a loop on itself is just forming while
+  // that loop is still short. Its number stays hidden until the loop is
+  // 4.5 rope widths long, the size at which the first loop of the handcuff
+  // knot shows its number in step 1, so every new loop follows one rule.
+  const YOUNG_LOOP = 4.5;
+  function youngLoop(crossing, ropeWidth) {
+    return crossing.a.rope === crossing.b.rope && Math.abs(crossing.a.len - crossing.b.len) < ropeWidth * YOUNG_LOOP;
+  }
+
   // Each knot has its own last step and its own forms to compare. The open
   // form before tightening is the default step; the bowline needs no `knot`.
   // The handcuff knot has no forms to compare, so its `vs` is null.
@@ -561,6 +570,6 @@
   return Object.freeze({ build, validate, sample, pointAt, atU, atLength, findCrossings, segmentHit, sequences, displayHeights,
     project, projectFrame, compareCrossings, mirror: frame => transformFrame(frame, false), back: frame => transformFrame(frame, true),
     normalizeAngles, snapAngles, classifyView, nearSide, sortSegments, labelPositions, highlightRanges, tyingOrder, tubeMesh, readUrl,
-    writeKnot, distance,
+    writeKnot, distance, youngLoop,
     braidClosure, figureEightCurve, braidFigure });
 }));

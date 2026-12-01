@@ -520,7 +520,9 @@
       const badgeFont = Math.max(10 / scale, frame.ropeWidth * .85);
       const radius = flatNumbers ? frame.ropeWidth * .8 : Math.max(frame.ropeWidth * .8, badgeFont * .7);
       const labels = frame.tightened ? [] : Core.labelPositions(projected, { radius, post: options.post });
-      const visibleLabels = labels.filter(label => options.numbers
+      // A loop that has only just formed shows its number once it has grown.
+      const young = new Set(frame.crossings.filter(c => Core.youngLoop(c, frame.ropeWidth)).map(c => c.id));
+      const visibleLabels = labels.filter(label => !young.has(label.id)).filter(label => options.numbers
         || (!flatNumbers && (String(options.picked) === String(label.id) || options.picked === label.number)));
       visibleLabels.forEach((label, index) => {
         const item = badgeAt(index);

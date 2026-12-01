@@ -169,3 +169,43 @@ test('注意の文と「この結びについて」：決めた文を使い、�
   assert.match(M.ja.handcuffFeaturesNote.join(''), /#1140.*#1134/);
   for (const word of ['ハンドカフノット', '左の輪', '右の輪', '左の端', '右の端']) assert.ok(I.WHOLE_WORDS.includes(word), word);
 });
+
+test('生まれたばかりの小さい輪は、手順1も手順2も同じ大きさになるまで番号の札を隠す', () => {
+  const young = position => {
+    const frame = Core.build(knot, { position });
+    return frame.crossings.filter(c => Core.youngLoop(c, frame.ropeWidth)).map(c => c.number);
+  };
+  // The first position in a step at which the crossing shows its number, and its loop then.
+  const firstShown = (from, number) => {
+    for (let i = 0; i <= 100; i++) {
+      const position = from + i / 100, frame = Core.build(knot, { position });
+      const crossing = frame.crossings.find(c => c.number === number);
+      if (crossing && !Core.youngLoop(crossing, frame.ropeWidth)) {
+        return { step: i / 100, loop: Math.abs(crossing.a.len - crossing.b.len) / frame.ropeWidth };
+      }
+    }
+    return null;
+  };
+  // The right loop of step 2 forms early and small; its number waits.
+  assert.deepEqual(young(1.22), [2]);
+  assert.deepEqual(young(1.26), [2]);
+  assert.deepEqual(young(1.5), []);
+  const one = firstShown(0, 1), two = firstShown(1, 2);
+  assert.ok(one && two, JSON.stringify({ one, two }));
+  // Both loops first show their number at about the same point of their step and the same size.
+  assert.ok(Math.abs(one.step - two.step) <= 0.02, JSON.stringify({ one, two }));
+  assert.ok(one.loop >= 4.5 && two.loop >= 4.5 && Math.abs(one.loop - two.loop) < 0.6, JSON.stringify({ one, two }));
+  // At every whole step, of every knot and form, all numbers show.
+  for (const each of Data.knots) {
+    const shapes = each.id === 'bowline' ? Data.shapeIds : [undefined];
+    for (const shape of shapes) {
+      // The other forms exist only as their complete loose form.
+      const steps = shape && shape !== 'standard' ? [undefined] : each.steps.map((_, step) => step);
+      for (const step of steps) {
+        const frame = Core.build(each, step === undefined ? { shape } : { position: step, shape });
+        assert.deepEqual(frame.crossings.filter(c => Core.youngLoop(c, frame.ropeWidth)).map(c => c.number), [],
+          [each.id, shape, step].join(' '));
+      }
+    }
+  }
+});
