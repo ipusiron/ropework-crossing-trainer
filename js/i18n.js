@@ -18,7 +18,7 @@
     '交点', '余り', '上側', '下側', '左側', '右側', 'しま模様', '矢じり', '結び目理論',
     'ときに使います', 'ために使います', 'ことができます', 'になる所', 'こちら側',
     'アメリカ自然史博物館', '国立民族学博物館', 'インカ帝国', '主ひも', '藁算', '結縄', '組みひも', '三つ編み',
-    '絡み目', '閉包', '八重山', '田代安定', '塗り分け', '描き足', '描き直', 'σ1⁻¹', 'σ2⁻¹', 'σ1', 'σ2'
+    '絡み目', '閉包', '八重山', '田代安定', '塗り分け', '描き足', '描き直', '何cm', 'σ1⁻¹', 'σ2⁻¹', 'σ1', 'σ2'
   ].sort((a, b) => b.length - a.length));
   const UNITS = new RegExp('(?:交点|手順)\\d+(?:[／/]\\d+)?|\\d+(?:\\.\\d+)?(?:'
     + ['交点', 'か所', '箇所', '通り', 'インチ', 'ポンド', 'kg', 'cm', 'mm', 'px', 'つ', '本', '手', '回', '枚', '個',
@@ -61,6 +61,8 @@
     for (let i = 1; i < text.length; i++) {
       if (!boundaries.has(i) || protectedEdges.has(i)) continue;
       if (noStart.test(text[i]) || noEnd.test(text[i - 1]) || /\s/.test(text[i])) continue;
+      // A no-break space joins the words on either side (Ops Loadout).
+      if (text[i - 1] === ' ') continue;
       // Keep inflections and particles with the preceding word, including split kana runs.
       if (/[ぁ-ゖ]/.test(text[i]) && !lineEnd.test(text[i - 1]) && !/\s/.test(text[i - 1])) continue;
       result.push(text.slice(start, i));

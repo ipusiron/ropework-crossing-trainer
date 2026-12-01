@@ -180,6 +180,10 @@ test('数のすぐあとの単位・助数詞の前で折らず、英語は数�
     protectWord(`これは${word}です。`, word.replace(/^第/, ''));
   }
   assert.deepEqual(I.phrases('行列式1が初めて現れるのは10交点です。').filter(part => part.includes('10')), ['10交点です。']);
+  protectWord(M.ja.ref16Title, '何cm');
+  // Names joined by a no-break space stay on one line in headings too.
+  protectWord(M.ja.ref37Title, 'Ops Loadout');
+  for (const word of ['塗り分け', '描き足', '描き直']) protectWord(`線を${word}してください。`, word);
   // Every number with a unit in the card text and in the figure captions.
   const figureSource = fs.readFileSync(path.join(__dirname, '../app.js'), 'utf8');
   const captions = [...figureSource.matchAll(/'([^'\n]*[ぁ-んァ-ヶ一-龯][^'\n]*)'/g)].map(match => match[1]);
