@@ -1056,14 +1056,17 @@ function setupPanels(ctx) {
   function reasonKeys(result) {
     const keys = {
       '0b': [['reason0b']],
-      1: [['reason1a'], ['reason1b']],
+      // Where the tool cannot decide: what happened, why that stops the check,
+      // and what to do about it.
+      1: [['reason1a'], ['reason1Why'], ['reason1b']],
       2: result.layering === 'earlier' ? [['reason2Earlier'], ['reason2EarlierOut']]
         : result.enclosed ? [['reason2Later'], ['reason2LaterIn1'], ['reason2LaterIn2']] : [['reason2Later'], ['reason2LaterOut']],
-      3: result.enclosed === 'end' ? [['reason3End1'], ['reason3End2'], ['reason3End3']] : [['reason3Start1'], ['reason3Start2']],
+      3: result.enclosed === 'end' ? [['reason3End1'], ['reason3Mark'], ['reason3Why'], ['reason3End3']]
+        : [['reason3Start1'], ['reason3Mark'], ['reason3Why'], ['reason3Start2']],
       4: [['reason4']],
       5: [['reason5a', { det: result.determinant }], ['reason5b']],
       6: [[result.moves.length ? 'reason6a' : 'reason6Kept', { n: result.remaining }], ['reason6b'], ['reason6c']],
-      7: [['reason7a', { n: result.remaining }], ['reason7b']]
+      7: [['reason7a', { n: result.remaining }], ['reason7b'], ['reason7Why1'], ['reason7Why2']]
     }[result.order] || [];
     if (result.name && !result.enclosed) keys.push([result.name === 'trefoil' ? 'reasonTrefoil' : 'reasonFigureEight']);
     return keys;
