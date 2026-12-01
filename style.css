@@ -737,6 +737,23 @@ noscript { display: block; padding: 24px; }
   border: 2px solid var(--warning);
   background: var(--panel);
   }
+/* Inside "Details" the words keep clear of the frame's edge. */
+.freehand-details-body {
+  padding: 10px 16px 12px;
+  }
+.freehand-details-text > * + * {
+  margin-block-start: 8px;
+  }
+.freehand-details-list {
+  margin-block-end: 0;
+  padding-inline-start: 1.25em;
+  line-height: 1.7;
+  }
+.freehand-details-list ul {
+  margin: 0;
+  padding-inline-start: 1.25em;
+  list-style: circle;
+  }
 .freehand-step-tools, .freehand-paint-tools {
   display: flex;
   flex-wrap: wrap;

@@ -1020,8 +1020,13 @@ function setupPanels(ctx) {
   details.id = 'freehand-details';
   label('h3', '', el('summary', '', details), 'detailsTitle');
   const detailsBody = el('div', 'freehand-details-body', details);
-  const detailsText = el('div', 'panel-prose', detailsBody);
+  const detailsText = el('div', 'freehand-details-text', detailsBody);
   detailsText.id = 'freehand-details-text';
+  const detailsLead = el('div', 'panel-prose', detailsText);
+  label('span', 'sentence', detailsLead, 'detailsLead1');
+  label('span', 'sentence', detailsLead, 'detailsLead2');
+  const detailsNote = el('div', 'panel-prose freehand-details-note', detailsText);
+  const detailsList = el('ul', 'freehand-details-list', detailsText);
   const paintTools = el('div', 'freehand-paint-tools', detailsBody);
   const paintButton = control(paintTools, 'paintToggle', () => {
     painted = !painted;
@@ -1064,20 +1069,37 @@ function setupPanels(ctx) {
     return keys;
   }
 
-  function detailKeys(result) {
-    const keys = [['detailsLead1'], ['detailsLead2']];
-    if (result.order === '0b') return [...keys, ['detailsNoCrossing']];
-    if (result.order === '1') return [...keys, ['detailsTrouble']];
+  // The details: why numbers are left out (as sentences), then the list of
+  // "name: value" items; three-colouring carries its rule and meaning below.
+  function detailParts(result) {
+    if (result.order === '0b') return { notes: [['detailsNoCrossing']], items: [] };
+    if (result.order === '1') return { notes: [['detailsTrouble']], items: [] };
+    const items = [];
     if (result.moves.length) {
       const list = result.moves.map(move => tr(move.type === 'twist' ? 'detailsMoveTwist' : 'detailsMovePull',
-        { a: move.crossings[0], b: move.crossings[1] })).join(getLang() === 'en' ? ', ' : '、');
-      keys.push(['detailsSteps', { list }]);
-    } else keys.push(['detailsNone']);
-    if (result.enclosed) return [...keys, ['detailsEnclosed']];
-    keys.push(['detailsRemaining', { n: result.remaining }], ['detailsDeterminant', { det: result.determinant }],
-      [result.tricolor ? 'detailsTricolorYes' : 'detailsTricolorNo'], ['detailsTricolorRule']);
-    if (result.name) keys.push([result.name === 'trefoil' ? 'detailsNameTrefoil' : 'detailsNameFigureEight']);
-    return keys;
+        { a: move.crossings[0], b: move.crossings[1] })).join(' → ');
+      items.push([['detailsSteps', { list }]]);
+    } else items.push([['detailsNone']]);
+    if (result.enclosed) return { notes: [['detailsEnclosed']], items };
+    items.push([['detailsRemaining', { n: result.remaining }]], [['detailsDeterminant', { det: result.determinant }]],
+      [[result.tricolor ? 'detailsTricolorYes' : 'detailsTricolorNo'], ['detailsTricolorRule'], ['detailsTricolorMeaning']]);
+    if (result.name) items.push([[result.name === 'trefoil' ? 'detailsNameTrefoil' : 'detailsNameFigureEight']]);
+    return { notes: [], items };
+  }
+
+  function renderDetails(result) {
+    const { notes, items } = detailParts(result);
+    sentences(detailsNote, notes.map(([key, values]) => tr(key, values)));
+    detailsNote.hidden = !notes.length;
+    detailsList.replaceChildren();
+    detailsList.hidden = !items.length;
+    items.forEach(([[key, values], ...sub]) => {
+      const item = el('li', '', detailsList);
+      ctx.text(el('span', '', item), tr(key, values));
+      if (!sub.length) return;
+      const inner = el('ul', '', item);
+      sub.forEach(([subKey]) => ctx.text(el('li', '', inner), tr(subKey)));
+    });
   }
 
   function renderCheck() {
@@ -1089,7 +1111,7 @@ function setupPanels(ctx) {
     reasonBox.hidden = !reasons.length;
     sentences(reasonText, reasons.map(([key, values]) => tr(key, values)));
     details.hidden = drawingNow || result.order === '0a';
-    sentences(detailsText, details.hidden ? [] : detailKeys(result).map(([key, values]) => tr(key, values)));
+    if (!details.hidden) renderDetails(result);
     // Painting is offered only when the line can be three-coloured.
     const paintable = !details.hidden && result.tricolor === true && !result.enclosed;
     if (!paintable) painted = false;
