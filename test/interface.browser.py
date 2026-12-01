@@ -332,6 +332,15 @@ FIGURE_FIT = r"""() => {
   return { figures: document.querySelectorAll('.reference-figure svg[viewBox]').length, issues };
 }"""
 
+# Card 35 draws the braid and, below it, the figure-eight knot. The knot must
+# not shrink to a small sketch beside the braid: on screen it is at least 0.8
+# times as wide.
+BRAID_KNOT_WIDTH = r"""() => {
+  const groups = [...document.querySelectorAll('#card-35 .reference-figure svg g.ref-closed')];
+  const widths = groups.map(group => Math.round(group.getBoundingClientRect().width * 10) / 10);
+  return {groups: groups.length, braid: widths[0], knot: widths[1], wide: widths.length === 2 && widths[1] >= widths[0] * .8};
+}"""
+
 MEASURE = r"""() => {
   const issues = {overflow: [], targets: [], words: [], protectedWords: [], sentences: [], placeholders: [], languageLeaks: []};
   const visible = node => node.checkVisibility() && node.getBoundingClientRect().width > 0;
@@ -487,6 +496,11 @@ def run(args):
                                 report['layouts'].append({'case':key+'/table-fit','issues':tables})
                                 check(key+'/table-fit/tables',tables['tables']>=1)
                                 check(key+'/table-fit/issues',tables['issues'],[])
+                            if tab == 'reference' and width in (320, 390, 1280):
+                                sizes = page.evaluate(BRAID_KNOT_WIDTH)
+                                report['layouts'].append({'case':key+'/braid-knot-width','issues':sizes})
+                                check(key+'/braid-knot-width',{'groups':sizes['groups'],'wide':sizes['wide']},
+                                      {'groups':2,'wide':True})
                             if tab == 'reference' and width in (390, 1280):
                                 # Card 1 is already open via ref-open-all; measure its term tiles.
                                 term = page.evaluate(TERM_CHECK)

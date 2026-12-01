@@ -494,3 +494,17 @@ test('組みひものカードの2つの図は、どちらも交点4つ・行列
   assert.deepEqual([braid[0].x, braid[0].y, braid.at(-1).x, braid.at(-1).y], [44, 96, 44, 96]);
   assert.deepEqual(Array.from(new Set(braid.map(p => p.strand))), [0, 1, 2]);
 });
+
+test('組みひものカードの8の字結び目は、4つの交点のどの2つも、ロープの太さの3倍以上離れている', () => {
+  // The rope is drawn as wide as the outline stroke of `.ref-rope`.
+  const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'style.css'), 'utf8');
+  const thickness = Number(css.match(/\.ref-rope\s*\{[^}]*stroke-width:\s*([\d.]+)/)[1]);
+  const crossings = Core.findCrossings(Core.braidFigure().knot);
+  assert.equal(crossings.length, 4);
+  for (let i = 0; i < crossings.length; i++) {
+    for (let j = i + 1; j < crossings.length; j++) {
+      const gap = Math.hypot(crossings[i].x - crossings[j].x, crossings[i].y - crossings[j].y);
+      assert.ok(gap >= thickness * 3, `crossings ${i} and ${j} are ${gap.toFixed(1)} apart`);
+    }
+  }
+});

@@ -495,15 +495,16 @@
     return measureClosed(points, steps);
   }
 
-  // The figure-eight knot in the form given by Trautwein. Its drawing has four
-  // crossings, three of them close to square, so every gap stays short. The
-  // curve spans x from -18 to 22 and y from -13 to 13 before scaling.
+  // The figure-eight knot, with the heights Trautwein gives. The plane curve
+  // is widened from his so the four crossings stand far apart and all are
+  // close to square, and the strands keep clear of each other between them.
+  // The curve spans x and y from -17.5 to 17.5 and -16 to 16 before scaling.
   function figureEightCurve({ cx, cy, scale, count = 480 }) {
     const points = [];
     for (let i = 0; i <= count; i++) {
       const t = 2 * Math.PI * i / count;
-      const x = 10 * (Math.cos(t) + Math.cos(3 * t)) + Math.cos(2 * t) + Math.cos(4 * t) - 2;
-      const y = 6 * Math.sin(t) + 10 * Math.sin(3 * t);
+      const x = 8 * Math.cos(t) + 2.5 * Math.cos(2 * t) + 9.5 * Math.cos(3 * t) + 2.5 * Math.cos(4 * t) - 5;
+      const y = 7.5 * Math.sin(t) - 3 * Math.sin(2 * t) + 9.5 * Math.sin(3 * t) + .5 * Math.sin(4 * t);
       const z = 4 * Math.sin(3 * t) * Math.sin(2.5 * t) + 4 * Math.sin(4 * t) - 2 * Math.sin(6 * t);
       points.push({ x: cx + scale * x, y: cy + scale * y, z });
     }
@@ -518,7 +519,7 @@
       word: [1, -2, 1, -2],
       braid: braidClosure([1, -2, 1, -2], { x: [44, 84, 124], top: 96, row: 40, lead: 30,
         arcs: [{ reach: 236, depth: 62 }, { reach: 204, depth: 42 }, { reach: 172, depth: 22 }] }),
-      knot: figureEightCurve({ cx: 130, cy: 472, scale: 4 })
+      knot: figureEightCurve({ cx: 130, cy: 502, scale: 6 })
     };
   }
 
