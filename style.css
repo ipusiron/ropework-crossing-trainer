@@ -482,20 +482,70 @@ noscript { display: block; padding: 24px; }
 .panel-heading {
   margin-block: 0 1rem;
   }
+/* Freehand: the two groups of buttons, the frame, then the check, the
+   crossings and the key to the marks. From 900 px the check sits beside the
+   frame, top edges level, and the crossings and key stay under the frame. */
+.freehand-question {
+  margin-block-end: 12px;
+  }
+.freehand-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 40px;
+  margin-block-end: 16px;
+  }
+.freehand-bar .panel-actions {
+  gap: 8px;
+  }
+@media (width < 600px) {
+  .freehand-bar > * {
+  flex-basis: 100%;
+  }
+}
 .freehand-tools {
   justify-content: flex-start;
   }
+.freehand-below > * {
+  margin-block-start: 8px;
+  }
+.freehand-below .input-reasons {
+  min-height: 0;
+  margin-block-end: 0;
+  }
 .freehand-notice {
-  min-height: 3.4em;
-  margin-block: .5rem;
   color: var(--warning);
   }
+.freehand-below .input-reasons:empty, .freehand-notice:not(:has(.sentence:not([hidden]))) {
+  margin-block-start: 0;
+  }
+.freehand-check, .freehand-crossing-block, .freehand-key {
+  margin-block-start: 16px;
+  }
+.freehand-crossing-block > h3 {
+  margin-block-end: 8px;
+  }
+@media (min-width: 900px) {
+  .freehand-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 800px) minmax(280px, 1fr);
+  grid-template-rows: auto auto auto auto auto 1fr;
+  grid-template-areas: "bar bar" "frame check" "below check" "list check" "key check" ". check";
+  column-gap: 24px;
+  align-items: start;
+  }
+  .freehand-bar { grid-area: bar; }
+  .freehand-frame { grid-area: frame; }
+  .freehand-below { grid-area: below; }
+  .freehand-check { grid-area: check; margin-block-start: 0; }
+  .freehand-crossing-block { grid-area: list; }
+  .freehand-key { grid-area: key; }
+}
 .freehand-frame {
   position: relative;
   width: 100%;
   max-width: 800px;
   aspect-ratio: 4 / 3;
-  margin-inline: auto;
   border: 1px solid var(--line);
   border-radius: .75rem;
   background: var(--panel);
@@ -524,7 +574,7 @@ noscript { display: block; padding: 24px; }
   display: none;
   }
 .freehand-legend {
-  margin-block: .65rem;
+  margin-block-end: 4px;
   line-height: 1.65;
   }
 .freehand-rope {
@@ -583,18 +633,23 @@ noscript { display: block; padding: 24px; }
   paint-order: stroke;
   font-weight: 700;
   }
+/* The crossings tile across and wrap; each card is as wide as its words. */
 .freehand-crossings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
   padding: 0;
   list-style: none;
   }
 .freehand-crossing-row {
   display: flex;
+  flex: 0 1 auto;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: .5rem 1rem;
-  padding: .75rem;
-  margin-block: .5rem;
+  gap: 8px 16px;
+  max-width: 100%;
+  padding: 8px 8px 8px 12px;
   border: 1px solid var(--line);
   border-radius: .5rem;
   }
@@ -603,7 +658,7 @@ noscript { display: block; padding: 24px; }
   background: var(--soft);
   }
 .freehand-crossing-description {
-  flex: 1 1 14rem;
+  flex: 1 1 auto;
   min-width: 0;
   }
 .freehand-swap {
@@ -657,8 +712,16 @@ noscript { display: block; padding: 24px; }
   fill: none;
   stroke: var(--warning);
   }
+/* Each block of the check: heading, 6 px, contents; 16 px between blocks. */
 .freehand-check {
-  margin-block: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  }
+.freehand-check > div > h3, .freehand-check > div > h4 {
+  margin-block: 0 6px;
+  font-size: 16px;
   }
 .freehand-verdict {
   padding: .65rem .85rem;
@@ -678,15 +741,14 @@ noscript { display: block; padding: 24px; }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: .5rem 1rem;
-  margin-block: .5rem;
+  gap: 8px 16px;
+  margin-block-start: 8px;
   }
 .freehand-paint-tools {
   flex-direction: column;
   align-items: flex-start;
   }
 .freehand-caveat {
-  margin-block-start: 1rem;
   color: var(--muted);
   }
 .reference-tools {
@@ -1022,8 +1084,7 @@ html:has(#help-dialog[open]) {
   .freehand-frame {
   max-width: min(800px, calc(55dvh * 4 / 3));
   }
-}
-@media (width < 360px) {
+}@media (width < 360px) {
   .genre-content {
   padding-inline: .5rem;
   }
