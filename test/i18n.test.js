@@ -306,6 +306,24 @@ test('強調の7番号は正面イラストと回した図で文が替わる', (
   }
 });
 
+test('画面の文に、見えない字や、見た目の似た別の字を混ぜない', () => {
+  // Variation selectors, CJK compatibility ideographs, radicals that look like
+  // kanji, zero-width and direction marks, the byte order mark and the soft
+  // hyphen can make one character render in another face or break a line in
+  // an odd place. Every text that reaches the page is normalised (NFC).
+  const odd = /[︀-️\u{E0100}-\u{E01EF}豈-﫿\u{2F800}-\u{2FA1F}⺀-⻿⼀-⿟​-‏‪-‮⁠-⁩﻿­]/u;
+  for (const [name, text] of [...leaves(M.ja), ...leaves(M.en)]) {
+    assert.doesNotMatch(text, odd, name);
+    assert.equal(text, text.normalize('NFC'), name);
+  }
+  for (const file of ['index.html', 'app.js', 'js/messages.js', 'js/knots.js', 'js/i18n.js', 'js/diagram.js']) {
+    const source = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+    const at = source.search(odd);
+    assert.equal(at, -1, `${file}: U+${at < 0 ? '' : source.codePointAt(at).toString(16).toUpperCase()}`);
+    assert.equal(source, source.normalize('NFC'), file);
+  }
+});
+
 test('使わない呼び名を含まず、画面用の説明は1文ずつ保存する', () => {
   const forbidden = /層|3D|高さの差|手前|奥|木を表示|木を隠す|イラスト表示|立体表示|効く|走る|照合|突き合わせ|構図|落とし穴|潰す|向き|おすすめ/;
   for (const [name, text] of leaves(M.ja)) assert.doesNotMatch(text, forbidden, name);
