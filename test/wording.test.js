@@ -152,3 +152,8 @@ test('札で交点を選んでいるあいだは、その手順でできた交�
   assert.match(diagram, /guides\.classList\.toggle\('is-faint', !!options\.guidesFaint\);/);
   assert.match(css, /\.stopped-guides\.is-faint \{ opacity: \.3; \}/);
 });
+
+test('幅900px未満では、手順の番号と交点の行を、取っておいた高さの下端に寄せて図のすぐ上に置く', () => {
+  const css = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
+  assert.match(css, /@media \(width < 900px\) \{ \.step-info > \.step-info-content \{ align-self: end; \} \}/);
+});

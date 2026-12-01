@@ -242,6 +242,9 @@ summary { min-height: 44px; cursor: pointer; font-weight: 600; }
 .step-info { display: grid; padding: 4px 0; }
 .step-info > div { grid-area: 1 / 1; }
 .step-info-measure { visibility: hidden; pointer-events: none; }
+/* Below 900px the figure comes next, so the step number and its lines sit at
+   the bottom of the room kept for the tallest step, right above the figure. */
+@media (width < 900px) { .step-info > .step-info-content { align-self: end; } }
 .step-info h2 { margin-bottom: 5px; }
 /* The step number, with a link to the longer text under the tiles. */
 .step-head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; }
