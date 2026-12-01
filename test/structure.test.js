@@ -73,3 +73,17 @@ test('The document uses local classic scripts in order and the strict policy', (
   }
   assert.match(html, /target="_blank" rel="noopener noreferrer"/);
 });
+
+test('The document carries OGP: the README description, the public address and the screenshot', () => {
+  const html = read('index.html');
+  const meta = (attr, name) => (html.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)">`)) || [])[1];
+  const description = read('README.md').match(/^description_ja: "([^"]*)"$/m)[1];
+  const base = 'https://ipusiron.github.io/ropework-crossing-trainer/';
+  assert.equal(meta('property', 'og:title'), 'Ropework Crossing Trainer');
+  assert.equal(meta('property', 'og:description'), description);
+  assert.equal(meta('property', 'og:url'), base);
+  assert.equal(meta('property', 'og:image'), base + 'assets/screenshot.png');
+  assert.equal(meta('name', 'twitter:card'), 'summary_large_image');
+  const png = fs.readFileSync(path.join(root, 'assets', 'screenshot.png'));
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+});
