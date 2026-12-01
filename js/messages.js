@@ -61,7 +61,7 @@
         items: ['船をもやうために、へさき（bow）のロープ（line）を杭などに結ぶための結び',
           '輪がしまってこないので、潮のみちひきのある場所でも使える',
           '使いみちが多く、結ぶ順や変形・応用の形も多いので、「ロープむすびの王さま」といわれる',
-          'かなめになっているのは、交点1〜7が集まった結び目の部分で、2本のロープをつなぐ結び（ベンド）の1つと同じ形'] }
+          'かなめになっているのは、交点1〜7が集まった結び目の部分で、2本のロープをつなぐ結び（ベンド）の1つと同じ形（くわしくは「座学」のカード4）'] }
     ], [
       'Makes a loop at the end of a rope that does not tighten when pulled',
       'The loop keeps its size under load',
@@ -77,7 +77,7 @@
         items: ['A knot for tying the line at a boat’s bow to a post or the like, to moor the boat',
           'Its loop does not draw tight, so it can be used where the tide rises and falls',
           'It has many uses, and many tying orders, variations and applied forms, so it is said to be the “king of rope knots”',
-          'Its key part, the knotted part where crossings 1 to 7 gather, has the same shape as one of the knots that join two ropes (bends)'] }
+          'Its key part, the knotted part where crossings 1 to 7 gather, has the same shape as one of the knots that join two ropes (bends; see card 4 in Reference)'] }
     ]],
     bowlineCautions: [[
       '力がかかっていないときや、力が繰り返しかかるときに、ゆるむことがある',
@@ -1551,7 +1551,7 @@
       { type: 'term', term: '園芸・農作業', sentences: ['丈の高い植物を支柱に留める、切った枝を束ねる、といった場面で使います。',
         '植物は育って太くなるので、茎の側にはゆとりを持たせます。'] },
       { type: 'p', sentences: ['この版で手順を扱わない結びの名前も、調べたなかに出てきました。',
-        '巻き結び、自在結び、南京結び、8の字結びなどです。',
+        '巻き結び、自在結び、南京結び、8の字結び、もやい結びのかなめと同じ形のシート・ベンド（ひとえつぎ）などです。',
         'このツールでは、名前を挙げるだけで、形も結び方も書きません。'] }
     ], [
       { type: 'p', sentences: ['The eight scenes below show where ropework helps.',
@@ -1575,7 +1575,7 @@
       { type: 'term', term: 'Gardening and farming', sentences: ['Tying tall plants to a stake, bundling cut branches.',
         'Plants grow thicker over time, so leave slack on the stem side.'] },
       { type: 'p', sentences: ['Some knots not covered in this tool also appeared in the sources.',
-        'Clove hitch, adjustable hitch, trucker’s hitch, and figure-eight knot are examples.',
+        'Clove hitch, adjustable hitch, trucker’s hitch, figure-eight knot, and the sheet bend, which has the same shape as the key part of the bowline, are examples.',
         'This tool only names them; no shape or tying step is shown.'] }
     ]],
     ref8Body: [[
