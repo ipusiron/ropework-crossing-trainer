@@ -219,7 +219,7 @@
       return { lines, width: Math.max(...lines.map(measure), 0), height: font * (1 + (lines.length - 1) * 1.3) };
     }
 
-    function placeNotes(jobs, projected, visibleLabels, options, box, scale) {
+    function placeNotes(jobs, projected, visibleLabels, options, box, scale, pieces = []) {
       const hint = host.parentElement.querySelector('.rotate-hint');
       const hintVisible = !!hint && !hint.hidden;
       const key = JSON.stringify([box, scale, options.turn, options.tilt, options.post, hintVisible, !!options.dragging,
@@ -257,9 +257,10 @@
       };
       const obstacles = visibleLabels.map(label => ({ x: label.x - label.r - clearance,
         y: label.y - label.r - clearance, width: 2 * (label.r + clearance), height: 2 * (label.r + clearance) }));
-      // A job may add a piece to the rope, as the tip arrow does.
+      // A job may add a piece to the rope, as the tip arrow does; the arrowhead
+      // past the tip of the working end counts as rope in every view.
       const rope = projected.lines.flatMap(line => line.points.slice(1).map((b, index) => [line.points[index], b]))
-        .concat(jobs.flatMap(job => job.extra || []));
+        .concat(pieces, jobs.flatMap(job => job.extra || []));
       if (options.post) (projected.props || []).forEach(prop => {
         const source = lastFrame.props.find(value => value.id === prop.id);
         const at = Core.project({ x: source.at[0], y: source.at[1], z: 0 }, options);
@@ -279,6 +280,7 @@
           y: box[1] - spareY + (note.top - frame.top) / scale - margin,
           width: note.width / scale + 2 * margin, height: note.height / scale + 2 * margin });
       }
+      const placed = [];
       jobs.forEach(job => {
         const text = String(job.text || '');
         attribute(job.node, 'data-label-key', job.key || '');
@@ -295,6 +297,11 @@
           const from = rectangleEdge(rect, anchor), end = leaderEnd({ ...job, anchor }, from);
           return visibleLabels.some(label => pointSegment(label, from, end) < label.r + clearance);
         };
+        // A leader never runs through a label placed before it.
+        const placedHit = (rect, anchor) => {
+          const from = rectangleEdge(rect, anchor), end = leaderEnd({ ...job, anchor }, from);
+          return placed.some(other => segmentHits(from, end, other, clearance));
+        };
         const tryAt = (at, entry) => {
           const { layout, size, font, gap, width, height, above, pad } = entry;
           const rect = { x: at.x - width / 2, y: at.y - height / 2 - above, width, height: height + above };
@@ -310,7 +317,7 @@
           // A turned label that already collides is not drawn, so its line need not be tried.
           if (job.line && job.anchor && !(job.turned && collisions)) {
             anchor = (job.anchors || [job.anchor]).find(value => !leaderHits({ ...job, anchor: value }, rect, rope)
-              && !(job.turned && circleHit(rect, value)));
+              && !(job.turned && circleHit(rect, value)) && !placedHit(rect, value));
             if (!anchor) { anchor = job.anchor; collisions++; }
           }
           const score = collisions * 100000 + at.distance + (layout.lines.length - 1) * 10 / scale + (size < 12 ? 50 / scale : 0);
@@ -385,7 +392,7 @@
           attribute(job.line, 'd', anchor ? path([from, leaderEnd({ ...job, anchor }, from)]) : '');
         }
         job.placed = at;
-        if (!job.hidden) obstacles.push(rect);
+        if (!job.hidden) { obstacles.push(rect); placed.push(rect); }
       });
       cachedNotes = { frame: lastFrame, key, positions: jobs.map(job => job.placed), hidden: jobs.map(job => !!job.hidden) };
     }
@@ -580,7 +587,7 @@
           text: note.text || options.texts[note.key] || '' });
       });
       notes.slice(displayNotes.length).forEach(item => show(item.group, false));
-      placeNotes(labelJobs, projected, visibleLabels, options, box, scale);
+      placeNotes(labelJobs, projected, visibleLabels, options, box, scale, frame.tightened ? [] : [[tip, arrowTip]]);
       twist = labelJobs.find(job => job.key === 'labelTwist')?.placed;
       const showTwist = !!twist && flatNumbers && turn < .00001 && frame.position === 1;
       show(twistCue, showTwist);
