@@ -706,6 +706,17 @@
       'Following end A from its standing part, you meet the crossings in the reverse order of the square knot.',
       'According to the English Wikipedia, it comes undone even more easily than the square knot.'
     ]],
+    reefThiefLegend: [[
+      '結びの事典『The Ashley Book of Knots』（ABoK）は、#1207（p.221）で、泥棒結びは本結びとよく似ていて、違いは1つだがほとんど目立たない、と書いています。',
+      '同じ所に、船乗りが衣類の袋やパンの袋をこの結びで縛り、袋を開けた泥棒は必ず本結びで結び直すので見破られる、という言い伝えが載っています。',
+      '著者のAshleyは、これを言い伝えとして書き、実際に使われている場でこの結びに気づいたことはない、と書いています。',
+      '見る所が交点の上下だけでは、本結びで結び直されても見逃します。'
+    ], [
+      'The Ashley Book of Knots (ABoK) says, under #1207 (p.221), that the thief knot looks very like the square knot, with one real but scarcely evident difference.',
+      'The same entry tells a legend: sailors tied clothes bags and bread bags with this knot, and thieves always retied them with square knots, and so were found out.',
+      'The author, Ashley, gives it as a legend, and says he has never recognized the knot in practical use.',
+      'If a check looks only at the over and under at each crossing, a bag retied with a square knot goes unnoticed.'
+    ]],
     reefStep0Body: [[
       '包みにひもを回し、両端を図のように左右から向かい合わせて置きます。',
       '右から来ている端を「端A」、左から来ている端を「端B」と呼びます。',

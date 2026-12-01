@@ -162,3 +162,32 @@ test('本結びの「この結びについて」は箇条書きで、強さの�
   for (const word of ['本結び', '縦結び', '泥棒結び', '片結び', '端A', '端B']) assert.ok(I.WHOLE_WORDS.includes(word), word);
   assert.ok(M.ja.reefCautionsNote.every(sentence => sentence.endsWith('。')));
 });
+
+test('泥棒結びの言い伝えは、ABoKの番号とページを添え、言い伝えと断り、関連ツールのSeal Tamper Labへつなぐ', () => {
+  const app = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'app.js'), 'utf8');
+  const ja = M.ja.reefThiefLegend, en = M.en.reefThiefLegend;
+  assert.equal(ja.length, 4);
+  assert.equal(en.length, ja.length);
+  assert.match(ja[0], /^結びの事典『The Ashley Book of Knots』（ABoK）は、#1207（p\.221）で、/);
+  assert.match(en[0], /^The Ashley Book of Knots \(ABoK\) says, under #1207 \(p\.221\),/);
+  // A legend, as the book itself calls it; its author never recognized the knot in use.
+  assert.match(ja[1], /という言い伝えが載っています。$/);
+  assert.match(ja[2], /^著者のAshleyは、これを言い伝えとして書き、実際に使われている場でこの結びに気づいたことはない/);
+  assert.match(en[1], /tells a legend/);
+  assert.match(en[2], /never recognized the knot in practical use\.$/);
+  assert.doesNotMatch(ja.join(''), /史実|実際に使われていた|端を隠/);
+  // The limit of checking over and under only, said once and not as the lines above it.
+  assert.equal(ja[3], '見る所が交点の上下だけでは、本結びで結び直されても見逃します。');
+  for (const lang of M.LANGS) {
+    for (const line of M[lang].reefThiefLegend) assert.ok(!M[lang].reefLookThief.includes(line), line);
+  }
+  const all = ja.join('\n');
+  assert.doesNotMatch(all, /手順|結び方|効く|走る|照合|突き合わせ|構図|落とし穴|潰す|向き|おすすめ|安全|安心/);
+  assert.doesNotMatch(all, /[ぁ-んァ-ヶ一-龯] [A-Za-z]|[A-Za-z] [ぁ-んァ-ヶ一-龯]/);
+  for (const word of ['言い伝え', '目立たない', '見破られる', '見逃します']) assert.ok(I.WHOLE_WORDS.includes(word), word);
+  // Shown beside the thief knot only, after its numbers, with the related tool below it.
+  assert.match(app, /compareAbout: shape => shape === 'thief' \? \['reefLookThief', 'reefCompareNumbers', 'reefThiefLegend'\]/);
+  assert.match(app, /related: shape => shape === 'thief' \? \[\['relatedSeal', 'https:\/\/ipusiron\.github\.io\/seal-tamper-lab\/'\]\] : \[\]/);
+  assert.match(app, /related\.forEach\(\(\[key, href\]\) => \{[\s\S]*?link\.target = '_blank';\s*link\.rel = 'noopener noreferrer';/);
+  assert.match(M.ja.relatedSeal, /^Day061 Seal Tamper Lab（/);
+});

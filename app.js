@@ -20,7 +20,10 @@
       ranges: [[], [['main', 4, 14]], [['main', 22, 25]], [['main', 25, 29]], [['main', 29, 36]], []] },
     reef: { name: 'knotReef', standard: 'knotReef', ready: 'reefReady', stepNumber: 'reefStepNumber',
       guide: 'reefGuideInitial', shapes: ['granny', 'thief'], shapeKeys: { granny: 'shapeGranny', thief: 'shapeThief' },
-      compareAbout: shape => [shape === 'thief' ? 'reefLookThief' : 'reefLookGranny', 'reefCompareNumbers'],
+      compareAbout: shape => shape === 'thief' ? ['reefLookThief', 'reefCompareNumbers', 'reefThiefLegend']
+        : ['reefLookGranny', 'reefCompareNumbers'],
+      // The legend of the thief knot leads on to the tool on tamper-evident seals.
+      related: shape => shape === 'thief' ? [['relatedSeal', 'https://ipusiron.github.io/seal-tamper-lab/']] : [],
       order: false, hold: false, overs: [1, 3, 4, 6], post: 'labelParcel', statusPost: 'statusParcel',
       reading: ['reefRead1', 'sequenceRead2', 'reefRead3', 'tileLegend'],
       groups: [{ rope: 'a', key: 'reefGroupA', size: 6 }, { rope: 'b', key: 'reefGroupB', size: 6 }],
@@ -579,6 +582,10 @@
   buildVariants();
   // What the numbers on the other form mean, and the cowboy bowline's other name.
   const compareAbout = el('div', 'compare-about panel-prose', compareChoice);
+  // Other tools on the same theme, written like the related tools on the cards.
+  const compareRelated = el('div', 'card-sources card-related compare-related', compareChoice);
+  words(el('p', 'related-title', compareRelated), 'relatedTitle');
+  const compareRelatedLinks = el('div', '', compareRelated);
   const localTabs = el('div', 'compare-local-tabs', comparePanel);
   const localButtons = [ui().standard, 'compareOther'].map((key, index) => {
     const node = button(localTabs, key, () => { localFigure = index; requestRender(); });
@@ -956,6 +963,19 @@
     variantButtons.forEach(node => node.setAttribute('aria-pressed', String(node.dataset.variant === variant)));
     localButtons.forEach((node, index) => node.setAttribute('aria-pressed', String(index === localFigure)));
     paragraphs(compareAbout, ui().compareAbout(variant).flatMap(key => M.t(key, {}, lang)));
+    const related = ui().related ? ui().related(variant) : [];
+    compareRelated.hidden = !related.length;
+    if (compareRelatedLinks.dataset.links !== JSON.stringify(related)) {
+      compareRelatedLinks.dataset.links = JSON.stringify(related);
+      forget(compareRelatedLinks);
+      compareRelatedLinks.replaceChildren();
+      related.forEach(([key, href]) => {
+        const link = words(el('a', '', compareRelatedLinks), key);
+        link.href = href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      });
+    }
     compareFigures.forEach(({ parent, title, stage: item, order }, index) => {
       parent.classList.toggle('is-small-hidden', index !== localFigure);
       words(title, index ? 'compareTitle' : ui().standard, { name: M.t(ui().shapeKeys[variant], {}, lang) });

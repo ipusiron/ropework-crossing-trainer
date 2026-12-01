@@ -858,6 +858,20 @@ def check_reef(page,key,check):
             check(key+f'/reef/{shape}',[other.get_attribute('data-shape'),other.get_attribute('data-differs'),
                   page.locator('#panel-compare .compare-order').nth(1).is_hidden()],[shape,differs,True])
             check(key+f'/reef/{shape}/compare-clear',page.evaluate(STEPS_CLEAR,'#panel-compare'),[])
+            # Beside the thief knot only: its legend and the related tool, opened in a new tab.
+            related = page.evaluate("""() => {
+              const box = document.querySelector('#panel-compare .compare-related');
+              const links = [...box.querySelectorAll('a')].map(a => [a.getAttribute('href'), a.target, a.rel, a.textContent.replace(/\\u00a0/g, ' ')]);
+              const about = document.querySelector('#panel-compare .compare-about').textContent;
+              return {shown: box.checkVisibility(), links, legend: /#1207/.test(about), abok1405: /#1405/.test(about)};
+            }""")
+            lang = page.evaluate('document.documentElement.lang')
+            seal = ['https://ipusiron.github.io/seal-tamper-lab/','_blank','noopener noreferrer',
+                    'Day061 Seal Tamper Lab（封印シールによる開封の検知を学ぶツール）' if lang == 'ja'
+                    else 'Day061 Seal Tamper Lab (a tool for learning how tamper-evident seals reveal opening)']
+            check(key+f'/reef/{shape}/related',related,
+                  {'shown':True,'links':[seal],'legend':True,'abok1405':False} if shape == 'thief'
+                  else {'shown':False,'links':[],'legend':False,'abok1405':True})
             issues = page.evaluate(MEASURE)
             report_layouts.append({'case':key+f'/reef/{shape}','issues':issues})
             check(key+f'/reef/{shape}/layout',all(not value for value in issues.values()))
