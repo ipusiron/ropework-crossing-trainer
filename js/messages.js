@@ -1017,8 +1017,8 @@
     ]],
     helpCompareBody: [[
       '「比べる相手」で、標準のもやい結びと比べる形を選びます。',
-      '画面の幅が360px未満のときは、図の上のボタンで標準と別の形を切り替えます。',
-      '幅が360px以上600px未満のときは2つの図を縦に、600px以上のときは横に並べます。',
+      '小さめのスマホを縦に持ったくらいの狭い画面では、図の上のボタンで標準と別の形を切り替えます。',
+      'ふつうのスマホを縦に持った画面では2つの図を縦に、スマホを横にした画面やタブレット・パソコンでは横に並べます。',
       '「交点を選ぶ」の番号を押すと、2つの図の同じ交点に印が付きます。',
       '正面では、上下が違う交点にも印が付きます。', '交点を選び、横からも重なりを確かめてください。',
       '別の形の図には、標準のもやい結びと同じ場所の交点に、同じ番号を付けています。',
@@ -1030,8 +1030,8 @@
       'ハンドカフノットには見比べる形がないので、「見比べる」タブでは選べません。'
     ], [
       'Use “Compare with” to choose a form to compare with the standard bowline.',
-      'On a screen narrower than 360px, use the buttons above the diagram to switch between the standard and other form.',
-      'From 360px up to 600px, the two diagrams are stacked; from 600px, they sit side by side.',
+      'On a small phone held upright, use the buttons above the diagram to switch between the standard and other form.',
+      'On most phones held upright, the two diagrams are stacked; on a phone turned sideways, a tablet, or a computer, they sit side by side.',
       'Press a number under “Pick a crossing” to mark the same crossing in both diagrams.',
       'The front view also marks crossings whose over-and-under order differs.',
       'Select a crossing and inspect its overlap from the side as well.',

@@ -89,8 +89,10 @@ test('見比べるの冒頭に違いを書き、ハンドカフノットを選�
   // The help says at which widths the two diagrams are switched, stacked or set side by side.
   const css = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
   assert.match(css, /@media \(max-width: 359px\) \{[^}]*[^]*?\.compare-local-tabs \{ display: flex; \}/);
-  assert.ok(M.ja.helpCompareBody.some(line => line.startsWith('画面の幅が360px未満のときは、図の上のボタンで')));
-  assert.ok(M.ja.helpCompareBody.some(line => /360px以上600px未満のときは2つの図を縦に、600px以上のときは横に/.test(line)));
+  assert.ok(M.ja.helpCompareBody.some(line => line.startsWith('小さめのスマホを縦に持ったくらいの狭い画面では、図の上のボタンで')));
+  assert.ok(M.ja.helpCompareBody.some(line => /ふつうのスマホを縦に持った画面では2つの図を縦に、スマホを横にした画面やタブレット・パソコンでは横に/.test(line)));
+  // The help names the screen by how it is held, not by its width in pixels.
+  for (const lang of ['ja', 'en']) assert.ok(M[lang].helpCompareBody.every(line => !/\d+ ?px/.test(line)));
 });
 
 test('行列式・三色彩色・消した交点の順を、カード12と「くわしく」で小さな例とともに説明する', () => {
