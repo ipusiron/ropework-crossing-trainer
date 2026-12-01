@@ -317,7 +317,7 @@
     detailsDeterminant: ['行列式：{det}', 'Determinant: {det}'],
     detailsTricolorYes: ['三色彩色：できる', 'Three-colouring: possible'],
     detailsTricolorNo: ['三色彩色：できない', 'Three-colouring: not possible'],
-    detailsTricolorRule: ['行列式が3の倍数のときだけできる', 'Possible only when the determinant is a multiple of 3'],
+    detailsTricolorRule: ['行列式が3の倍数のときだけできる', 'Possible only when the determinant is a multiple of\u00a03'],
     detailsTricolorMeaning: ['三色彩色は、線を3色で決まりに従って塗り分けること',
       'Three-colouring means colouring the line in three colours by the rule'],
     detailsNameTrefoil: ['名前：三葉結び目（止め結びの形）', 'Name: the trefoil knot (the shape of an overhand knot)'],
