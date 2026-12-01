@@ -551,7 +551,7 @@ def run(args):
                             check_numbers_turned(page,key,check)
                             check_labels_turned(page,key,check)
                             page.locator('#reference').click()
-                        if width in (320, 390, 1280):
+                        if width in (320, 390, 900, 1280):
                             check_freehand(page,key,check,stable_click)
                         if width in (900, 1280):
                             check_pick_heights(page,key,check)
@@ -872,8 +872,75 @@ FREEHAND_CLEAR = r"""() => {
 }"""
 
 
+# Freehand layout: from 900 px the check sits right of the frame with level top
+# edges, below 900 it comes after the frame and before the crossings; the
+# buttons sit close above the frame, keep 8 px apart, are 44 px tall and never
+# overlap.
+FREEHAND_LAYOUT = r"""() => {
+  const box = s => document.querySelector(s).getBoundingClientRect();
+  const bar = box('.freehand-bar'), frame = box('.freehand-frame'), check = box('#freehand-check');
+  const verdict = box('#freehand-verdict'), list = box('.freehand-crossing-block');
+  const out = {wide: innerWidth >= 900, barGap: Math.round(frame.top - bar.bottom), issues: []};
+  if (out.wide) {
+    if (check.left < frame.right) out.issues.push('check not right of frame');
+    if (Math.abs(check.top - frame.top) > 4) out.issues.push(`tops ${check.top} ${frame.top}`);
+  } else {
+    if (verdict.top < frame.bottom) out.issues.push('verdict above frame bottom');
+    if (verdict.bottom > list.top) out.issues.push('verdict below crossings');
+  }
+  const buttons = [...document.querySelectorAll('#panel-freehand button')].filter(n => n.checkVisibility())
+    .map(n => ({id: n.id || n.textContent, r: n.getBoundingClientRect()}));
+  for (const b of buttons) if (b.r.height < 43.9) out.issues.push(`short ${b.id} ${b.r.height}`);
+  for (let i = 0; i < buttons.length; i++) for (let j = i + 1; j < buttons.length; j++) {
+    const a = buttons[i].r, b = buttons[j].r;
+    const rows = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top), cols = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+    if (rows > 0 && cols > 0) out.issues.push(`overlap ${buttons[i].id} ${buttons[j].id}`);
+    else if (rows > 0 && -cols < 7.5) out.issues.push(`side gap ${buttons[i].id} ${buttons[j].id} ${-cols}`);
+    else if (cols > 0 && -rows < 7.5) out.issues.push(`row gap ${buttons[i].id} ${buttons[j].id} ${-rows}`);
+  }
+  const label = box('.freehand-examples-label'), first = box('.freehand-example');
+  if (Math.abs((label.top + label.bottom) / 2 - (first.top + first.bottom) / 2) > 2) out.issues.push('examples label off centre');
+  return out;
+}"""
+
+# Inside "Details" the words keep 12 px from the frame's left and right edges.
+DETAILS_INSET = r"""() => {
+  const details = document.querySelector('#freehand-details').getBoundingClientRect();
+  return [...document.querySelectorAll('#freehand-details-text > :not([hidden])')].map(n => n.getBoundingClientRect())
+    .filter(r => r.width > 0).map(r => [Math.round(r.left - details.left), Math.round(details.right - r.right)])
+    .filter(([left, right]) => left < 12 || right < 12);
+}"""
+
+# The three paint colours against the frame, and against one another.
+PAINT_COLOURS = r"""() => {
+  const rgb = value => value.match(/[\d.]+/g).slice(0, 3).map(Number);
+  const lum = c => { const v = c.map(x => { x /= 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; });
+    return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const back = rgb(getComputedStyle(document.querySelector('.freehand-frame')).backgroundColor);
+  const colours = [1, 2, 3].map(n => rgb(getComputedStyle(document.querySelector('.freehand-paint-' + n)).stroke));
+  const apart = [];
+  for (let a = 0; a < 3; a++) for (let b = a + 1; b < 3; b++) apart.push(Math.hypot(...colours[a].map((v, i) => v - colours[b][i])));
+  return {contrast: colours.map(c => Math.round(ratio(c, back) * 100) / 100), minApart: Math.round(Math.min(...apart)),
+    swatches: document.querySelector('#freehand-swatches').checkVisibility()};
+}"""
+
+# Lines that the tool cannot decide, in the frame's 800 x 600 units.
+CANNOT_DECIDE = {
+    'trouble': ([(100,300),(700,300),(700,280),(100,320)], False,
+                ['reason1a','reason1Why','reason1b'], 'freehand-trouble'),
+    'end': ([(720,200),(180,200),(180,480),(620,480),(620,120),(400,120),(400,300)], True,
+            ['reason3End1','reason3Mark','reason3Why','reason3End3'], 'freehand-enclosed'),
+    'start': ([(400,300),(400,120),(620,120),(620,480),(180,480),(180,200),(720,200)], True,
+              ['reason3Start1','reason3Mark','reason3Why','reason3Start2'], 'freehand-enclosed'),
+}
+
+
 def check_freehand(page,key,check,stable_click):
     page.locator('#freehand').click()
+    page.wait_for_timeout(60)
+    layout = page.evaluate(FREEHAND_LAYOUT)
+    check(key+'/freehand layout empty',{'issues':layout['issues'],'barGap':layout['barGap'] <= 32},{'issues':[],'barGap':True})
     stable_click(page,'[data-example="tangle"]',key+'/example tangle')
     page.wait_for_timeout(60)
     check(key+'/tangle verdict',page.locator('#freehand-verdict').get_attribute('data-verdict'),'untied')
@@ -891,20 +958,47 @@ def check_freehand(page,key,check,stable_click):
         check(key+'/height '+selector,box['height']>=43.9)
     stable_click(page,'[data-example="tangle"]',key+'/example again')
     check(key+'/example resets steps',page.locator('#freehand-step-count').text_content().startswith(('いま1','Move 1')))
+    layout = page.evaluate(FREEHAND_LAYOUT)
+    check(key+'/freehand layout tangle',{'issues':layout['issues'],'barGap':layout['barGap'] <= 32},{'issues':[],'barGap':True})
     stable_click(page,'[data-example="overhand"]',key+'/example overhand')
     check(key+'/no steps for a knot',page.locator('#freehand-steps').is_visible(),False)
-    page.locator('#freehand-details > summary').click()
+    # "Paint in three colours" is in view without opening "Details".
+    check(key+'/paint outside details',[page.locator('#freehand-details').get_attribute('open'),
+        page.locator('#freehand-paint').is_visible()],[None,True])
     stable_click(page,'#freehand-paint',key+'/paint')
     page.wait_for_timeout(60)
     check(key+'/paint pressed',page.locator('#freehand-paint').get_attribute('aria-pressed'),'true')
     check(key+'/paint colours',page.evaluate("[...new Set([...document.querySelectorAll('#freehand-stage .freehand-paint')].map(n => getComputedStyle(n).stroke))].length"),3)
+    colours = page.evaluate(PAINT_COLOURS)
+    check(key+'/paint contrast',{'contrast':all(value >= 3 for value in colours['contrast']),'apart':colours['minApart'] >= 60,
+        'swatches':colours['swatches']},{'contrast':True,'apart':True,'swatches':True})
     check(key+'/paint clear',page.evaluate(FREEHAND_CLEAR),[])
     check(key+'/paint height',page.locator('#freehand-paint').bounding_box()['height']>=43.9)
+    layout = page.evaluate(FREEHAND_LAYOUT)
+    check(key+'/freehand layout painted',{'issues':layout['issues'],'barGap':layout['barGap'] <= 32},{'issues':[],'barGap':True})
+    stable_click(page,'#freehand-details > summary',key+'/details open')
+    check(key+'/details inset',page.evaluate(DETAILS_INSET),[])
+    check(key+'/details list',page.locator('#freehand-details-text > ul > li').count(),5)
+    page.locator('#freehand-details > summary').click()
     stable_click(page,'[data-example="figure-eight"]',key+'/example eight')
     check(key+'/eight no paint',[page.locator('#freehand-paint').is_visible(),
         page.evaluate("document.querySelectorAll('#freehand-stage .freehand-paint').length")],[False,0])
     issues = page.evaluate(MEASURE)
     check(key+'/freehand check layout',all(not value for value in issues.values()))
+    # Each line the tool cannot decide: what happened, why, what to do, and the
+    # circle in the drawing.
+    lang = page.locator('html').get_attribute('lang')
+    for name, (points, swap, keys, mark) in CANNOT_DECIDE.items():
+        page.locator('#freehand-clear').click()
+        mouse_stroke(page,points)
+        if swap:
+            page.locator('.freehand-swap').first.click()
+            page.wait_for_timeout(40)
+        expected = page.evaluate("([keys, lang]) => keys.map(k => KnotMessages.t(k, {}, lang))",[keys,lang])
+        shown = page.evaluate("[...document.querySelectorAll('#freehand-reason .sentence')].map(n => n.textContent)")
+        check(key+'/cannot decide '+name,{'verdict':page.locator('#freehand-verdict').get_attribute('data-verdict'),
+            'reason':shown,'mark':page.locator('#freehand-stage .'+mark).count() >= 1},
+            {'verdict':'unknown','reason':expected,'mark':True})
     page.locator('#freehand-clear').click()
     page.locator('#reference').click()
 

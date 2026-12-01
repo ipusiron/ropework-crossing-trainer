@@ -430,3 +430,21 @@ test('文はテキストとして置き、長い語も改行禁止のまとま�
     .every(child => child.className === 'ph'));
   assert.equal(doc.documentElement.lang, undefined);
 });
+
+test('判定できないときの理由は、何が起きたか・なぜ判定できないか・どうすればよいかの順に出す', () => {
+  assert.equal(M.t('reason1Why', {}, 'ja'), '交点ごとに、どちらの線が上かを決められないと、計算の材料がそろいません。');
+  assert.equal(M.t('reason3Mark', {}, 'ja'), '図で破線の丸を付けた端です。');
+  assert.equal(M.t('reason3Why', {}, 'ja'),
+    '端を外へ引き出す道で、線の上を通すか下を通すかによって結果が変わるため、このままでは判定できません。');
+  assert.equal(M.t('reason7Why1', {}, 'ja'), '行列式が1になるのは、ほどける形だけではありません。');
+  assert.equal(M.t('reason7Why2', {}, 'ja'), '交点の多い結び目にも、行列式が1のものがあります。');
+  for (const key of ['reason1Why', 'reason3Mark', 'reason3Why', 'reason7Why1', 'reason7Why2']) {
+    assert.ok(M.t(key, {}, 'en').length > 20, key);
+  }
+  // The order of the sentences for each case, as the page puts them together.
+  const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  assert.match(app, /1: \[\['reason1a'\], \['reason1Why'\], \['reason1b'\]\]/);
+  assert.match(app, /\[\['reason3End1'\], \['reason3Mark'\], \['reason3Why'\], \['reason3End3'\]\]/);
+  assert.match(app, /\[\['reason3Start1'\], \['reason3Mark'\], \['reason3Why'\], \['reason3Start2'\]\]/);
+  assert.match(app, /7: \[\['reason7a', \{ n: result\.remaining \}\], \['reason7b'\], \['reason7Why1'\], \['reason7Why2'\]\]/);
+});
