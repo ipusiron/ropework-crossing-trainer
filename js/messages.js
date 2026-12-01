@@ -54,7 +54,12 @@
       { text: '同じ本が紹介するもやい結びの仲間（結び方はこのツールでは書かない）',
         items: ['引き解けもやい（スリップト・ボーライン）：末端を引っ張るだけで解ける（P28）',
           'なわもやい（ランニング・ボーライン）：輪の大きさが自由に変わり、ものを吊り下げるときに使う（P34）',
-          '変形ボーライン：ハーネスに結ぶとき、末端の処理が要らない（P30）'] }
+          '変形ボーライン：ハーネスに結ぶとき、末端の処理が要らない（P30）'] },
+      { text: '関忠志『ロープむすび』が書くもやい結び（P26）',
+        items: ['船をもやうために、へさき（bow）のロープ（line）を杭などに結ぶための結び',
+          '輪がしまってこないので、潮のみちひきのある場所でも使える',
+          '使いみちが多く、結ぶ順や変形・応用の形も多いので、「ロープむすびの王さま」といわれる',
+          'かなめになっているのは、2本のロープをつなぐ結び（ベンド）の1つと同じ形の所'] }
     ], [
       'Makes a loop at the end of a rope that does not tighten when pulled',
       'The loop keeps its size under load',
@@ -65,7 +70,12 @@
       { text: 'Relatives of the bowline in the same book (this tool does not show how to tie them)',
         items: ['Slipped bowline: comes undone with just a pull on the end (p.28)',
           'Running bowline: the loop changes size freely, and it is used to hang things up (p.34)',
-          'Modified bowline: needs no separate finish for the end when tying into a harness (p.30)'] }
+          'Modified bowline: needs no separate finish for the end when tying into a harness (p.30)'] },
+      { text: 'The bowline in a Japanese book, Rope Knots by Tadashi Seki (1974), p.26',
+        items: ['A knot for tying the line at a boat’s bow to a post or the like, to moor the boat',
+          'Its loop does not draw tight, so it can be used where the tide rises and falls',
+          'It has many uses, and many tying orders, variations and applied forms, so it is said to be the “king of rope knots”',
+          'Its key part has the same shape as one of the knots that join two ropes (bends)'] }
     ]],
     bowlineCautions: [[
       '力がかかっていないときや、力が繰り返しかかるときに、ゆるむことがある',
@@ -127,14 +137,20 @@
       '英語名はreef knot、またはsquare knot',
       '日本語の辞書は、真結び、こま結び（小間結び）とも呼ぶ',
       '結びの事典『The Ashley Book of Knots』（ABoK）は、片方の端を、もう一方の端の側へ強く引くと、形が崩れてほどける、と書いている',
-      'ABoKは、このほどきやすさを、縛る結びとしての値打ちとしている'
+      'ABoKは、このほどきやすさを、縛る結びとしての値打ちとしている',
+      '関忠志『ロープむすび』は、基本の結びの多くは、交流のなかったいくつかの国で、同じできあがりの形のものが別々に考えられ、発達してきたもののようだと書き、本結びやはな結びをその手近な例に挙げている（P50）',
+      '同じ本は、日本で庭師やきこりがねじり結びとして使ってきた結びと同じものが、古いヨーロッパの同じ職業の人々にもTimber hitchの名で使われていた、と書いている（P50）'
     ], [
       'Joins the two ends of a cord with two half knots, one on top of the other',
       'The same end goes on top both times',
       'Known in English as the reef knot or the square knot',
       'Japanese dictionaries also call it ma-musubi or koma-musubi',
       'The Ashley Book of Knots (ABoK) says that jerking one end toward the other end upsets the knot, and it comes undone',
-      'ABoK counts this ease of untying as its value as a binding knot'
+      'ABoK counts this ease of untying as its value as a binding knot',
+      'A Japanese book, Rope Knots by Tadashi Seki (1974), p.50, says that most basic knots seem to have been worked out separately, in the same finished shape,'
+        + ' in several countries with no contact with each other, and gives the square knot and the bow knot as close-at-hand examples',
+      'The same book says that the knot Japanese gardeners and woodcutters used as nejiri musubi was also used,'
+        + ' as the timber hitch, by people in the same trades in old Europe (p.50)'
     ]],
     reefCautions: [[
       'ABoKは、本来の用途は縛ることだとし、2本のロープをつなぐ使い方には決して使わないよう書いている',
@@ -262,8 +278,11 @@
       'So the numbers may not follow the order in which the crossings form when you tie that form.',
       'For that order, see the “Tying order” line under the diagram.'
     ]],
-    compareAlias: [['カウボーイ・ボーラインは、オランダ・ボウライン（英語 Dutch bowline、ABoK #1034½）とも呼ばれます。'],
-      ['The cowboy bowline is also called the Dutch bowline (ABoK #1034½).']],
+    compareAlias: [['カウボーイ・ボーラインは、オランダ・ボウライン（英語 Dutch bowline、ABoK #1034½）とも呼ばれます。',
+      '関忠志『ロープむすび』は、もやい結びによく似た結びとして、カウボーイが馬を横木につなぐときのCowboy’s Bowlineを挙げています（P28）。'],
+      ['The cowboy bowline is also called the Dutch bowline (ABoK #1034½).',
+        'A Japanese book, Rope Knots by Tadashi Seki (1974), p.28, gives the cowboy’s bowline as a close look-alike of the bowline,'
+          + ' used by cowboys to tie a horse to a rail.']],
     compareOrder: ['結ぶ順：{order}', 'Tying order: {order}'],
     compareOrderSame: ['結ぶ順：番号どおり', 'Tying order: the same as the numbers'],
     first: ['最初へ', 'Start'],
@@ -812,6 +831,11 @@
       '同じ結びを裏から見ると、左右が入れ替わり、すべての交点の上下が逆に見えます。',
       '教える人と向かい合って結ぶと、裏から見た図と同じ見え方になります。',
       '左右を逆にして結んだ形（鏡写し）も、同じもやい結びです。',
+      '関忠志『ロープむすび』は、端を左右どちらの手に持って始めるかと、その端の最初の交差を上にするか下にするかで、結びの形が決まる、と書いています（P7）。',
+      '同じ本の結びの多くは、ロープの端を右手に持って始めています（P7）。',
+      'そのため、見本の図と比べて、表裏になったり、左右が反対にできあがったりすることもある、としています（P7）。',
+      'このツールのもやい結びの図は、多くの資料の図と、左右をそろえて描いています。',
+      '自分で結んだ形が図と表裏になっていたら、「見る側」の「裏」を押して、裏から見た図と比べてください。',
       '資料によっては、動端を「端」、固定端を「元」と呼ぶこともあります。', '図では、ロープの長さを実物どおりには描いていません。',
       '本結びの図では、ひもの2つの端を「端A」「端B」と呼びます。', '端Aの先はしま模様、端Bの先は点の模様で、無地の所はそれぞれの端の元です。',
       '元は画面の下側へ伸び、画面の外で包みを回ってつながっています。',
@@ -826,6 +850,12 @@
       'From the back, left and right swap and every over-and-under crossing looks reversed.',
       'Facing someone who is teaching you gives the same view as looking from the back.',
       'A bowline tied as a mirror image is still a bowline.',
+      'A Japanese book, Rope Knots by Tadashi Seki (1974), p.7, says that the shape of a knot is set by which hand holds the end'
+        + ' at the start, and by whether the end’s first crossing goes over (overhand) or under (underhand).',
+      'Most knots in that book start with the end of the rope held in the right hand (p.7).',
+      'So a knot may come out turned over, or with left and right reversed, compared with the model diagram (p.7).',
+      'The bowline diagrams in this tool are drawn with left and right the same way round as in most sources.',
+      'If a knot you tied looks turned over compared with the diagram, press “Back” under “View” and compare it with the view from the back.',
       'Japanese sources may also call the working end “hashi” and the standing part “moto”.',
       'The diagram does not preserve the length of a real rope.',
       'In the square knot, the two ends of the cord are called end A and end B.',
@@ -949,6 +979,8 @@
       '別の形の図には、標準のもやい結びと同じ場所の交点に、同じ番号を付けています。',
       'そのため、番号の順は、その形を結ぶときに交点ができる順と同じとは限りません。',
       '結ぶときに交点ができる順は、図の下の「結ぶ順」の行で確かめてください。',
+      '自分で結んだロープを図と見比べると、結び始めの手と最初の交差の上下によって、表裏や左右が反対にできていることがあります（関忠志『ロープむすび』P7）。',
+      '表裏が反対に見えるときは、「見る側」の「裏」に切り替えて比べてください。',
       '本結びを選んだときは、縦結び・泥棒結びと比べます。', '本結びの組では、「結ぶ順」の行は出しません。',
       'ハンドカフノットには見比べる形がないので、「見比べる」タブでは選べません。'
     ], [
@@ -960,6 +992,9 @@
       'The other form uses the standard bowline’s numbers for the crossings at the same places.',
       'So the numbers may not follow the order in which the crossings form when you tie that form.',
       'For that order, see the “Tying order” line under the diagram.',
+      'A rope you tied yourself may come out turned over or with left and right reversed, depending on the starting hand'
+        + ' and whether the first crossing goes over or under (Tadashi Seki, Rope Knots, p.7).',
+      'If it looks turned over, switch to “Back” under “View” to compare.',
       'With the square knot chosen, it is compared with the granny knot and the thief knot.',
       'The square knot forms have no “Tying order” line.',
       'The handcuff knot has no forms to compare, so it cannot be chosen in the Compare tab.'
@@ -1012,7 +1047,7 @@
     { number: 15, genre: 'e', sources: true }, { number: 16, genre: 'e', sources: true },
     { number: 17, genre: 'e', sources: true }, { number: 18, genre: 'e', sources: true },
     { number: 19, genre: 'e', sources: true },
-    { number: 20, genre: 'f', sources: false }, { number: 27, genre: 'f', sources: true, related: true },
+    { number: 20, genre: 'f', sources: true }, { number: 27, genre: 'f', sources: true, related: true },
     { number: 29, genre: 'g', sources: true },
     { number: 32, genre: 'g', sources: true }, { number: 35, genre: 'd', sources: true },
     { number: 36, genre: 'g', sources: true }, { number: 37, genre: 'e', sources: true },
@@ -1137,6 +1172,9 @@
     sourceMilSpec: ['MIL-C-5040H Notice 1（米軍規格・1997年）',
       'MIL-C-5040H Notice 1 (US military specification, 1997)'],
     sourceTaizen: ['『写真と図で見るロープとひもの結び方大全』', 'Rope and Cord Knots in Photos and Diagrams (Japanese book; English title translated here)'],
+    sourceRopeMusubi: ['関忠志『ロープむすび』（スカウトライブラリー）公益財団法人ボーイスカウト日本連盟、1974年初版（2024年の44刷）、ISBN978-4-89394-610-2',
+      'Tadashi Seki, Rope Knots (Scout Library), Scout Association of Japan, first published 1974 (44th printing, 2024),'
+        + ' ISBN 978-4-89394-610-2 (Japanese book; English title translated here)'],
     sourceYamabooks: ['羽根田治『アウトドア・ロープワーク』山と溪谷社、1990年',
       'Osamu Haneda, Outdoor Ropework, Yama-to-Keikokusha, 1990 (Japanese)'],
     sourceCowboy: ['英語版Wikipedia「Cowboy bowline」', 'English Wikipedia: Cowboy bowline'],
@@ -1221,16 +1259,19 @@
       { type: 'term', term: '★動端（working end）', sentences: ['結ぶときに動かす側の、ロープの先です。',
         '「端」と書く資料もあります。',
         '羽根田治『アウトドア・ロープワーク』は、結びを作るために使う一端を「手」と呼ぶ資料もある、と書いています（P54）。',
+        '関忠志『ロープむすび』は、使っている方の先端を端（はし）と呼び、英語ではend、正しくはrunning endだとしています（P7）。',
         '『写真と図で見るロープとひもの結び方大全』は、動かす先を動端・手・端と呼び、英語の呼び名をランニング・エンド（running end）としています（P14）。'] },
       { type: 'term', term: '★固定端（standing part）', sentences: ['結ぶあいだ動かさない、長い側です。', '「元」と書く資料もあります。',
         '同じ本は、動かさない所を元・主部と呼び、英語の呼び名をスタンディング・パート（standing part）としています（P14）。'] },
       { type: 'term', term: '★余り（tail）', sentences: ['結び終わったあと、結び目から出ている動端の残りです。'] },
       { type: 'term', term: 'バイト（bight）', sentences: ['ロープの途中を、交わらせずにU字に折り返した形です。',
-        '日本語の本では「曲り」とも呼ばれます。'] },
+        '日本語の本では「曲り」とも呼ばれます。',
+        '『ロープむすび』は、まがり・屈曲部とも書いています（P7）。'] },
       { type: 'term', term: 'ループ（loop）', sentences: ['ロープが自分自身と交わってできる輪です。', 'どちらが上でも、ループです。'] },
       { type: 'term', term: '★小さなループ', sentences: ['もやい結びで、はじめに固定端の途中に作る輪です。'] },
       { type: 'term', term: '★大きなループ（eye）', sentences: ['結んでできた、大きさの変わらない輪です。',
-        '日本語の本では「目」（アイ）とも呼ばれます。'] },
+        '日本語の本では「目」（アイ）とも呼ばれます。',
+        '『ロープむすび』は、結びで作った輪を輪（わ）・ループと呼び、固定したものは目（eye）とも呼ぶ、としています（P7）。'] },
       { type: 'term', term: '★交点（crossing）', sentences: ['ロープが重なって交わる所です。', '「交点」は、このツールでの呼び名です。'] }
     ], [
       { type: 'p', sentences: ['A star marks a term used in this tool.',
@@ -1239,6 +1280,7 @@
       { type: 'term', term: '★ Working end', sentences: ['The tip moved while tying.',
         'Some Japanese sources call it “hashi”.',
         'Osamu Haneda, Outdoor Ropework (1990), p.54, notes that the end used for tying is also called “te” (hand) in some Japanese sources.',
+        'A Japanese book, Rope Knots by Tadashi Seki (1974), p.7, calls the end in use “hashi”, and gives its English name as end, or more correctly running end.',
         'A Japanese book, Rope and Cord Knots in Photos and Diagrams, p.14, calls the moving end “dōtan”, “te”, or “hashi”,'
           + ' and notes that in English it is also called the running end.'] },
       { type: 'term', term: '★ Standing part', sentences: ['The long section kept still while tying.',
@@ -1246,11 +1288,13 @@
         'The same book, p.14, calls the part kept still “moto” or “shubu”, and gives standing part as its English name.'] },
       { type: 'term', term: '★ Tail', sentences: ['The remaining working end beyond the finished knot.'] },
       { type: 'term', term: 'Bight', sentences: ['A U-shaped bend that does not cross itself.',
-        'Some Japanese books also call it “magari” (bend).'] },
+        'Some Japanese books also call it “magari” (bend).',
+        'Rope Knots (p.7) also calls it “magari”, a bent or curved part.'] },
       { type: 'term', term: 'Loop', sentences: ['A curve in the rope that crosses itself.', 'Either strand can be on top.'] },
       { type: 'term', term: '★ Small loop', sentences: ['The loop first made in the standing part when tying this bowline.'] },
       { type: 'term', term: '★ Main loop (eye)', sentences: ['The fixed loop formed by the finished knot.',
-        'Some Japanese books also call it “me” (eye).'] },
+        'Some Japanese books also call it “me” (eye).',
+        'Rope Knots (p.7) calls a loop made in a knot “wa” or loop, and says a fixed one may also be called an eye.'] },
       { type: 'term', term: '★ Crossing', sentences: ['A place where the rope crosses itself.', 'This is the term used in this tool.'] }
     ]],
     ref5Body: [[{ type: 'p', sentences: [
@@ -1301,7 +1345,24 @@
       'Knots that look similar can have different crossings.',
       'Decide which places to inspect, then check each one.', 'Appearance alone is not enough.'
     ] }]],
-    ref20Body: [[], []],
+    ref20Body: [[
+      { type: 'p', sentences: ['ひもの結びにも、開けたことがわかるようにする使い方があります。',
+        '関忠志『ロープむすび』によると、茶道でも、茶壺や茶入れの袋の口を締める結びに、独特のものがあります（P53）。',
+        '複雑な結びが考えられたのは、茶入れの中に異物をまぜられるのを防ぐためだといわれる、と同じ本は書いています（P53）。',
+        '結んだ人でなければ、ほどくことはできても、結び直しておくことはできないように、という配慮だといわれ、長いあいだ宗匠の口伝とされていました（P53）。',
+        'いまでは、しだいに簡略化されているそうです（P53）。'] },
+      { type: 'p', sentences: ['結び直せないことで、ほどかれたことがわかるので、封と同じ「わかる」の守り方だと読むこともできます。'] }
+    ], [
+      { type: 'p', sentences: ['Knots in cords, too, have been used to reveal that something has been opened.',
+        'According to a Japanese book, Rope Knots by Tadashi Seki (1974), p.53,'
+          + ' the tea ceremony has its own knots for closing the bags of tea jars and tea caddies.',
+        'The book says these complex knots are said to have been devised to stop anything being mixed into the tea caddy (p.53).',
+        'The aim was said to be that only the person who tied the knot could tie it again, though anyone could untie it,'
+          + ' and for a long time the knots were passed on by word of mouth among tea masters (p.53).',
+        'Today, the book adds, these knots have gradually been simplified (p.53).'] },
+      { type: 'p', sentences: ['Because a knot that cannot be retied shows that it has been untied,'
+        + ' this can be read as the same “reveal” protection as a seal.'] }
+    ]],
     ref29Body: [[
       { type: 'p', sentences: ['bowlineは、もとは結びの名前ではなく、横帆の風上側のふちから、前のほうへ引く綱の名前でした。',
         '結びとしての名前は、17世紀ごろの資料から見つかります。'] },
@@ -1341,7 +1402,9 @@
       { type: 'term', term: 'バインディングノット（binding knot）', sentences: ['1つの物を締め付けたり、2つの物を寄せて留めたりする結びです。'] },
       { type: 'term', term: 'ラッシング（lashing）', sentences: ['2つ以上の物を、ロープで巻いて動かないように留める方法です。'] },
       { type: 'term', term: 'スプライス（splice）', sentences: ['ロープの作りをほどき、ストランド（ロープを作っている細い束）を差し込んで、ロープをつないだり輪を作ったりする方法です。'] },
-      { type: 'term', term: 'ホイッピング（whipping）', sentences: ['ロープの先がほつれないように、細いひもで巻いて留める方法です。'] }
+      { type: 'term', term: 'ホイッピング（whipping）', sentences: ['ロープの先がほつれないように、細いひもで巻いて留める方法です。'] },
+      { type: 'p', sentences: ['関忠志『ロープむすび』は、結びの総括的な呼び名をノット（knot）とし、2本のロープをつなぐことをベンド（bend）、ほかの物に結び付けることをヒッチ（hitch）、ほかの物をしばることをラッシング（lashing）と呼び分けています（P4）。',
+        '同じ形でも、ほかの物に結び付けたときはひと結び（half hitch）、何にも結び付けないときはとめ結び（overhand knot）と呼ぶ、とも書いています（P4）。'] }
     ], [
       { type: 'p', sentences: ['Knots are grouped by what they do.',
         'This tool follows the bowline, the square knot, and the handcuff knot step by step.',
@@ -1361,7 +1424,11 @@
       { type: 'term', term: 'Splice',
         sentences: ['A method that opens up the rope’s structure and tucks strands back in to join two ropes or form a loop.',
           'Strands are the smaller bundles that make up a rope.'] },
-      { type: 'term', term: 'Whipping', sentences: ['A method for binding the end of a rope with small line so that it does not fray.'] }
+      { type: 'term', term: 'Whipping', sentences: ['A method for binding the end of a rope with small line so that it does not fray.'] },
+      { type: 'p', sentences: ['A Japanese book, Rope Knots by Tadashi Seki (1974), p.4, uses knot as the general word, and calls joining two ropes a bend,'
+        + ' tying a rope to another object a hitch, and binding other objects a lashing.',
+        'The same book also notes that one shape can take two names: tied to another object it is a half hitch,'
+          + ' and tied to nothing it is an overhand knot (p.4).'] }
     ]],
     ref3Body: [[
       { type: 'p', sentences: ['結びを作る動きと、結びのようすを表す言葉です。',
@@ -1495,14 +1562,19 @@
       { type: 'p', sentences: ['このツールは、結びの形を学ぶためのものです。',
         '人の体や荷物を支える場面での安全は保証しません。',
         '実物の結びが正しく結べているかの最終の確認には使えません。'] },
-      { type: 'p', sentences: ['実物を使うときは、その分野の講習を受け、慣れた人に結びを見てもらってください。'] },
+      { type: 'p', sentences: ['実物を使うときは、その分野の講習を受け、慣れた人に結びを見てもらってください。',
+        '関忠志『ロープむすび』は、結びの手順は、図解にしても連続写真を使ってもうまく説明できず、結局は手移し（人から手を取って教わること）で覚えるのがいちばんのようだ、と書いています（おわりに）。',
+        'このツールの図も、人から手を取って教わることの代わりにはなりません。'] },
       { type: 'p', sentences: ['羽根田治『アウトドア・ロープワーク』は、クライミングの世界では、もやい結びは「ときとして緩む危険がある」といわれ、変形ボーラインやダブル・フィギュア・エイト・ノットが使われるようになった、と書いています（P42）。',
         '著者は、しっかり締めて末端処理を必ず施せば、ほどけるおそれを減らせる、と考えています。'] }
     ], [
       { type: 'p', sentences: ['This tool is for learning knot shapes.',
         'It does not guarantee safety when supporting people or loads.',
         'It cannot be used as a final check that a real knot is tied correctly.'] },
-      { type: 'p', sentences: ['Before practical use, take training and have an experienced person check your knot.'] },
+      { type: 'p', sentences: ['Before practical use, take training and have an experienced person check your knot.',
+        'A Japanese book, Rope Knots by Tadashi Seki (1974), says in its afterword that tying steps are hard to explain, whether in diagrams or in sequences of photos,'
+          + ' and that in the end the best way seems to be learning hand to hand from someone who shows you.',
+        'The diagrams in this tool do not replace being shown by hand either.'] },
       { type: 'p', sentences: [
         'Osamu Haneda, Outdoor Ropework (1990), p.42, writes that in climbing the bowline is said'
           + ' to loosen at times, and alternatives such as a modified bowline or a double figure-eight have come into use.',
@@ -1576,7 +1648,8 @@
         '本結びは4つに出てきます。'] },
       { type: 'p', sentences: ['羽根田治『アウトドア・ロープワーク』も、覚える結びを絞ることをすすめています（P84）。',
         '「広く浅く」ではなく「狭く深く」、少数精鋭主義で、よく使う結びを確実に結べるようにする、という考え方です。',
-        '『写真と図で見るロープとひもの結び方大全』も、釣りの結びについて、正確に結ぶには、知っている結び方を増やすより、1つの結び方をくり返し練習するほうがよい、と書いています（P98）。'] },
+        '『写真と図で見るロープとひもの結び方大全』も、釣りの結びについて、正確に結ぶには、知っている結び方を増やすより、1つの結び方をくり返し練習するほうがよい、と書いています（P98）。',
+        '関忠志『ロープむすび』も、本に載せた程度の基本の結びを、まず正確に身につけてから、応用に進んでほしい、と書いています（おわりに）。'] },
       { type: 'p', sentences: ['このツールが1手ずつ扱う結びを、もやい結び・本結び・ハンドカフノットの3つにしぼっているのも、同じ考えからです。'] }
     ], [
       { type: 'p', sentences: ['Portland’s neighborhood emergency team manual limits the knots to learn to eight.',
@@ -1589,7 +1662,9 @@
       { type: 'p', sentences: ['Osamu Haneda, Outdoor Ropework (1990), p.84, also suggests limiting the knots to learn.',
         'The idea is “narrow and deep” rather than “broad and shallow” — a small roster, learned well enough to tie confidently when it matters.',
         'A Japanese book, Rope and Cord Knots in Photos and Diagrams, p.98, also says of fishing knots that to tie them accurately,'
-          + ' it is better to practice one knot thoroughly than to add more knots to what you know.'] },
+          + ' it is better to practice one knot thoroughly than to add more knots to what you know.',
+        'A Japanese book, Rope Knots by Tadashi Seki (1974), likewise hopes in its afterword that readers will first master the basic knots it covers accurately,'
+          + ' and only then move on to applications.'] },
       { type: 'p', sentences: ['This tool keeps its step-by-step knots to three, the bowline, the square knot, and the handcuff knot, for the same reason.'] }
     ]],
     ref16Body: [[

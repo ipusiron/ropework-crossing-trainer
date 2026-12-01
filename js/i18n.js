@@ -25,7 +25,11 @@
     'ハンドカフノット', '手錠結び', '左の輪', '右の輪', '左の端', '右の端', '左の棒', '右の棒', 'Knots 3D', '錠の働き',
     '手鎖', '手錠', '手かせ', '監獄則', '本縄', '捕縄', '止め金', '二重ロック', '日本弁護士連合会', '世界大百科事典',
     'ブリタニカ国際大百科事典', '米国司法省', '英語版Wikipedia', '中南米', '刑事施設', '血液の循環', '逮捕・監禁', '刑法220条', '5日目',
-    'ランニング・エンド', 'スタンディング・パート', '主部', '荷造り', '緊急時'
+    'ランニング・エンド', 'スタンディング・パート', '主部', '荷造り', '緊急時',
+    '関忠志', 'ロープむすび', 'スカウトライブラリー', 'ボーイスカウト日本連盟', '茶壺', '茶入れ', '宗匠', '口伝', '簡略化',
+    'ひと結び', 'とめ結び', 'はな結び', 'ねじり結び', 'Timber hitch', 'Cowboy’s Bowline', '王さま', '潮のみちひき',
+    '屈曲部', '手移し', '右手', '連続写真', 'ベンド', '結び付け', '結び直', '総括的', '呼び分け', '結び始め', '公益財団法人',
+    '44刷', '守り方', 'ISBN978-4-89394-610-2', '鏡写し', '置き方', '見え方'
   ].sort((a, b) => b.length - a.length));
   const UNITS = new RegExp('(?:交点|手順)\\d+(?:[／/]\\d+)?|\\d+(?:\\.\\d+)?(?:'
     + ['交点', 'か所', '箇所', '通り', 'インチ', 'ポンド', 'kg', 'cm', 'mm', 'px', 'つ', '本', '手', '回', '枚', '個',
@@ -101,7 +105,8 @@
     const nodes = [];
     phrases(value).forEach((phrase, index) => {
       if (index) nodes.push(doc.createElement('wbr'));
-      if (Japanese.test(phrase)) {
+      // A Latin-letter phrase kept whole on purpose (an ISBN) also stays on one line.
+      if (Japanese.test(phrase) || WHOLE_WORDS.includes(phrase)) {
         const span = doc.createElement('span');
         span.className = 'ph';
         span.textContent = phrase;

@@ -350,7 +350,7 @@ test('使わない呼び名を含まず、画面用の説明は1文ずつ保存�
 
 test('「この結びについて」は日英で同じ段の箇条書きで、項目は句点なしに語の途中で切れない', () => {
   const shape = list => list.map(item => typeof item === 'string' ? 0 : item.items.length);
-  assert.deepEqual(shape(M.ja.bowlineFeatures), [0, 0, 0, 0, 3, 3]);
+  assert.deepEqual(shape(M.ja.bowlineFeatures), [0, 0, 0, 0, 3, 3, 4]);
   for (const key of ['bowlineFeatures', 'bowlineCautions', 'bowlineUses']) {
     assert.deepEqual(shape(M.ja[key]), shape(M.en[key]), key);
     for (const lang of M.LANGS) for (const item of M[lang][key]) {

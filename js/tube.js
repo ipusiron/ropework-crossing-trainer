@@ -53,8 +53,13 @@
   const REAL_FRAGMENT = FRAGMENT_HEAD.concat([
     ' float light=.70+.30*max(0.,dot(n,normalize(vec3(-.35,-.50,1.))));',
     ' vec3 color=mix(base*.75,base,light);',
+    // Three grooves wind round the rope as in a three-strand Z-laid rope, the
+    // most common lay: held upright, the strands slope up to the right like
+    // the middle of a Z. The y axis points down the screen, which turns the
+    // winding over, so along a groove the angle round the rope falls as the
+    // length grows.
     ' if(!post && u_strands>.5) {',
-    '   float groove=pow(.5+.5*cos(v_path.z*18.84956-v_path.y*.15),14.);',
+    '   float groove=pow(.5+.5*cos(v_path.z*18.84956+v_path.y*.15),14.);',
     '   color=mix(color,u_edge,groove*.12);',
     ' }',
     ' float boundary=smoothstep(u_rim,u_rim+.09,facing);',
