@@ -2450,23 +2450,28 @@ function setupReferenceFigures(ctx) {
     }
     const piece = ({ start, end }) => [C.atLength(points, start), ...points.filter(p => p.len > start && p.len < end),
       C.atLength(points, end)];
-    // The run through the start point is drawn in one piece, with no seam,
-    // unless the colour changes there.
-    const seamless = !colored || points[0].strand === points.at(-1).strand;
-    const lines = seamless && runs.length > 1 && runs[0].start === 0 && runs.at(-1).end === total
+    // The run through the start point is drawn in one piece, with no seam.
+    const lines = runs.length > 1 && runs[0].start === 0 && runs.at(-1).end === total
       ? [[...piece(runs.pop()), ...piece(runs.shift()).slice(1)], ...runs.map(piece)] : runs.map(piece);
     const group = svg('g', { class: 'ref-closed' }, parent);
     const d = line => line.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join('');
     if (!colored) { lines.forEach(line => rope(group, d(line))); return; }
+    // Lengths past the start point are counted on from `total`, so the run
+    // through the start can be cut like any other.
     const changes = points.filter((p, i) => i + 1 < points.length && p.strand !== points[i + 1].strand).map(p => p.len);
-    const strandAt = len => points.find(p => p.len > len).strand;
+    if (points[0].strand !== points.at(-1).strand) changes.push(total);
+    const strandAt = len => points.find(p => p.len > len % total).strand;
+    const span = (start, end) => start >= total ? piece({ start: start - total, end: end - total })
+      : end > total ? [...piece({ start, end: total }), ...piece({ start: 0, end: end - total }).slice(1)] : piece({ start, end });
     lines.forEach(line => {
       // One outline for the whole run, so no seam shows where the colour changes.
       path(group, d(line), 'ref-rope');
-      const start = line[0].len, end = line.at(-1).len;
-      const stops = [start, ...changes.filter(len => len > start && len < end), end];
+      const start = line[0].len, end = line.at(-1).len + (line.at(-1).len < start ? total : 0);
+      const stops = [start, ...[...changes, ...changes.map(len => len + total)].filter(len => len > start && len < end), end];
       for (let index = 1; index < stops.length; index++) {
-        const part = piece({ start: stops[index - 1], end: stops[index] });
+        // A piece after a colour change starts a little early and covers the
+        // end of the one before, so no hairline shows between the colours.
+        const part = span(stops[index - 1] - (index > 1 ? .8 : 0), stops[index]);
         path(group, d(part), 'ref-core ref-strand-' + (strandAt((stops[index - 1] + stops[index]) / 2) + 1));
       }
     });
