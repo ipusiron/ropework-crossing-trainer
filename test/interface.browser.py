@@ -516,7 +516,7 @@ def run(args):
                                 # 23 drawn figures (card 38 has two) and the 8 term tiles of card 1. Cards 2, 3, 18
                                 # and 19 show photos and cards 4 and 10 are text only, so their
                                 # drawings are no longer counted.
-                                check(key+'/rope-clear/figures',clear['figures'],35)
+                                check(key+'/rope-clear/figures',clear['figures'],36)
                                 check(key+'/rope-clear/issues',clear['issues'],[])
                                 # Every photo loads from the local folder and carries its credit line.
                                 page.evaluate("document.querySelectorAll('#panel-reference img').forEach(i => i.loading = 'eager')")

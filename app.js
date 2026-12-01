@@ -2921,8 +2921,8 @@ function setupReferenceFigures(ctx) {
         + ' 221 151 222 157 222 163 221 169 219 175 216 180 212 185 207 189 202 192 196 195 189 196 182 197 174 197 167 196'
         + ' 159 193 151 190'
     ].forEach(d => rope(drawing, d));
-    label(drawing, 92, 26, 'a', 'a');
-    label(drawing, 50, 214, 'b', 'b');
+    label(drawing, 76, 30, 'a', 'a');
+    label(drawing, 34, 210, 'b', 'b');
     label(drawing, 240, 150, 'c', 'c');
   }
   function checkPhotos(parent) {
