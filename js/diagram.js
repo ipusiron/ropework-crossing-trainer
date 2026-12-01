@@ -257,8 +257,8 @@
       };
       const obstacles = visibleLabels.map(label => ({ x: label.x - label.r - clearance,
         y: label.y - label.r - clearance, width: 2 * (label.r + clearance), height: 2 * (label.r + clearance) }));
-      // A job may add a piece to the rope, as the tip arrow does; the arrowhead
-      // past the tip of the working end counts as rope in every view.
+      // A job may add a piece to the rope, as the tip arrow does. In the front
+      // and back views, where the tip is not named, the whole arrowhead counts.
       const rope = projected.lines.flatMap(line => line.points.slice(1).map((b, index) => [line.points[index], b]))
         .concat(pieces, jobs.flatMap(job => job.extra || []));
       if (options.post) (projected.props || []).forEach(prop => {
@@ -587,7 +587,7 @@
           text: note.text || options.texts[note.key] || '' });
       });
       notes.slice(displayNotes.length).forEach(item => show(item.group, false));
-      placeNotes(labelJobs, projected, visibleLabels, options, box, scale, frame.tightened ? [] : [[tip, arrowTip]]);
+      placeNotes(labelJobs, projected, visibleLabels, options, box, scale, showTip || frame.tightened ? [] : [[tip, arrowTip]]);
       twist = labelJobs.find(job => job.key === 'labelTwist')?.placed;
       const showTwist = !!twist && flatNumbers && turn < .00001 && frame.position === 1;
       show(twistCue, showTwist);
