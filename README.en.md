@@ -170,6 +170,7 @@ Within each section, cards are listed in number order.
 | 19 | Checking and preparedness | 550 cord: named after 550 pounds |
 | 37 | Checking and preparedness | Rope in the go-bag: the link with Ops Loadout (Day098) |
 | 20 | Locks and seals | Mark, reveal, and block: three ways to protect |
+| 27 | Locks and seals | From rope to handcuffs: restraints became locks |
 | 29 | Knot trivia | The name “bowline” |
 | 32 | Knot trivia | The Inka Empire kept its accounts in knots |
 | 36 | Knot trivia | Okinawan warazan: straw knots that recorded taxes |

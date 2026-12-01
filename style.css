@@ -1094,6 +1094,12 @@ noscript { display: block; padding: 24px; }
 .ref-stripe { fill: none; stroke: var(--ink); stroke-width: 2; }
 .ref-block, .ref-sail { fill: var(--soft); stroke: var(--ink); stroke-width: 2; }
 .ref-paper { fill: none; stroke: var(--ink); stroke-width: 4; }
+/* Card 27: metal in a mid grey with an ink edge in both themes, and a red stamp. */
+.ref-metal-edge, .ref-metal { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ref-metal-edge { stroke: var(--ink); }
+.ref-metal { stroke: var(--post-fill); }
+.ref-metal-link, .ref-metal-case { fill: var(--post-fill); stroke: var(--ink); stroke-width: 2; }
+.ref-stamp { fill: var(--figure-warning); stroke: var(--ink); stroke-width: 1; }
 .ref-callout { fill: none; stroke: var(--focus); stroke-width: 2; stroke-dasharray: 4 4; }
 .ref-bowline .ref-rope, .ref-bowline .ref-core { stroke-linecap: butt; }
 .ref-letter { font-weight: 700; }

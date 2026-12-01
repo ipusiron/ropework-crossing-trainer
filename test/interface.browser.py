@@ -516,7 +516,7 @@ def run(args):
                                 # 23 drawn figures (card 38 has two) and the 8 term tiles of card 1. Cards 2, 3, 18
                                 # and 19 show photos and cards 4 and 10 are text only, so their
                                 # drawings are no longer counted.
-                                check(key+'/rope-clear/figures',clear['figures'],34)
+                                check(key+'/rope-clear/figures',clear['figures'],35)
                                 check(key+'/rope-clear/issues',clear['issues'],[])
                                 # Every photo loads from the local folder and carries its credit line.
                                 page.evaluate("document.querySelectorAll('#panel-reference img').forEach(i => i.loading = 'eager')")
@@ -589,7 +589,7 @@ def run(args):
                             for repeat in range(2):
                                 stable_click(page,'#'+action,key+'/'+action+str(repeat))
                                 check(key+'/'+action+str(repeat)+'/control retained',control.evaluate('(node)=>node.isConnected'))
-                            check(key+'/'+action+'/card state retained',page.locator('.study-card[open]').count(),26)
+                            check(key+'/'+action+'/card state retained',page.locator('.study-card[open]').count(),27)
                         check(key+'/console',errors,[])
                         check(key+'/external requests',external,[])
                         report['errors'].extend({'case':key,**error} for error in errors)
@@ -1257,7 +1257,7 @@ def exercise(page,key,check,stable_click):
     page.keyboard.press('Enter')
     check(key+'/keyboard genre open',page.locator('#genre-a').evaluate('(node)=>node.open'))
     check(key+'/genre open retains card',page.locator('#card-1').evaluate('(node)=>node.open'))
-    check(key+'/reference counts',page.evaluate("[document.querySelectorAll('.genre').length,document.querySelectorAll('.study-card').length]"),[7,26])
+    check(key+'/reference counts',page.evaluate("[document.querySelectorAll('.genre').length,document.querySelectorAll('.study-card').length]"),[7,27])
 
 
 if __name__ == '__main__':

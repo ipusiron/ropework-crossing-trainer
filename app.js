@@ -406,7 +406,10 @@
     selectTab('reference');
     const genre = document.getElementById(`genre-${knot.about.genre}`);
     genre.open = true;
-    const summary = genre.querySelector('summary');
+    // A knot may point at one card in its section; that card opens too.
+    const card = knot.about.card && document.getElementById(`card-${knot.about.card}`);
+    if (card) card.open = true;
+    const summary = (card || genre).querySelector('summary');
     summary.focus({ preventScroll: true });
     summary.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   });
@@ -1757,6 +1760,17 @@ function setupPanels(ctx) {
         + '/lifting-equipment/fibre-rope-and-slings/rope-handling-and-maintenance']],
     19: [['sourceParacord', 'https://en.wikipedia.org/wiki/Parachute_cord'],
       ['sourceMilSpec', 'https://everyspec.com/MIL-SPECS/MIL-SPECS-MIL-C/MIL-C-5040H_NOTICE-1_26553/']],
+    27: [['sourceTegusari', 'https://kotobank.jp/word/%E6%89%8B%E9%8E%96-100934'],
+      ['sourceNichibenren',
+        'https://www.nichibenren.or.jp/library/pdf/document/symposium/jinken_taikai/66th_keynote_report2.pdf'],
+      ['sourcePatentAdams', 'https://patents.google.com/patent/US35576A/en'],
+      ['sourcePatentTower', 'https://patents.google.com/patent/US222751A/en'],
+      ['sourcePatentCarney', 'https://patents.google.com/patent/US1017955A/en'],
+      ['sourceTowerSmg', 'https://collection.sciencemuseumgroup.org.uk/objects/co156123/towers-handcuffs'],
+      ['sourceNij', 'https://www.ojp.gov/pdffiles1/nij/082981.pdf'],
+      ['sourceEnWikiHandcuffs', 'https://en.wikipedia.org/wiki/Handcuffs'],
+      ['sourceRule37', 'https://laws.e-gov.go.jp/law/418M60000010057'],
+      ['sourcePenal220', 'https://laws.e-gov.go.jp/law/140AC0000000045']],
     29: [['sourceEnWikiBowline', 'https://en.wikipedia.org/wiki/Bowline'],
       ['sourceYamabooks', '']],
     32: [['sourceLocke', 'https://archive.org/details/jstor-659935'],
@@ -1792,6 +1806,11 @@ function setupPanels(ctx) {
       ['sourceSortingBowline', 'https://groupoids.org.uk/popmath/cpm/exhib/pagesexhib/bowline.html'],
       ['sourcePatil', 'https://doi.org/10.1126/science.aaz0135'],
       ['sourceAymon', 'https://arxiv.org/abs/2509.10306']]
+  };
+  const relatedLinks = {
+    27: [['relatedSeal', 'https://ipusiron.github.io/seal-tamper-lab/'],
+      ['relatedKeys', 'https://ipusiron.github.io/physical-key-ledger/'],
+      ['relatedDial', 'https://ipusiron.github.io/dialsafe-simulator/']]
   };
   M.genres.forEach(genre => {
     const node = el('details', 'genre', reference);
@@ -1869,6 +1888,17 @@ function setupPanels(ctx) {
           } else {
             label('span', 'card-source-citation', sources, key);
           }
+        });
+      }
+      if (card.related) {
+        // Other tools on the same theme, written like the related tools in the help.
+        const related = el('div', 'card-sources card-related', body);
+        label('h5', '', related, 'relatedTitle');
+        (relatedLinks[card.number] || []).forEach(([key, href]) => {
+          const link = label('a', '', related, key);
+          link.href = href;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
         });
       }
       const entry = { node: cardNode, summary: cardSummary };
@@ -3041,6 +3071,44 @@ function setupReferenceFigures(ctx) {
     label(closed, 130, 290, '両端をつなぐ', 'Join the ends');
     label(closed, 130, 312, '引き抜けない', 'Cannot be pulled out');
   }
+  function restraints(parent) {
+    // Card 27: a bundled rope, sealed iron manacles and handcuffs with a key.
+    // Only the outside of each tool is drawn: no person, no hand, nothing inside a lock.
+    const drawing = figure(parent, '縄・手鎖・手錠', 'Rope, tegusari and handcuffs',
+      '束ねた縄、紙の封と印のある手鎖、鍵の付いた金属の手錠が、左から順に並んでいます。',
+      'A bundled rope, tegusari manacles with a paper seal and a stamp, and metal handcuffs with a key,'
+        + ' in order from left to right.', 200);
+    drawing.setAttribute('viewBox', '0 34 300 166');
+    // Metal is a grey band with an ink edge, so no face turns pale in the dark theme.
+    const metal = (d, width = 6) => {
+      path(drawing, d, 'ref-metal-edge').setAttribute('stroke-width', String(width + 4));
+      path(drawing, d, 'ref-metal').setAttribute('stroke-width', String(width));
+    };
+    const ring = (x, y, r) => `M${x - r} ${y}A${r} ${r} 0 1 0 ${x + r} ${y}A${r} ${r} 0 1 0 ${x - r} ${y}Z`;
+    // (1) A hank of rope; the knot that holds it is a round lump.
+    [38, 45, 52].forEach(x => rope(drawing, `M${x} 58C${x - 22} 58 ${x - 22} 136 ${x} 136C${x + 22} 136 ${x + 22} 58 ${x} 58Z`));
+    svg('circle', { cx: 45, cy: 58, r: 9, class: 'ref-bead' }, drawing);
+    arrow(drawing, 78, 97, 100, 97);
+    // (2) Gourd-shaped manacles: two iron rings joined at a narrow waist,
+    // with paper over the waist and a stamp on the paper.
+    metal(ring(124, 97, 17));
+    metal(ring(168, 97, 17));
+    svg('rect', { x: 134, y: 76, width: 24, height: 42, rx: 2, class: 'ref-block' }, drawing);
+    svg('circle', { cx: 146, cy: 97, r: 6, class: 'ref-stamp' }, drawing);
+    arrow(drawing, 192, 97, 210, 97);
+    // (3) Handcuffs: two rings joined by a short chain, each with its case,
+    // and one key lying below.
+    metal(ring(231, 84, 15));
+    metal(ring(277, 84, 15));
+    [247, 254, 261].forEach(x => svg('ellipse', { cx: x, cy: 84, rx: 4.5, ry: 3, class: 'ref-metal-link' }, drawing));
+    svg('rect', { x: 236, y: 75, width: 8, height: 18, rx: 2, class: 'ref-metal-case' }, drawing);
+    svg('rect', { x: 264, y: 75, width: 8, height: 18, rx: 2, class: 'ref-metal-case' }, drawing);
+    metal(ring(234, 132, 7), 4);
+    metal('M243 132H276V140', 4);
+    label(drawing, 45, 180, '縄', 'Rope');
+    label(drawing, 146, 180, '手鎖', 'Tegusari');
+    label(drawing, 248, 180, '手錠', 'Handcuffs');
+  }
   function add(parent, number) {
     const group = el('div', 'reference-figures', parent);
     if (number === 2) knotTypes(group);
@@ -3060,6 +3128,7 @@ function setupReferenceFigures(ctx) {
     if (number === 18) damage(group);
     if (number === 19) paracord(group);
     if (number === 20) protection(group);
+    if (number === 27) restraints(group);
     if (number === 29) sailing(group);
     if (number === 32) khipu(group);
     if (number === 35) braidKnot(group);

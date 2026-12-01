@@ -1007,7 +1007,8 @@
     { number: 15, genre: 'e', sources: true }, { number: 16, genre: 'e', sources: true },
     { number: 17, genre: 'e', sources: true }, { number: 18, genre: 'e', sources: true },
     { number: 19, genre: 'e', sources: true },
-    { number: 20, genre: 'f', sources: false }, { number: 29, genre: 'g', sources: true },
+    { number: 20, genre: 'f', sources: false }, { number: 27, genre: 'f', sources: true, related: true },
+    { number: 29, genre: 'g', sources: true },
     { number: 32, genre: 'g', sources: true }, { number: 35, genre: 'd', sources: true },
     { number: 36, genre: 'g', sources: true }, { number: 37, genre: 'e', sources: true },
     { number: 38, genre: 'd', sources: true }
@@ -1051,6 +1052,9 @@
     ref20Title: ['示す・わかる・止める：守り方は3つある', 'Mark, reveal, and block: three ways to protect'],
     ref20Line: ['注連縄は示し、封は開けられたことを知らせ、錠は人を止めます。',
       'Shimenawa mark a boundary, seals reveal opening, and locks block access.'],
+    ref27Title: ['縄から手錠へ：拘束の道具は錠前になった', 'From rope to handcuffs: restraints became locks'],
+    ref27Line: ['縄、封印した手鎖、鍵で開ける手錠を、錠前と封印の目で見ます。',
+      'Rope, sealed iron manacles, and handcuffs opened with a key, seen through locks and seals.'],
     ref29Title: ['bowlineという名前', 'The name “bowline”'],
     ref29Line: ['bowlineは、もとは結びではなく、帆船の綱の名前でした。',
       'Bowline originally named a line on a sailing ship.'],
@@ -1179,7 +1183,28 @@
     sourcePatil: ['Patil ほか「Topological mechanics of knots and tangles」Science 367、2020年',
       'Patil et al., “Topological mechanics of knots and tangles”, Science 367, 2020'],
     sourceAymon: ['Aymon ほか「Self-locking and Stability of the Bowline Knot」Extreme Mechanics Letters 81, 102413、2025年（arXiv）',
-      'Aymon et al., “Self-locking and Stability of the Bowline Knot”, Extreme Mechanics Letters 81, 102413, 2025 (arXiv)']
+      'Aymon et al., “Self-locking and Stability of the Bowline Knot”, Extreme Mechanics Letters 81, 102413, 2025 (arXiv)'],
+    sourceTegusari: ['コトバンク「手鎖」（改訂新版 世界大百科事典、ブリタニカ国際大百科事典 小項目事典、日本大百科全書）',
+      'Kotobank: Tegusari (three Japanese encyclopedias, in Japanese)'],
+    sourceNichibenren: ['日本弁護士連合会『第66回人権擁護大会シンポジウム第2分科会 基調報告書　これでいいの？法廷内の手錠・腰縄』2024年、第2章',
+      'Japan Federation of Bar Associations: keynote report on handcuffs and waist ropes in court, 2024, chapter 2 (in Japanese)'],
+    sourcePatentAdams: ['米国特許35,576（1862年、Google Patents）', 'US Patent 35,576 (1862, Google Patents)'],
+    sourcePatentTower: ['米国特許222,751（1879年、Google Patents）', 'US Patent 222,751 (1879, Google Patents)'],
+    sourcePatentCarney: ['米国特許1,017,955（1912年、Google Patents）', 'US Patent 1,017,955 (1912, Google Patents)'],
+    sourceTowerSmg: ['英国Science Museum Groupの所蔵品の解説「Tower’s handcuffs」', 'Science Museum Group: Tower’s handcuffs'],
+    sourceNij: ['米国司法省の研究所（NIJ）の規格「NIJ Standard for Metallic Handcuffs」（NIJ Standard-0307.01、1982年）',
+      'NIJ Standard-0307.01, “NIJ Standard for Metallic Handcuffs”, 1982'],
+    sourceEnWikiHandcuffs: ['英語版Wikipedia「Handcuffs」', 'English Wikipedia: Handcuffs'],
+    sourceRule37: ['刑事施設及び被収容者の処遇に関する規則第37条（e-Gov法令検索）',
+      'Rules on penal institutions and the treatment of inmates, Article 37 (e-Gov, in Japanese)'],
+    sourcePenal220: ['刑法第220条（e-Gov法令検索）', 'Penal Code, Article 220 (e-Gov, in Japanese)'],
+    relatedTitle: ['関連ツール', 'Related tools'],
+    relatedSeal: ['Day061 Seal Tamper Lab（封印シールによる開封の検知を学ぶツール）',
+      'Day061 Seal Tamper Lab (a tool for learning how tamper-evident seals reveal opening)'],
+    relatedKeys: ['Day087 Physical Key Ledger（物理鍵の貸出と返却を記録する台帳のツール）',
+      'Day087 Physical Key Ledger (a ledger tool that records lending and returning physical keys)'],
+    relatedDial: ['Day050 DialSafe Simulator（金庫のダイヤル錠のしくみを学ぶツール）',
+      'Day050 DialSafe Simulator (a tool for learning how a safe’s dial lock works)']
   });
   const bodyPairs = {
     ref1Body: [[
@@ -1773,6 +1798,43 @@
           + ' and they do not include friction or how tight the knot is.',
         'So “a knot remains” does not mean that the knot is useful with real rope.'] },
       { type: 'p', sentences: ['How a joined loop can be written as a braid is covered in card 35, “The mathematics of braids”.'] }
+    ]],
+    ref27Body: [[
+      { type: 'p', sentences: ['江戸時代には、罪人を縄で縛って捕らえ、護送していました。',
+        '同じころの刑罰の手鎖は、鉄の道具の中央に紙を貼り、役人が印を押して封印しました。',
+        '世界大百科事典とブリタニカ国際大百科事典によると、100日の手鎖は1日おき、30日と50日の手鎖は5日目ごとに、封印を改めました。',
+        '封は、外されたらわかるようにするもので、それを決まった日に確かめる仕組みだと読むこともできます。'] },
+      { type: 'p', sentences: ['日本弁護士連合会の報告書によると、明治5年の監獄則で本縄が廃止され、西洋の金属の手錠が使われるようになりました。',
+        '米国では、1862年に、太さの違う手首や足首に合わせられる手かせの特許が出ています。',
+        '1879年には、止め金を道具で押し戻されないようにする錠の特許が、Towerらに出ています。',
+        '1912年には、Carneyの手錠の特許が出ています。'] },
+      { type: 'p', sentences: ['米国司法省の研究所（NIJ）の規格（1982年）は、二重ロックを、それ以上閉じないようにする仕組みと定め、かかるかどうかを目で調べます。',
+        '逃がさないことと、締めすぎないことを、同じ錠の部品で扱っていると読むこともできます。',
+        '英語版Wikipediaによると、米国・英国・中南米のふつうの手錠の多くは同じ形の鍵で開き、護送で受け渡しやすくしています。',
+        'そのかわり、鍵をだれが持っているかの管理が、錠の強さと同じくらい大事になると考えられます。'] },
+      { type: 'p', sentences: ['日本の刑事施設の規則は、捕縄を使うときも、血液の循環を著しく妨げないよう留意しなければならない、と定めています。',
+        'いまの日本では、不法に人を逮捕・監禁することは、刑法220条の罪です。'] }
+    ], [
+      { type: 'p', sentences: ['In the Edo period, offenders were bound with rope when they were caught and when they were escorted.',
+        'In the same era, tegusari, iron manacles used as a punishment, were sealed:'
+          + ' paper was pasted over the middle and an official stamped it.',
+        'According to two Japanese encyclopedias, the seal was inspected every other day for a 100-day sentence'
+          + ' and every fifth day for 30- and 50-day sentences.',
+        'A seal shows that it has been removed, so this can be read as a way of checking it on set days.'] },
+      { type: 'p', sentences: ['According to a report by the Japan Federation of Bar Associations,'
+        + ' the prison rules of 1872 abolished formal rope binding, and metal handcuffs from the West came into use.',
+        'In the US, an 1862 patent covered shackles that could be adjusted to fit wrists and ankles of different sizes.',
+        'In 1879, Tower and a co-inventor received a patent for a handcuff lock whose catch cannot be forced back with an instrument.',
+        'In 1912, a handcuff patent was issued to Carney.'] },
+      { type: 'p', sentences: ['A 1982 standard from the US National Institute of Justice (NIJ) defines a double lock as a mechanism'
+        + ' that stops the cuff from closing any further, and checks by eye whether it engages.',
+        'This can be read as one set of lock parts handling both keeping a person held and not tightening too far.',
+        'According to English Wikipedia, most standard handcuffs in the US, the UK and Latin America open with the same type of key,'
+          + ' which makes it easier to hand prisoners over during transport.',
+        'In return, keeping track of who holds the keys may matter as much as the strength of the lock.'] },
+      { type: 'p', sentences: ['A Japanese regulation for penal institutions requires care, when rope restraints are used,'
+        + ' not to seriously restrict blood circulation.',
+        'In Japan today, unlawfully arresting or confining a person is a crime under Article 220 of the Penal Code.'] }
     ]],
     ref36Body: [[
       { type: 'p', sentences: ['縄の結び方で物事を伝え、覚えておく方法を、結縄（けつじょう）と呼びます。',

@@ -1952,7 +1952,9 @@
     "about": {
       "features": "handcuffFeatures",
       "cautions": "handcuffCautions",
-      "uses": "handcuffUses"
+      "uses": "handcuffUses",
+      "genre": "f",
+      "card": 27
     },
     "abok": "#1140",
     "viewBox": [8, 28, 334, 426],
