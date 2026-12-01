@@ -2427,9 +2427,11 @@ function setupReferenceFigures(ctx) {
     // The six characters stay as they are in both languages; the caption gives the meaning.
     Array.from('上古結繩而治').forEach((character, index) => label(drawing, 195, 80 + index * 27, character, character));
   }
-  function closedRope(parent, points) {
+  function closedRope(parent, points, colored = false) {
     // A closed curve with a gap in the strand passing under at each crossing,
     // as in card 6. A gap that runs past the start carries on from the end.
+    // `colored` draws each strand of a braid in its own colour: the colour
+    // changes where the strand number of the points changes (at a top end).
     const total = points.at(-1).len, cuts = [];
     C.findCrossings(points).forEach(crossing => {
       const half = 8 / Math.max(.2, crossing.sin), at = crossing.under.len;
@@ -2448,25 +2450,49 @@ function setupReferenceFigures(ctx) {
     }
     const piece = ({ start, end }) => [C.atLength(points, start), ...points.filter(p => p.len > start && p.len < end),
       C.atLength(points, end)];
-    // The run through the start point is drawn in one piece, with no seam.
-    const lines = runs.length > 1 && runs[0].start === 0 && runs.at(-1).end === total
+    // The run through the start point is drawn in one piece, with no seam,
+    // unless the colour changes there.
+    const seamless = !colored || points[0].strand === points.at(-1).strand;
+    const lines = seamless && runs.length > 1 && runs[0].start === 0 && runs.at(-1).end === total
       ? [[...piece(runs.pop()), ...piece(runs.shift()).slice(1)], ...runs.map(piece)] : runs.map(piece);
     const group = svg('g', { class: 'ref-closed' }, parent);
-    lines.forEach(line => rope(group, line.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join('')));
+    const d = line => line.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join('');
+    if (!colored) { lines.forEach(line => rope(group, d(line))); return; }
+    const changes = points.filter((p, i) => i + 1 < points.length && p.strand !== points[i + 1].strand).map(p => p.len);
+    const strandAt = len => points.find(p => p.len > len).strand;
+    lines.forEach(line => {
+      // One outline for the whole run, so no seam shows where the colour changes.
+      path(group, d(line), 'ref-rope');
+      const start = line[0].len, end = line.at(-1).len;
+      const stops = [start, ...changes.filter(len => len > start && len < end), end];
+      for (let index = 1; index < stops.length; index++) {
+        const part = piece({ start: stops[index - 1], end: stops[index] });
+        path(group, d(part), 'ref-core ref-strand-' + (strandAt((stops[index - 1] + stops[index]) / 2) + 1));
+      }
+    });
   }
   function braidKnot(parent) {
     const drawing = figure(parent, '8の字結び目を組みひもで', 'The figure-eight knot as a braid',
       '3本のひもで、σ1 と σ2⁻¹ の交差を2回くり返した組みひもです。上を通るひもは切れ目なしで、下をくぐるひもに切れ目を入れています。'
-        + 'どのひもも、上と下を交互に通ります。右側の3本の弧で上の端と下の端をつなぐと、下の8の字結び目と同じ結び目になります。',
+        + 'どのひもも、上と下を交互に通ります。右側の3本の弧で上の端と下の端をつなぐと、下の8の字結び目と同じ結び目になります。'
+        + '上の端の番号1・2・3から出るひもを、右側の弧を通って上の端へ戻るまで、それぞれ青・橙・灰色で描いています。'
+        + '弧でつなぐと3本のひもは1本の輪につながるので、上の端で色が入れ替わります。',
       'A braid on three strands that repeats the crossings σ1 and σ2⁻¹ twice. The strand passing over is drawn whole;'
         + ' the strand passing under has a gap. Every strand passes over and under in turn. Joining the top and bottom ends'
-        + ' with the three arcs on the right gives the same knot as the figure-eight knot below.', 545);
+        + ' with the three arcs on the right gives the same knot as the figure-eight knot below.'
+        + ' The strands leaving the top ends numbered 1, 2 and 3 are blue, orange and grey, each until its arc on the right'
+        + ' brings it back to a top end.'
+        + ' Joined by the arcs, the three strands make one closed loop, so the colours change over at the top ends.', 575);
     const shapes = C.braidFigure();
-    closedRope(drawing, shapes.braid);
-    arrow(drawing, 130, 318, 130, 352);
+    closedRope(drawing, shapes.braid, true);
+    // Each number stands just left of its strand's straight top end.
+    [44, 84, 124].forEach((x, index) => {
+      label(drawing, x - 19, 116, String(index + 1), String(index + 1)).classList.add('ref-strand-number');
+    });
+    arrow(drawing, 130, 348, 130, 382);
     closedRope(drawing, shapes.knot);
     label(drawing, 130, 28, '3本で2回くり返す', 'Twice on 3 strands');
-    label(drawing, 130, 532, '8の字結び目', 'Figure-eight knot');
+    label(drawing, 130, 562, '8の字結び目', 'Figure-eight knot');
   }
   function add(parent, number) {
     const group = el('div', 'reference-figures', parent);

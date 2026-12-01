@@ -454,18 +454,23 @@
   // and bottom ends in each place are joined by an arc round the right side
   // (arcs[place] gives how far right and how far beyond the ends it runs).
   // An odd number of steps per row keeps each crossing off the sample points,
-  // where it would be found twice.
-  function braidClosure(word, { x, top, row, arcs, steps = 11 }) {
-    const bottom = top + row * word.length, middle = (top + bottom) / 2, points = [];
+  // where it would be found twice. Each strand first runs straight down for
+  // `lead`. Every point carries `strand`, the top end its pass left from, so
+  // a pass keeps that number through its arc back up to the next top end.
+  function braidClosure(word, { x, top, row, arcs, lead = 0, steps = 11 }) {
+    const begin = top + lead, bottom = begin + row * word.length, middle = (top + bottom) / 2, points = [];
     const bezier = (a, b, c, d, t) => (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d;
+    let place = 0, strand = 0;
     const add = (px, py, pz) => {
       const last = points[points.length - 1];
-      if (!last || Math.hypot(last.x - px, last.y - py) > EPS) points.push({ x: px, y: py, z: pz });
+      if (!last || Math.hypot(last.x - px, last.y - py) > EPS) points.push({ x: px, y: py, z: pz, strand });
     };
-    let place = 0;
     do {
+      strand = place;
+      add(x[place], top, 0);
+      add(x[place], begin, 0);
       word.forEach((entry, index) => {
-        const left = Math.abs(entry) - 1, y = top + index * row;
+        const left = Math.abs(entry) - 1, y = begin + index * row;
         let to = place, height = 0;
         if (place === left) { to = left + 1; height = entry > 0 ? 1 : -1; }
         else if (place === left + 1) { to = left; height = entry > 0 ? -1 : 1; }
@@ -505,12 +510,13 @@
 
   // The two curves of the braid card, in the figure's own units: three strands
   // with σ1 σ2⁻¹ twice and their closure, and the figure-eight knot below.
+  // The straight lead at the top leaves room for the strand numbers.
   function braidFigure() {
     return {
       word: [1, -2, 1, -2],
-      braid: braidClosure([1, -2, 1, -2], { x: [44, 84, 124], top: 96, row: 40,
+      braid: braidClosure([1, -2, 1, -2], { x: [44, 84, 124], top: 96, row: 40, lead: 30,
         arcs: [{ reach: 236, depth: 62 }, { reach: 204, depth: 42 }, { reach: 172, depth: 22 }] }),
-      knot: figureEightCurve({ cx: 130, cy: 442, scale: 4 })
+      knot: figureEightCurve({ cx: 130, cy: 472, scale: 4 })
     };
   }
 

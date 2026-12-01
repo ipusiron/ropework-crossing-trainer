@@ -484,4 +484,13 @@ test('組みひものカードの2つの図は、どちらも交点4つ・行列
   // The four crossings are one above another in the drawing, in the order σ1 σ2⁻¹ σ1 σ2⁻¹.
   const rows = crossings.slice().sort((a, b) => a.y - b.y);
   assert.deepEqual(rows.map(c => Math.round(c.x)), [64, 104, 64, 104]);
+  // The drawing colours the strands by the top end each pass leaves from:
+  // the number changes only at a top end, and the closed curve is one loop
+  // through all three.
+  const braid = figure.braid;
+  const changes = braid.filter((p, i) => i + 1 < braid.length && p.strand !== braid[i + 1].strand);
+  assert.equal(changes.length, 2);
+  assert.ok(changes.every(p => p.y === 96 && [44, 84, 124].includes(p.x)), 'colour changes at the top ends');
+  assert.deepEqual([braid[0].x, braid[0].y, braid.at(-1).x, braid.at(-1).y], [44, 96, 44, 96]);
+  assert.deepEqual(Array.from(new Set(braid.map(p => p.strand))), [0, 1, 2]);
 });

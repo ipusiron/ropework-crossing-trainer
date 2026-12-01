@@ -387,6 +387,10 @@ noscript { display: block; padding: 24px; }
   --ref-dot: #ffad5e;
   --ref-dot-deep: #0b2a40;
   --ref-halo: #ffffff;
+  /* Card 35 draws its three braid strands in the blue and orange ropes and
+     this grey, which is far darker than both here and far lighter in the dark
+     theme, so the three differ in lightness as well as in hue. */
+  --ref-strand-3: #4a4a4a;
 }
 :root[data-theme="dark"] {
   --figure-bg: #172330;
@@ -405,6 +409,7 @@ noscript { display: block; padding: 24px; }
   --ref-dot: #ffb76b;
   --ref-dot-deep: #0b2a40;
   --ref-halo: #ffffff;
+  --ref-strand-3: #d4d4d4;
 }
 .knot-stage {
   position: relative;
@@ -843,6 +848,12 @@ noscript { display: block; padding: 24px; }
 .ref-guide { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
 /* Card 35: square ends, so each gap at a crossing keeps its full length. */
 .ref-closed .ref-rope, .ref-closed .ref-core { stroke-linecap: butt; }
+/* Card 35: each braid strand keeps its colour from its top end, round its arc,
+   back to the next top end; a small number beside each top end names it. */
+.ref-strand-1 { stroke: var(--rope-standing); }
+.ref-strand-2 { stroke: var(--rope-working); }
+.ref-strand-3 { stroke: var(--ref-strand-3); }
+.ref-label.ref-strand-number { font-size: 14px; font-weight: 700; }
 #panel-reference .rope-stripe { stroke: var(--ref-stripe); }
 .ref-gap { fill: none; stroke: var(--panel); stroke-width: 20; stroke-linecap: butt; }
 /* Leader lines use a neutral grey distinct from the rope's ink colour so the

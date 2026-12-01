@@ -60,3 +60,44 @@ for (const theme of ['light', 'dark']) test(`${theme}: text, controls and crossi
     assert.ok(ratio(values[letter], values['--panel']) >= 4.5, `${letter}/--panel (rope letters)`);
   }
 });
+
+// Card 35's three braid strands. Colours are compared in CIELAB, as seen with
+// normal colour vision and as simulated for protanopia, deuteranopia and
+// tritanopia (Machado, Oliveira and Fernandes 2009, severity 1).
+const STRANDS = ['--rope-standing', '--rope-working', '--ref-strand-3'];
+const VISION = {
+  normal: [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+  protan: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+  deutan: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.011820, 0.042940, 0.968881]],
+  tritan: [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.303900]]
+};
+function linear(hex) {
+  return hex.match(/[0-9a-f]{2}/gi).map(value => {
+    const n = parseInt(value, 16) / 255;
+    return n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4;
+  });
+}
+function lab(hex, vision) {
+  const rgb = VISION[vision].map(row => Math.min(1, Math.max(0, row.reduce((sum, k, i) => sum + k * linear(hex)[i], 0))));
+  const f = t => t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116;
+  const x = f((.4124 * rgb[0] + .3576 * rgb[1] + .1805 * rgb[2]) / .95047);
+  const y = f(.2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2]);
+  const z = f((.0193 * rgb[0] + .1192 * rgb[1] + .9505 * rgb[2]) / 1.08883);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+for (const theme of ['light', 'dark']) test(`${theme}: card 35's three strand colours stand out from the figure and from each other`, () => {
+  const values = tokens(theme);
+  const colours = STRANDS.map(name => values[name]);
+  colours.forEach((colour, index) => assert.ok(ratio(colour, values['--panel']) >= 3, `${STRANDS[index]}/--panel`));
+  for (const vision of Object.keys(VISION)) {
+    for (let a = 0; a < 3; a++) for (let b = a + 1; b < 3; b++) {
+      const difference = Math.hypot(...lab(colours[a], vision).map((v, i) => v - lab(colours[b], vision)[i]));
+      assert.ok(difference >= 30, `${vision}: ${STRANDS[a]}/${STRANDS[b]} ΔE ${difference.toFixed(1)}`);
+    }
+  }
+  // The third colour also differs in lightness, so it holds without hue.
+  for (const other of [0, 1]) {
+    const lightness = Math.abs(lab(colours[2], 'normal')[0] - lab(colours[other], 'normal')[0]);
+    assert.ok(lightness >= 15, `${STRANDS[other]}/--ref-strand-3 ΔL ${lightness.toFixed(1)}`);
+  }
+});
