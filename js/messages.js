@@ -522,7 +522,8 @@
     { number: 19, genre: 'e', sources: true },
     { number: 20, genre: 'f', sources: false }, { number: 29, genre: 'g', sources: true },
     { number: 32, genre: 'g', sources: true }, { number: 35, genre: 'd', sources: true },
-    { number: 36, genre: 'g', sources: true }
+    { number: 36, genre: 'g', sources: true }, { number: 37, genre: 'e', sources: true },
+    { number: 38, genre: 'd', sources: true }
   ].map(card => Object.freeze({ ...card, key: `ref${card.number}` })));
   Object.assign(entries, {
     genreA: ['はじめに', 'Getting started'],
@@ -609,6 +610,12 @@
     ref35Title: ['組みひもの数学：交差を記号で書き、両端をつなぐ', 'The mathematics of braids: write the crossings, join the ends'],
     ref35Line: ['数学の結び目はどれも、組みひもの上と下の端をつないだ形で表せます。',
       'Every knot in mathematics can be made by joining the top and bottom ends of a braid.'],
+    ref37Title: ['持ち出し袋のロープ：Ops\u00a0Loadout（Day098）とのつながり', 'Rope in the go-bag: the link with Ops\u00a0Loadout (Day098)'],
+    ref37Line: ['緊急脱出キットの装備の例の多くに、ロープかパラコードが入っています。',
+      'Many of the sample emergency escape kits include rope or paracord.'],
+    ref38Title: ['もやい結びをトポロジーで見る', 'The bowline seen through topology'],
+    ref38Line: ['両端が開いたままのもやい結びは、数学ではまっすぐな1本と同じです。',
+      'A bowline with its ends left open is, in mathematics, the same as a straight piece of string.'],
     ref36Title: ['沖縄の藁算は、わらの結び目で税を記録した', 'Okinawan warazan: straw knots that recorded taxes'],
     ref36Line: ['王府の時代から明治のころまで、わらと結び目で数量を残しました。',
       'From the days of the kingdom to the Meiji era, quantities were kept in straw and knots.'],
@@ -670,7 +677,21 @@
       'Di Prisa and Şavk, “Turk\'s head knots and links: a survey” (arXiv)'],
     sourceTurksHeadWorld: ['Wolfram MathWorld の項目「Turk\'s Head Knot」', 'Wolfram MathWorld: Turk\'s Head Knot'],
     sourceBlanket: ['Cheng, Laugwitz「The Braids on your Blanket」（arXiv の論文）', 'Cheng and Laugwitz, “The Braids on your Blanket” (arXiv)'],
-    sourceSortingBowline: ['Brown ほか「Sorting out the Bowline」', 'Brown et al., “Sorting out the Bowline”']
+    sourceSortingBowline: ['Brown ほか「Sorting out the Bowline」', 'Brown et al., “Sorting out the Bowline”'],
+    sourceOpsLoadout: ['Day098 Ops\u00a0Loadout（装備の例を比べるツール）', 'Day098 Ops\u00a0Loadout (a tool that compares sample loadouts)'],
+    sourceReadyGov: ['Ready.gov「Build a Kit」（米国）', 'Ready.gov: Build a Kit (US)'],
+    sourceBeReady: ['英国政府「Be ready」の備えの案内', 'UK Government: Be ready'],
+    sourceRedCrossUk: ['英国赤十字「Prepare an emergency kit」', 'British Red Cross: Prepare an emergency kit'],
+    sourceRedCrossUs: ['米国赤十字「Survival Kit Supplies」', 'American Red Cross: Survival kit supplies'],
+    sourceImai: ['今井淳「結び目の数学」（日本数学会の市民講演会の記録）',
+      'Jun Imai, “The mathematics of knots” (Mathematical Society of Japan public lecture, Japanese)'],
+    sourceMathWorldKnot: ['Wolfram MathWorld の項目「Knot」', 'Wolfram MathWorld: Knot'],
+    sourceDarcy: ['Darcy ほか「Modeling knotted proteins with tangles」（arXiv の論文）',
+      'Darcy et al., “Modeling knotted proteins with tangles” (arXiv)'],
+    sourcePatil: ['Patil ほか「Topological mechanics of knots and tangles」Science 367、2020年',
+      'Patil et al., “Topological mechanics of knots and tangles”, Science 367, 2020'],
+    sourceAymon: ['Aymon ほか「Self-locking and Stability of the Bowline Knot」Extreme Mechanics Letters 81, 102413、2025年（arXiv）',
+      'Aymon et al., “Self-locking and Stability of the Bowline Knot”, Extreme Mechanics Letters 81, 102413, 2025 (arXiv)']
   });
   const bodyPairs = {
     ref1Body: [[
@@ -1170,7 +1191,8 @@
         '3本のひもで2回くり返すと8の字結び目になります。'] },
       { type: 'p', sentences: ['もやい結びは両端が開いたひもなので、そのままでは数学の結び目ではありません。',
         '両端のつなぎ方によって別の結び目になるため、もやい結びを組みひもで書くには、まずつなぎ方を決める必要があります。',
-        '「手順で結ぶ」タブで交点ごとに上と下を順に読んでいくのは、組みひもで交差を上から順に書いていくのと似た読み方です。'] }
+        '「手順で結ぶ」タブで交点ごとに上と下を順に読んでいくのは、組みひもで交差を上から順に書いていくのと似た読み方です。',
+        'もやい結びを数学で見るとほどける理由は、カード38「もやい結びをトポロジーで見る」にあります。'] }
     ], [
       { type: 'p', sentences: ['In mathematics, a braid is made by setting several strands side by side and,'
         + ' following them from top to bottom, crossing neighbouring pairs.',
@@ -1189,7 +1211,62 @@
         'Repeating it twice with three strands gives the figure-eight knot.'] },
       { type: 'p', sentences: ['A bowline has two open ends, so as it stands it is not a knot in the mathematical sense.',
         'Joining the ends in different ways gives different knots, so to write a bowline as a braid you must first decide how to join the ends.',
-        'Reading over and under crossing by crossing in the Steps tab is similar to writing down a braid\'s crossings from the top.'] }
+        'Reading over and under crossing by crossing in the Steps tab is similar to writing down a braid\'s crossings from the top.',
+        'Why a bowline comes undone when seen mathematically is explained in card 38, “The bowline seen through topology”.'] }
+    ]],
+    ref37Body: [[
+      { type: 'p', sentences: ['Day098 Ops\u00a0Loadout は、緊急脱出キットの中身を、型ごとの装備の例で比べるツールです。',
+        'その装備の例のうち11の型に、ロープかパラコードが入っています。',
+        '用途の欄には、荷物の固定、タープの設営、修理などが書かれています。'] },
+      { type: 'p', sentences: ['一方で、米国の Ready.gov、英国政府、米国と英国の赤十字の非常用品の一覧には、ロープは載っていません。'] },
+      { type: 'p', sentences: ['ロープを持っていても、結べなければ使えません。',
+        '結べたかどうかは、結び目を見て確かめられなければわかりません。',
+        'このツールでは、もやい結びを1手ずつ結び、交点の上下で確かめる練習ができます。'] },
+      { type: 'p', sentences: ['パラコードの作りはカード19に、しまい方と傷みの見つけ方はカード18にあります。'] }
+    ], [
+      { type: 'p', sentences: ['Day098 Ops\u00a0Loadout is a tool that compares what goes into an emergency escape kit, using sample loadouts for each type.',
+        'Eleven of those types include rope or paracord.',
+        'Their purpose fields list uses such as securing loads, pitching a tarp, and repairs.'] },
+      { type: 'p', sentences: ['By contrast, the emergency kit lists from Ready.gov in the US, the UK government,'
+        + ' and the American and British Red Cross do not include rope.'] },
+      { type: 'p', sentences: ['Having a rope is no use if you cannot tie it.',
+        'And you cannot tell whether a knot is tied unless you can check it by looking at it.',
+        'In this tool you can practise tying a bowline one step at a time and checking it by the over and under at each crossing.'] },
+      { type: 'p', sentences: ['Card 19 covers how paracord is made, and card 18 covers storing a rope and spotting damage.'] }
+    ]],
+    ref38Body: [[
+      { type: 'p', sentences: ['結び目の数学（トポロジー）では、ひもを切らずに曲げたり伸ばしたりして移り合う形を、同じものとみなします。',
+        'ただし、数学でふつう結び目と呼ぶのは、ひもの両端をつないだ閉じた輪です。',
+        '両端が開いたひもは、端を結び目の中から引き抜いて戻せるので、どんな結び方をしても、まっすぐな1本と区別されません。',
+        'つまり、両端が開いたままのもやい結びは、数学ではほどけます。'] },
+      { type: 'p', sentences: ['両端をつないで閉じた輪にすると、はじめて結び目として名前を付けられますが、どこを通してつなぐかで別の結び目になります。'] },
+      { type: 'p', sentences: ['実物のもやい結びが引っぱられても形を保ちやすいのは、ロープどうしの摩擦と、曲がって巻き付いた締まった形があるからです。',
+        'もやい結びには1本のロープがほかの2本に巻き付く所があり、張力と曲がりと摩擦から、そこがすべるかどうかを調べた研究もあります。',
+        '交点の上下の並びだけでは、実物の結びが形を保つかどうかまでは決まりません。'] },
+      { type: 'p', sentences: ['このツールのフリーハンドの判定は、両端を遠くへ引っぱり、端は結び目の中を通り抜けない、と約束して、閉じた輪と同じに扱っています。',
+        '手順タブで交点ごとに読む上と下も、この数学の判定の材料で、摩擦や締まり具合は入っていません。',
+        'ですから「結び目が残る」は、その結びが実物で役に立つという意味ではありません。'] },
+      { type: 'p', sentences: ['両端をつないだ輪を組みひもで書く話は、カード35「組みひもの数学」にあります。'] }
+    ], [
+      { type: 'p', sentences: ['In the mathematics of knots (topology), shapes that can be turned into one another'
+        + ' by bending and stretching the string without cutting it are considered the same.',
+        'However, what mathematics usually calls a knot is a closed loop whose two ends are joined.',
+        'A string with open ends can have its end pulled back out through the knot,'
+          + ' so no matter how it is tied, it cannot be told apart from a straight piece.',
+        'In other words, a bowline with both ends left open comes undone in mathematics.'] },
+      { type: 'p', sentences: ['Only after joining the ends into a closed loop can it be named as a knot,'
+        + ' and where the joining path runs decides which knot it becomes.'] },
+      { type: 'p', sentences: ['A real bowline tends to keep its shape under load because of friction between the rope parts'
+        + ' and its tight, curved, wrapped shape.',
+        'In a bowline, one part of the rope wraps around two others, and there is research on whether that part slips,'
+          + ' based on tension, bending, and friction.',
+        'The over-and-under pattern of the crossings alone does not decide whether a real knot keeps its shape.'] },
+      { type: 'p', sentences: ['The freehand check in this tool assumes that both ends are pulled far away and never pass back through the knot,'
+        + ' and treats the string the same as a closed loop.',
+        'The over and under you read at each crossing on the Steps tab are also material for this mathematical check,'
+          + ' and they do not include friction or how tight the knot is.',
+        'So “a knot remains” does not mean that the knot is useful with real rope.'] },
+      { type: 'p', sentences: ['How a joined loop can be written as a braid is covered in card 35, “The mathematics of braids”.'] }
     ]],
     ref36Body: [[
       { type: 'p', sentences: ['縄の結び方で物事を伝え、覚えておく方法を、結縄（けつじょう）と呼びます。',

@@ -1289,7 +1289,18 @@ function setupPanels(ctx) {
       ['sourceRyukyuSymposium', 'https://www.u-ryukyu.ac.jp/wp-content/uploads/2025/02/62bfec68366f9f15e04d27ec9b369f07.pdf'],
       ['sourceYijing', 'https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93/%E7%B9%AB%E8%BE%AD%E4%B8%8B'],
       ['sourceKetsujo', 'https://kotobank.jp/word/%E7%B5%90%E7%B8%84-60170'],
-      ['sourceTashiro', 'https://ndlsearch.ndl.go.jp/en/books/R100000002-I000001057940']]
+      ['sourceTashiro', 'https://ndlsearch.ndl.go.jp/en/books/R100000002-I000001057940']],
+    37: [['sourceOpsLoadout', 'https://ipusiron.github.io/ops-loadout/'],
+      ['sourceReadyGov', 'https://www.ready.gov/kit'],
+      ['sourceBeReady', 'https://beready.campaign.gov.uk/get-prepared-for-emergencies'],
+      ['sourceRedCrossUk', 'https://redcross.org.uk/get-help/prepare-for-emergencies/prepare-an-emergency-kit'],
+      ['sourceRedCrossUs', 'https://www.redcross.org/get-help/how-to-prepare-for-emergencies/survival-kit-supplies.html']],
+    38: [['sourceImai', 'https://www.mathsoc.jp/publication/tushin/1303/1303imai.pdf'],
+      ['sourceMathWorldKnot', 'https://mathworld.wolfram.com/Knot.html'],
+      ['sourceDarcy', 'https://arxiv.org/abs/2211.03774'],
+      ['sourceSortingBowline', 'https://groupoids.org.uk/popmath/cpm/exhib/pagesexhib/bowline.html'],
+      ['sourcePatil', 'https://doi.org/10.1126/science.aaz0135'],
+      ['sourceAymon', 'https://arxiv.org/abs/2509.10306']]
   };
   M.genres.forEach(genre => {
     const node = el('details', 'genre', reference);
@@ -1861,7 +1872,7 @@ function setupReferenceFigures(ctx) {
     label(drawing, 272, 136, '帆', 'Sail');
     leader(drawing, 'M249 130', 185, 130);
   }
-  function drawBowline(drawing, position, transform, from = 1, extend = 0, shape = 'standard', lead = 0) {
+  function drawBowline(drawing, position, transform, from = 1, extend = 0, shape = 'standard', lead = 0, tip = true) {
     const frame = C.build(D.get('bowline'), { position, shape });
     const points = frame.points.filter(point => point.u >= from);
     if (lead) {
@@ -1906,8 +1917,8 @@ function setupReferenceFigures(ctx) {
           + `L${p.x + dy / size * 3} ${p.y - dx / size * 3}`, 'ref-rope-stripe');
       }
     }
-    const tip = points.at(-1), previous = C.atLength(points, tip.len - 14);
-    arrow(scene, previous.x, previous.y, tip.x, tip.y);
+    const last = points.at(-1), previous = C.atLength(points, last.len - 14);
+    if (tip) arrow(scene, previous.x, previous.y, last.x, last.y);
     // Where the standing part ends, in the figure's own units, and the way
     // it points out of the knot; a pull arrow can carry straight on from it.
     const [, x, y, scale] = transform.match(/translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)/).map(Number);
@@ -2502,6 +2513,37 @@ function setupReferenceFigures(ctx) {
     label(drawing, 130, 28, '3本で2回くり返す', 'Twice on 3 strands');
     label(drawing, 130, 635, '8の字結び目', 'Figure-eight knot');
   }
+  function coil(parent) {
+    // One coiled rope, drawn loop over loop; no knot and no person.
+    const drawing = figure(parent, '巻いてまとめたロープ', 'A coiled rope',
+      'ロープを同じ大きさの輪に巻いて、ひと束にまとめた形です。右下と左上に、両方の端が出ています。',
+      'A rope wound into loops of the same size and kept as one bundle. Its two ends come out at the lower right and the upper left.');
+    rope(drawing, 'M70 74C58 56 46 44 30 38');
+    [118, 126, 134, 142].forEach(x => rope(drawing, `M${x - 72} 105A72 52 0 1 0 ${x + 72} 105A72 52 0 1 0 ${x - 72} 105Z`));
+    rope(drawing, 'M206 130C218 150 220 168 236 180');
+    label(drawing, 130, 215, '巻いてまとめたロープ', 'A coiled rope');
+  }
+  function topology(parent) {
+    // Card 38: the same bowline twice, with its ends open and then joined.
+    const open = figure(parent, '開いたひも', 'Open ends',
+      '両端が開いたままのもやい結びです。余りの端を結び目の中から逆にたどって引き抜くと、まっすぐな1本になります。',
+      'A bowline with both ends left open. Pulling the tail back out through the knot leaves one straight piece.', 320);
+    drawBowline(open, 5, 'translate(21.1 -46) scale(.55)', 1, 0, 'standard', 0, false);
+    arrow(open, 60, 214, 60, 246);
+    label(open, 165, 236, '端を引き抜ける', 'Pull the end out');
+    rope(open, 'M40 270H220');
+    label(open, 130, 306, 'まっすぐな1本', 'One straight piece');
+    const closed = figure(parent, '閉じた輪', 'A closed loop',
+      '同じもやい結びの両端を、点線の道でつないだ形です。点線は大きなループの下をくぐって、余りの端へつながります。'
+        + '両端をつなぐと、端を引き抜けません。',
+      'The same bowline with its two ends joined along the dashed path. The dashed path passes under the main loop'
+        + ' and joins the tail. With the ends joined, there is no end to pull out.', 320);
+    // The join goes first so that the rope of the main loop covers it where it passes under.
+    path(closed, 'M133.6 135.3L133.6 236C133.6 266 228 266 228 160C228 70 146.4 16 146.4 48.1', 'ref-dashed');
+    drawBowline(closed, 5, 'translate(21.1 -21.85) scale(.55)', 1, 0, 'standard', 0, false);
+    label(closed, 130, 290, '両端をつなぐ', 'Join the ends');
+    label(closed, 130, 312, '引き抜けない', 'Cannot be pulled out');
+  }
   function add(parent, number) {
     const group = el('div', 'reference-figures', parent);
     if (number === 2) knotTypes(group);
@@ -2525,6 +2567,8 @@ function setupReferenceFigures(ctx) {
     if (number === 32) khipu(group);
     if (number === 35) braidKnot(group);
     if (number === 36) warazan(group);
+    if (number === 37) coil(group);
+    if (number === 38) topology(group);
     // A card without a figure keeps no empty frame beside its text.
     if (!group.childElementCount) { group.remove(); return null; }
     return group;
