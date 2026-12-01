@@ -577,12 +577,19 @@
       '枠の中をなぞるか、マウスで押したまま動かすと、線を描けます。',
       '交点を押すと、上を通る線と下をくぐる線が入れ替わります。',
       '交点の番号のボタンでも、キーボードで上下を入れ替えられます。',
-      '「1つ戻す」で直前の操作を取り消し、「全部消す」で線を消します。'
+      '「1つ戻す」で直前の操作を取り消し、「全部消す」で線を消します。',
+      '「例」のボタンで線を読み込むか線を描くと、その下の「判定」に、両端を引いたとき結び目が残るかが出ます。',
+      '2つの動かし方でほどけたときは、「1手ずつ見る」で、各手で消える交点と動く区間を、描いた線の上で順に確かめられます。',
+      '三色彩色ができるときは、「くわしく」の「三色で塗る」で、線を3色に塗り分けた形を見られます。'
     ], [
       'Draw a line by dragging a finger or mouse inside the frame.',
       'Press a crossing to swap which strand passes over.',
       'The numbered crossing buttons also let you swap crossings with the keyboard.',
-      '“Undo” reverses the last action; “Clear all” removes the line.'
+      '“Undo” reverses the last action; “Clear all” removes the line.',
+      'Load a line with an “Examples” button or draw one, and “Check” below shows whether a knot remains when both ends are pulled.',
+      'When two moves undo the line, “Step by step” shows, move by move on the drawn line,'
+        + ' which crossings disappear and which stretches move.',
+      'When the line can be three-coloured, “Paint in three colours” under “Details” shows it coloured in three colours.'
     ]],
     helpReferenceBody: [[
       'ジャンルの見出しを押すと、中のカードの一覧が開きます。', 'カードの見出しを押すと、そのカードが開きます。',
@@ -630,8 +637,9 @@
     genreBLine: ['このツールの図を読むための、呼び名と決まりです。', 'Names and conventions for reading these diagrams.'],
     genreCLine: ['長所と弱点、よく似た別の結び、安全についての断りです。',
       'Strengths, limitations, look-alike forms, and a safety note.'],
-    genreDLine: ['結び目理論の基本の考え方、フリーハンドの判定のしくみと限界、組みひもの数学です。',
-      'The basic idea of knot theory, how the Freehand check works and where it stops, and the mathematics of braids.'],
+    genreDLine: ['結び目理論の基本の考え方、フリーハンドの判定のしくみと限界、組みひもの数学、もやい結びをトポロジーで見た話です。',
+      'The basic idea of knot theory, how the Freehand check works and where it stops, the mathematics of braids,'
+        + ' and the bowline seen through topology.'],
     genreELine: ['結び目の確かめ方と、ロープを備えるときに知っておきたいことです。',
       'How to check a knot, and useful notes for keeping a rope ready.'],
     genreFLine: ['錠は人を止め、封は開けられたことを知らせます。', 'Locks block access, while seals indicate opening.'],
@@ -1076,6 +1084,8 @@
         '9交点以下の結び目の表には、行列式が1のものはありません。',
         '行列式1が初めて現れるのは10交点です。',
         'アレクサンダー多項式が1になる自明でない結び目は、11交点から初めて現れます。'] },
+      { type: 'p', sentences: ['2つの動かし方でほどけたときは、「1手ずつ見る」で、各手で消える交点と動く区間を、描いた線の上で順に確かめられます。',
+        '三色彩色ができるときは、「くわしく」の「三色で塗る」で、線を3色に塗り分けた形を見られます。'] },
       { type: 'p', sentences: ['判定では、摩擦、短く残った端の抜け、大きなループがそのまま残るかどうかは見ていません。'] }
     ], [
       { type: 'p', sentences: ['The Freehand check goes through five tests from top to bottom.'] },
@@ -1088,6 +1098,9 @@
         'No knot in the table of knots with nine or fewer crossings has determinant 1.',
         'Determinant 1 first appears at ten\u00a0crossings.',
         'Non-trivial knots with Alexander polynomial 1 first appear at eleven\u00a0crossings.'] },
+      { type: 'p', sentences: ['When two moves undo the line, “Step by step” shows, move by move on the drawn line,'
+        + ' which crossings disappear and which stretches move.',
+        'When the line can be three-coloured, “Paint in three colours” under “Details” shows it coloured in three colours.'] },
       { type: 'p', sentences: ['The check does not consider friction, short tails pulling out, or whether the main loop stays open.'] }
     ]],
     ref14Body: [[

@@ -8,6 +8,12 @@ This page is for learning knot shapes.
 It does not guarantee safety when supporting people or loads.
 Before practical use, take training and have an experienced person check your knot.
 
+## Features
+
+- Freehand: for a drawn line or an example line, the page checks whether a knot remains when both ends are pulled.
+- Freehand: when two moves undo the line, “Step by step” shows, move by move on the drawn line, which crossings disappear and which stretches move.
+- Freehand: when the line can be three-coloured, “Paint in three colours” under “Details” shows it coloured in three colours.
+
 ## Reference cards
 
 Cards are numbered in one series, the same numbers as on the page.
@@ -29,6 +35,7 @@ Within each section, cards are listed in number order.
 | 11 | Knot theory and the Freehand check | An introduction to knot theory |
 | 12 | Knot theory and the Freehand check | How the Freehand check works, and where it stops |
 | 35 | Knot theory and the Freehand check | The mathematics of braids: write the crossings, join the ends |
+| 38 | Knot theory and the Freehand check | The bowline seen through topology |
 | 13 | Checking and preparedness | Decide what to check, then check it |
 | 14 | Checking and preparedness | A knot that was not finished |
 | 15 | Checking and preparedness | Fewer knots, known well |
@@ -36,6 +43,7 @@ Within each section, cards are listed in number order.
 | 17 | Checking and preparedness | Rope properties change with the material |
 | 18 | Checking and preparedness | Storing a rope and spotting damage |
 | 19 | Checking and preparedness | 550 cord: named after 550 pounds |
+| 37 | Checking and preparedness | Rope in the go-bag: the link with Ops Loadout (Day098) |
 | 20 | Locks and seals | Mark, reveal, and block: three ways to protect |
 | 29 | Knot trivia | The name “bowline” |
 | 32 | Knot trivia | The Inka Empire kept its accounts in knots |
