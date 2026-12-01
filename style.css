@@ -497,6 +497,7 @@ noscript { display: block; padding: 24px; }
 .difference-ring { fill: none; stroke: var(--figure-warning); stroke-width: 2; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
 .difference-label { fill: var(--figure-warning); }
 .guide-path { fill: none; stroke: var(--figure-ink); stroke-dasharray: 4 4; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.stopped-guides.is-faint { opacity: .3; }
 
 .panel-prose .sentence {
   display: block;

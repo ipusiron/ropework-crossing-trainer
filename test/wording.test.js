@@ -144,3 +144,11 @@ test('言葉の意味と、書き方のねじれを直した文', () => {
   // Card 17 shows only the photos it has.
   assert.doesNotMatch(app, /準備中|photoPending/);
 });
+
+test('札で交点を選んでいるあいだは、その手順でできた交点の丸い枠を薄くする', () => {
+  const diagram = fs.readFileSync(path.join(__dirname, '..', 'js', 'diagram.js'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
+  assert.match(app, /guidesFaint: !compare && !!state\.picked,/);
+  assert.match(diagram, /guides\.classList\.toggle\('is-faint', !!options\.guidesFaint\);/);
+  assert.match(css, /\.stopped-guides\.is-faint \{ opacity: \.3; \}/);
+});

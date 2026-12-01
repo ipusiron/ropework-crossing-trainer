@@ -422,6 +422,8 @@
 
     function drawGuides(options, frame, plain, scale) {
       show(guides, plain);
+      // While a crossing is picked, the rings of the step fade so that its mark stands apart.
+      guides.classList.toggle('is-faint', !!options.guidesFaint);
       if (!plain) return;
       const values = (options.guides || []).concat(options.arrows || []);
       values.forEach((value, index) => {

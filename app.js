@@ -775,6 +775,7 @@
     }
     const differs = compare ? compareDiffers() : [];
     const opts = { ...state, draw: actualDraw, post, postLabels: !ui().postOn, numbers: numbers && !ended, compare, strands,
+      guidesFaint: !compare && !!state.picked,
       differences: frame.crossings.filter(c => differs.includes(c.number)).map(c => c.id),
       tipTexts: knot.id === 'reef' ? Object.fromEntries(['a', 'b'].map(rope => [rope, {
         text: M.t(rope === 'a' ? 'labelTipA' : 'labelTipB', {}, lang), short: M.t(rope === 'a' ? 'labelEndA' : 'labelEndB', {}, lang)
