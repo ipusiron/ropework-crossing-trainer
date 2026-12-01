@@ -1254,11 +1254,693 @@
     }
   ]
 };
+  // The square knot binds a parcel with the two ends of one cord. The data holds
+  // the two ends as ropes a and b; their standing parts leave the bottom of the
+  // screen and join round the parcel off screen. Crossings 1 to 3 form in the
+  // first half knot and 4 to 6 in the second. The granny knot reverses 4 to 6;
+  // the thief knot keeps every crossing and swaps the two ends of end A.
+  const reef = {
+    "id": "reef",
+    "nameKey": "knotReef",
+    "about": {
+      "features": "reefFeatures",
+      "cautions": "reefCautions",
+      "uses": "reefUses"
+    },
+    "abok": "#1204",
+    "viewBox": [
+      8,
+      28,
+      334,
+      426
+    ],
+    "ropeWidth": 14,
+    "compareBase": "loose",
+    "ropes": [
+      {
+        "id": "a",
+        "kind": "rope",
+        "parts": [
+          {
+            "from": 0,
+            "id": "a-root",
+            "role": "standing"
+          },
+          {
+            "from": 6.95,
+            "id": "a-end",
+            "role": "working"
+          }
+        ],
+        "poses": {
+          "loose": [
+            [306, 640, 0],
+            [306, 540, 0],
+            [306, 440, 0],
+            [304, 362, 0],
+            [291, 310, 0],
+            [266, 293, -1],
+            [247, 290, -1],
+            [216, 297, 0],
+            [178, 316, 1],
+            [140, 337, 0],
+            [115, 341, 0],
+            [100, 324, -1],
+            [104, 288, -1],
+            [105, 240, 0],
+            [104, 196, -1],
+            [105, 170, -1],
+            [109, 140, 0],
+            [125, 124, 0],
+            [146, 127, 0],
+            [178, 147, 1],
+            [212, 167, 0],
+            [247, 173, -1],
+            [279, 172, 0],
+            [302, 170, 0],
+            [320, 168, 0]
+          ],
+          "lifted": [
+            [306, 640, 0],
+            [306, 540, 0],
+            [306, 440, 0],
+            [304, 362, 0],
+            [291, 310, 0],
+            [266, 293, -7],
+            [247, 290, -7],
+            [216, 297, 0],
+            [178, 316, 7],
+            [140, 337, 0],
+            [115, 341, 0],
+            [100, 324, -7],
+            [104, 288, -7],
+            [105, 240, 0],
+            [104, 196, -7],
+            [105, 170, -7],
+            [109, 140, 0],
+            [125, 124, 0],
+            [146, 127, 0],
+            [178, 147, 7],
+            [212, 167, 0],
+            [247, 173, -7],
+            [279, 172, 0],
+            [302, 170, 0],
+            [320, 168, 0]
+          ],
+          "tight": [
+            [306, 640, 0],
+            [306, 540, 0],
+            [306, 440, 0],
+            [281.43, 349.4, 0],
+            [247.5, 287.8, 0],
+            [220.5, 264.5, -7],
+            [211, 263, -7],
+            [195.5, 266.5, 0],
+            [176.5, 276, 7],
+            [157.5, 286.5, 0],
+            [145, 288.5, 0],
+            [137.5, 280, -7],
+            [139.5, 262, -7],
+            [140, 238, 0],
+            [139.5, 216, -7],
+            [140, 203, -7],
+            [142, 188, 0],
+            [150, 180, 0],
+            [160.5, 181.5, 0],
+            [176.5, 191.5, 7],
+            [193.5, 201.5, 0],
+            [211, 204.5, -7],
+            [227, 204, 0],
+            [245, 202, 0],
+            [261, 200, 0]
+          ]
+        },
+        "readyStill": {
+          "points": [
+            [306, 640, 0],
+            [306, 540, 0],
+            [306, 440, 0],
+            [304, 362, 0],
+            [291, 310, 0],
+            [262, 292, 0],
+            [236, 286, 0],
+            [210, 283, 0]
+          ],
+          "parts": [
+            {
+              "from": 0,
+              "id": "a-root",
+              "role": "standing"
+            },
+            {
+              "from": 5.3,
+              "id": "a-end",
+              "role": "working"
+            }
+          ]
+        }
+      },
+      {
+        "id": "b",
+        "kind": "rope",
+        "parts": [
+          {
+            "from": 0,
+            "id": "b-root",
+            "role": "standing"
+          },
+          {
+            "from": 6.95,
+            "id": "b-end",
+            "role": "working",
+            "pattern": "dots"
+          }
+        ],
+        "poses": {
+          "loose": [
+            [44, 640, 0],
+            [44, 540, 0],
+            [44, 440, 0],
+            [46, 362, 0],
+            [59, 310, 0],
+            [84, 293, 1],
+            [103, 290, 1],
+            [134, 297, 0],
+            [172, 316, -1],
+            [210, 337, 0],
+            [235, 341, 0],
+            [250, 324, 1],
+            [246, 288, 1],
+            [245, 240, 0],
+            [246, 196, 1],
+            [245, 170, 1],
+            [241, 140, 0],
+            [225, 124, 0],
+            [204, 127, 0],
+            [172, 147, -1],
+            [138, 167, 0],
+            [103, 173, 1],
+            [71, 172, 0],
+            [48, 170, 0],
+            [30, 168, 0]
+          ],
+          "lifted": [
+            [44, 640, 0],
+            [44, 540, 0],
+            [44, 440, 0],
+            [46, 362, 0],
+            [59, 310, 0],
+            [84, 293, 7],
+            [103, 290, 7],
+            [134, 297, 0],
+            [172, 316, -7],
+            [210, 337, 0],
+            [235, 341, 0],
+            [250, 324, 7],
+            [246, 288, 7],
+            [245, 240, 0],
+            [246, 196, 7],
+            [245, 170, 7],
+            [241, 140, 0],
+            [225, 124, 0],
+            [204, 127, 0],
+            [172, 147, -7],
+            [138, 167, 0],
+            [103, 173, 7],
+            [71, 172, 0],
+            [48, 170, 0],
+            [30, 168, 0]
+          ],
+          "tight": [
+            [44, 640, 0],
+            [44, 540, 0],
+            [44, 440, 0],
+            [68.58, 349.4, 0],
+            [102.5, 287.8, 0],
+            [129.5, 264.5, 7],
+            [139, 263, 7],
+            [154.5, 266.5, 0],
+            [173.5, 276, -7],
+            [192.5, 286.5, 0],
+            [205, 288.5, 0],
+            [212.5, 280, 7],
+            [210.5, 262, 7],
+            [210, 238, 0],
+            [210.5, 216, 7],
+            [210, 203, 7],
+            [208, 188, 0],
+            [200, 180, 0],
+            [189.5, 181.5, 0],
+            [173.5, 191.5, -7],
+            [156.5, 201.5, 0],
+            [139, 204.5, 7],
+            [123, 204, 0],
+            [105, 202, 0],
+            [89, 200, 0]
+          ]
+        },
+        "readyStill": {
+          "points": [
+            [44, 640, 0],
+            [44, 540, 0],
+            [44, 440, 0],
+            [46, 362, 0],
+            [59, 310, 0],
+            [88, 292, 0],
+            [114, 286, 0],
+            [140, 283, 0]
+          ],
+          "parts": [
+            {
+              "from": 0,
+              "id": "b-root",
+              "role": "standing"
+            },
+            {
+              "from": 5.3,
+              "id": "b-end",
+              "role": "working",
+              "pattern": "dots"
+            }
+          ]
+        }
+      }
+    ],
+    "props": [
+      {
+        "id": "parcel",
+        "shape": "post",
+        "at": [175, 494],
+        "radius": 118,
+        "length": 168
+      }
+    ],
+    "crossings": [
+      {
+        "id": "first-centre",
+        "number": 1,
+        "a": {
+          "rope": "a",
+          "u": [7, 9]
+        },
+        "b": {
+          "rope": "b",
+          "u": [7, 9]
+        },
+        "sideView": {
+          "turn": 90,
+          "tilt": 30
+        }
+      },
+      {
+        "id": "a-rise-b-root",
+        "number": 2,
+        "a": {
+          "rope": "a",
+          "u": [11, 13]
+        },
+        "b": {
+          "rope": "b",
+          "u": [5, 7.4]
+        },
+        "sideView": {
+          "turn": 90,
+          "tilt": 30
+        }
+      },
+      {
+        "id": "b-rise-a-root",
+        "number": 3,
+        "a": {
+          "rope": "a",
+          "u": [5, 7.4]
+        },
+        "b": {
+          "rope": "b",
+          "u": [11, 13]
+        },
+        "sideView": {
+          "turn": 90,
+          "tilt": 30
+        }
+      },
+      {
+        "id": "second-centre",
+        "number": 4,
+        "a": {
+          "rope": "a",
+          "u": [18, 20]
+        },
+        "b": {
+          "rope": "b",
+          "u": [18, 20]
+        },
+        "sideView": {
+          "turn": 90,
+          "tilt": 30
+        }
+      },
+      {
+        "id": "a-tail-b-rise",
+        "number": 5,
+        "a": {
+          "rope": "a",
+          "u": [20, 22]
+        },
+        "b": {
+          "rope": "b",
+          "u": [14, 16]
+        },
+        "sideView": {
+          "turn": 90,
+          "tilt": 30
+        }
+      },
+      {
+        "id": "b-tail-a-rise",
+        "number": 6,
+        "a": {
+          "rope": "a",
+          "u": [14, 16]
+        },
+        "b": {
+          "rope": "b",
+          "u": [20, 22]
+        },
+        "sideView": {
+          "turn": 90,
+          "tilt": 30
+        }
+      }
+    ],
+    "steps": [
+      {
+        "id": "ready",
+        "frames": [
+          {
+            "at": 0,
+            "show": {
+              "a": {
+                "pose": "loose",
+                "from": 0,
+                "to": 7.45
+              },
+              "b": {
+                "pose": "loose",
+                "from": 0,
+                "to": 7.45
+              }
+            }
+          },
+          {
+            "at": 1,
+            "show": {
+              "a": {
+                "pose": "loose",
+                "from": 0,
+                "to": 7.45
+              },
+              "b": {
+                "pose": "loose",
+                "from": 0,
+                "to": 7.45
+              }
+            }
+          }
+        ],
+        "passes": [],
+        "textKey": "reefStep0"
+      },
+      {
+        "id": "first-half",
+        "frames": [
+          {
+            "at": 0,
+            "show": {
+              "a": {
+                "pose": "loose",
+                "from": 0,
+                "to": 7.45
+              },
+              "b": {
+                "pose": "loose",
+                "from": 0,
+                "to": 7.45
+              }
+            }
+          },
+          {
+            "at": 1,
+            "show": {
+              "a": {
+                "pose": "loose",
+                "from": 0,
+                "to": 13.6
+              },
+              "b": {
+                "pose": "loose",
+                "from": 0,
+                "to": 13.6
+              }
+            }
+          }
+        ],
+        "passes": [
+          {
+            "crossing": "first-centre",
+            "over": {
+              "rope": "a",
+              "part": "a-end"
+            },
+            "subjectKey": "reefSubject1",
+            "objectKey": "reefObject1"
+          },
+          {
+            "crossing": "a-rise-b-root",
+            "over": {
+              "rope": "b",
+              "part": "b-root"
+            },
+            "subjectKey": "reefSubject2",
+            "objectKey": "reefObject2"
+          },
+          {
+            "crossing": "b-rise-a-root",
+            "over": {
+              "rope": "b",
+              "part": "b-end"
+            },
+            "subjectKey": "reefSubject3",
+            "objectKey": "reefObject3"
+          }
+        ],
+        "textKey": "reefStep1"
+      },
+      {
+        "id": "second-half",
+        "frames": [
+          {
+            "at": 0,
+            "show": {
+              "a": {
+                "pose": "loose",
+                "from": 0,
+                "to": 13.6
+              },
+              "b": {
+                "pose": "loose",
+                "from": 0,
+                "to": 13.6
+              }
+            }
+          },
+          {
+            "at": 1,
+            "show": {
+              "a": {
+                "pose": "loose",
+                "from": 0,
+                "to": 24
+              },
+              "b": {
+                "pose": "loose",
+                "from": 0,
+                "to": 24
+              }
+            }
+          }
+        ],
+        "passes": [
+          {
+            "crossing": "second-centre",
+            "over": {
+              "rope": "a",
+              "part": "a-end"
+            },
+            "subjectKey": "reefSubject4",
+            "objectKey": "reefObject4"
+          },
+          {
+            "crossing": "a-tail-b-rise",
+            "over": {
+              "rope": "b",
+              "part": "b-end"
+            },
+            "subjectKey": "reefSubject5",
+            "objectKey": "reefObject5"
+          },
+          {
+            "crossing": "b-tail-a-rise",
+            "over": {
+              "rope": "b",
+              "part": "b-end"
+            },
+            "subjectKey": "reefSubject6",
+            "objectKey": "reefObject6"
+          }
+        ],
+        "textKey": "reefStep2"
+      },
+      {
+        "id": "tighten",
+        "frames": [
+          {
+            "at": 0,
+            "show": {
+              "a": {
+                "pose": "lifted",
+                "from": 0,
+                "to": 24
+              },
+              "b": {
+                "pose": "lifted",
+                "from": 0,
+                "to": 24
+              }
+            }
+          },
+          {
+            "at": 1,
+            "show": {
+              "a": {
+                "pose": "tight",
+                "from": 0,
+                "to": 24
+              },
+              "b": {
+                "pose": "tight",
+                "from": 0,
+                "to": 24
+              }
+            }
+          }
+        ],
+        "passes": [],
+        "textKey": "reefStep3"
+      }
+    ],
+    "shapes": [
+      {
+        "id": "granny",
+        "nameKey": "shapeGranny",
+        "abok": "#1206",
+        "basedOn": "loose",
+        "patch": [
+          {
+            "rope": "a",
+            "from": 14,
+            "to": 22,
+            "points": [
+              [104, 196, 1],
+              [105, 170, 1],
+              [109, 140, 0],
+              [125, 124, 0],
+              [146, 127, 0],
+              [178, 147, -1],
+              [212, 167, 0],
+              [247, 173, 1],
+              [279, 172, 0]
+            ]
+          },
+          {
+            "rope": "b",
+            "from": 14,
+            "to": 22,
+            "points": [
+              [246, 196, -1],
+              [245, 170, -1],
+              [241, 140, 0],
+              [225, 124, 0],
+              [204, 127, 0],
+              [172, 147, 1],
+              [138, 167, 0],
+              [103, 173, -1],
+              [71, 172, 0]
+            ]
+          }
+        ],
+        "expect": {
+          "differs": [4, 5, 6],
+          "routeDiffers": false
+        }
+      },
+      {
+        "id": "thief",
+        "nameKey": "shapeThief",
+        "abok": "#1207",
+        "basedOn": "loose",
+        "patch": [
+          {
+            "rope": "a",
+            "from": 0,
+            "to": 4,
+            "points": [
+              [300, 392, 0],
+              [303, 378, 0],
+              [305, 364, 0],
+              [304, 344, 0],
+              [291, 310, 0]
+            ]
+          },
+          {
+            "rope": "a",
+            "from": 22,
+            "to": 24,
+            "points": [
+              [279, 171, 0],
+              [312, 150, 0],
+              [360, 104, 0]
+            ]
+          }
+        ],
+        "ropeParts": {
+          "a": [
+            {
+              "from": 0,
+              "id": "a-end",
+              "role": "working"
+            },
+            {
+              "from": 20,
+              "id": "a-root",
+              "role": "standing"
+            }
+          ]
+        },
+        "expect": {
+          "differs": [],
+          "routeDiffers": true
+        }
+      }
+    ]
+  };
   function freeze(value) {
     if (value && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value); }
     return value;
   }
   freeze(bowline);
-  return Object.freeze({ knots: Object.freeze([bowline]), shapeIds: Object.freeze(['standard', 'cowboy', 'reversed-loop']),
-    get: id => id === 'bowline' ? bowline : null });
+  freeze(reef);
+  const byId = { bowline, reef };
+  return Object.freeze({ knots: Object.freeze([bowline, reef]), shapeIds: Object.freeze(['standard', 'cowboy', 'reversed-loop']),
+    knotIds: Object.freeze(['bowline', 'reef']), get: id => Object.hasOwn(byId, id) ? byId[id] : null });
 }));

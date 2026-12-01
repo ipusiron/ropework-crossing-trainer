@@ -87,6 +87,80 @@
       'Placing the loop around an object, or tying the rope to a tree or post',
       'Listed as a knot to learn in preparedness materials in Japan and the United States'
     ]],
+    // The square knot and the two forms compared with it.
+    knotReef: ['本結び', 'Square knot'],
+    shapeGranny: ['縦結び', 'Granny knot'],
+    shapeThief: ['泥棒結び', 'Thief knot'],
+    reefReady: ['準備（手順は全部で3つ）', 'Preparation (3\u00a0steps follow)'],
+    reefStepNumber: ['手順{n}／3', 'Step {n} of 3'],
+    reefGuideInitial: ['初めは、本結びのできあがりの形を表示しています。', 'The completed open square knot is shown first.'],
+    reefGroupA: ['端A（元から先へ）', 'End A (from the standing part to the tip)'],
+    reefGroupB: ['端B（元から先へ）', 'End B (from the standing part to the tip)'],
+    reefRead1: ['端Aと端Bを、それぞれ元（画面の下側）から先まで、指でたどったつもりで読みます。',
+      'Imagine following end A, and then end B, from the standing part at the bottom of the screen to the tip.'],
+    reefRead3: ['1つの交点は、端Aと端Bが1回ずつ通るので、同じ番号の札が2枚あります。',
+      'Ends A and B each pass every crossing once, so each number appears on two tiles.'],
+    reefSubject1: ['端A', 'end A'],
+    reefSubject2: ['端A', 'end A'],
+    reefSubject3: ['端B', 'end B'],
+    reefSubject4: ['端A', 'end A'],
+    reefSubject5: ['端A', 'end A'],
+    reefSubject6: ['端B', 'end B'],
+    reefObject1: ['端B', 'end B'],
+    reefObject2: ['端Bの元', 'the standing part of end B'],
+    reefObject3: ['端Aの元', 'the standing part of end A'],
+    reefObject4: ['端B', 'end B'],
+    reefObject5: ['端B', 'end B'],
+    reefObject6: ['端A', 'end A'],
+    labelEndA: ['端A', 'End A'],
+    labelEndB: ['端B', 'End B'],
+    labelRootA: ['端Aの元', 'Standing part of end A'],
+    labelRootB: ['端Bの元', 'Standing part of end B'],
+    labelTipA: ['端Aの先', 'Tip of end A'],
+    labelTipB: ['端Bの先', 'Tip of end B'],
+    labelParcel: ['包み', 'Parcel'],
+    reefFeatures: [[
+      '片結びを2回重ねて、ひもの2つの端を結び合わせる',
+      '2回とも同じ端を上にして重ねる',
+      '英語名はreef knot、またはsquare knot',
+      '日本語の辞書は、真結び、こま結び（小間結び）とも呼ぶ',
+      '片方の端を、もう一方の端の側へ強く引くと、形が崩れてほどける（ABoK）',
+      'ABoKは、このほどきやすさを、縛る結びとしての値打ちとしている'
+    ], [
+      'Joins the two ends of a cord with two half knots, one on top of the other',
+      'The same end goes on top both times',
+      'Known in English as the reef knot or the square knot',
+      'Japanese dictionaries also call it ma-musubi or koma-musubi',
+      'Jerking one end toward the other end upsets the knot, and it comes undone (ABoK)',
+      'ABoK counts this ease of untying as its value as a binding knot'
+    ]],
+    reefCautions: [[
+      '『The Ashley Book of Knots』（ABoK）は、本来の用途は縛ることだとし、2本のロープをつなぐ使い方には決して使わないよう書いている',
+      'ABoKは、太さや硬さ、すべりやすさが違う2本では、ほとんど必ずほどける、と理由を挙げている',
+      '東京消防庁や沼津市の資料は、2本のロープをつなぐ結びとして載せ、太さや材質が違うとほどける危険がある、と注意している',
+      '資料によって扱いが違うので、片方の資料だけで判断しない',
+      '2回目の重ね方を取り違えると、縦結びになる',
+      '結んだあとは「見比べる」タブで形を比べる'
+    ], [
+      'The Ashley Book of Knots (ABoK) says its true purpose is binding, and that it should never be used to join two ropes',
+      'ABoK gives the reason: tied in two ends that differ in size, stiffness, or smoothness, it is almost bound to come undone',
+      'Materials from the Tokyo Fire Department and Numazu City list it as a knot for joining two ropes,'
+        + ' and warn that it may come undone when their thickness or material differs',
+      'The sources treat it differently, so do not judge by one source alone',
+      'Crossing the ends the wrong way the second time gives a granny knot',
+      'After tying, compare the shape in the Compare tab'
+    ]],
+    reefCautionsNote: [['このページは、結びの形を学ぶためのものです。', '人の体や荷物を支える場面での安全は保証しません。'],
+      ['This page is for learning knot shapes.', 'It does not guarantee safety when supporting people or loads.']],
+    reefUses: [[
+      '包み、巻いた物、束を縛る（ABoK）',
+      '船で、帆を縮めたり、たたんだりするときに使う（ABoK）',
+      '和服の帯締め（神奈川県のサイトにある資料）'
+    ], [
+      'Tying up parcels, rolls, and bundles (ABoK)',
+      'Reefing and furling sails at sea (ABoK)',
+      'Tying the obijime cord of a kimono (a source on a Kanagawa Prefecture website)'
+    ]],
     disabledNumbers: ['締め終えた形では、番号を出しません。', 'Numbers are hidden in the tightened form.'],
     disabledFallbackNumbers: ['締める前の形を使う表示では、番号を出しません。', 'Numbers are hidden when the open form is used for this step.'],
     sequenceTightHint: ['締め終えた形では、交点を選べません。', 'Crossings cannot be selected in the tightened form.'],
@@ -476,6 +550,98 @@
       'Hold the standing part with one hand.', 'With the other hand, hold the tail together with the striped rope beside it.',
       'That striped rope leads to the right side of the main loop on the screen.',
       'Pull your hands apart to tighten the knot.', 'The crossing order stays the same as the knot tightens.'
+    ]],
+    statusParcel: [['ひもで縛る包みの例です。', '包みは、本結びで縛る物の一例です。'],
+      ['The cord is tied round a parcel.', 'The parcel is one example of something to bind with a square knot.']],
+    reefCompareNumbers: [['別の形の図には、本結びと同じ場所の交点に、同じ番号を付けています。'],
+      ['The other form uses the square knot’s numbers for the crossings at the same places.']],
+    reefLookGranny: [[
+      '1回目の片結び（交点1〜3）は、本結びと同じです。',
+      '2回目の片結びの3つの交点（交点4〜6）は、上下がすべて逆になっています。',
+      '2つの端が真ん中で重なる所（交点1と交点4）では、1回目は端A、2回目は端Bが上を通っています。',
+      '2回目の重ね方を取り違えると、この形になります。',
+      '英語版Wikipediaによると、強い力がかかるとすべることがあり、締まると固くなってほどきにくい、とされます。'
+    ], [
+      'The first half knot (crossings 1–3) is the same as in the square knot.',
+      'In the second half knot, all three\u00a0crossings (crossings 4–6) are reversed.',
+      'Where the two ends cross in the middle (crossings 1 and 4), end A passes over the first time and end B the second time.',
+      'Crossing the ends the wrong way the second time gives this form.',
+      'According to the English Wikipedia, it can slip under a heavy load, and once tight it can jam and be harder to untie.'
+    ]],
+    reefLookThief: [[
+      '6つの交点の上下は、この図では本結びとすべて同じです。',
+      '違うのは、端Aのどちらの先が余りか、という所です。',
+      'そのため、2つの余りが結び目の対角に出ます。',
+      'この図では、端Aの元が画面の右上へ出ています。',
+      '交点ごとの上下だけでは、本結びと見分けられません。',
+      '端Aを元からたどると、交点を通る順が本結びと逆になります。',
+      '英語版Wikipediaによると、本結びよりさらにほどけやすい、とされます。'
+    ], [
+      'In this diagram, all six\u00a0crossings have the same over and under as in the square knot.',
+      'What differs is which end of end A is the tail.',
+      'So the two tails come out at opposite corners of the knot.',
+      'In this diagram, the standing part of end A leaves the top right of the screen.',
+      'The over and under at each crossing cannot tell it from the square knot.',
+      'Following end A from its standing part, you meet the crossings in the reverse order of the square knot.',
+      'According to the English Wikipedia, it comes undone even more easily than the square knot.'
+    ]],
+    reefStep0Body: [[
+      '包みにひもを回し、両端を図のように左右から向かい合わせて置きます。',
+      '右から来ている端を「端A」、左から来ている端を「端B」と呼びます。',
+      '図では、端Aの先にしま模様、端Bの先に点の模様を付けています。',
+      '無地の所は、それぞれの端の「元」です。',
+      '元は画面の下側へ伸び、画面の外で包みを回ってつながっています。',
+      '本結びでは、2つの端を両方とも動かして結びます。'
+    ], [
+      'Pass the cord round a parcel and lay the two ends facing each other from left and right, as shown.',
+      'Call the end coming from the right “end A” and the end from the left “end B”.',
+      'In the diagram, the tip of end A has stripes and the tip of end B has dots.',
+      'The plain sections are the standing parts of the two ends.',
+      'They run down off the screen and join round the parcel.',
+      'In a square knot, you move both ends to tie it.'
+    ]],
+    reefStep1Body: [[
+      '端Aが端Bの上を通るように、2つの端を重ねます（交点1）。',
+      '端Aを端Bに巻き付けて、画面の左側へ上げます。',
+      'このとき、端Aは端Bの元の下をくぐります（交点2）。',
+      '端Bは画面の右側へ回って上がり、端Aの元の上を通ります（交点3）。',
+      'これで1回目の片結び（2つの端を1回からめた形）ができ、2つの端の左右が入れ替わりました。'
+    ], [
+      'Cross the two ends so that end A passes over end B (crossing 1).',
+      'Wrap end A round end B and bring it up on the left of the screen.',
+      'End A passes under the standing part of end B (crossing 2).',
+      'End B comes round to the right of the screen and up, passing over the standing part of end A (crossing 3).',
+      'This makes the first half knot (the two ends twisted round each other once), and the ends have changed sides.'
+    ]],
+    reefStep2Body: [[
+      'いま、画面の左側にあるのが端A、右側にあるのが端Bです。',
+      'もう一度、端Aが端Bの上を通るように重ねます（交点4）。',
+      '1回目と同じ端を上にするのが、本結びの決まりです。',
+      '端Aを画面の右側へ出します。',
+      'このとき、端Aは端Bの下をくぐります（交点5）。',
+      '端Bを画面の左側へ出します。',
+      'このとき、端Bは端Aの上を通ります（交点6）。',
+      '結び目から出た2つの先を「余り」と呼びます。',
+      '2つの余りは、どちらも画面の上側に出ます。'
+    ], [
+      'Now end A is on the left of the screen and end B on the right.',
+      'Cross them again so that end A passes over end B (crossing 4).',
+      'Putting the same end on top both times is the rule of the square knot.',
+      'Bring end A out to the right of the screen.',
+      'End A passes under end B (crossing 5).',
+      'Bring end B out to the left of the screen.',
+      'End B passes over end A (crossing 6).',
+      'The two ends left beyond the knot are the tails.',
+      'Both tails come out toward the top of the screen.'
+    ]],
+    reefStep3Body: [[
+      '画面の右側にある端Aの余りと元を片手で、左側にある端Bの余りと元をもう片方の手で持ちます。',
+      '両手を左右へゆっくり引いて、結び目を締めます。',
+      '締めても、交点の重なり方は変わりません。'
+    ], [
+      'Hold the tail and standing part of end A, on the right of the screen, in one hand, and those of end B, on the left, in the other.',
+      'Pull your hands slowly apart to tighten the knot.',
+      'The crossing order stays the same as the knot tightens.'
     ]],
     helpBody: [[
       '無地のロープが「固定端」です。', '結ぶあいだ動かさない長い側で、最後にここを引きます。',
@@ -1496,7 +1662,7 @@
     else if (picked) keys.push(state.draw !== 'real' && ['front', 'back'].includes(view) ? 'statusCircled' : 'statusPicked');
     else if (state.notice === 'illust') keys.push('statusIllust');
     else if (state.notice === 'real') keys.push('statusReal');
-    else if (state.notice === 'post') keys.push('statusPost');
+    else if (state.notice === 'post') keys.push(state.postKey || 'statusPost');
     else if (state.notice === 'hidden') keys.push(compare ? 'statusHiddenCompare' : 'statusHiddenSteps');
     if (state.unavailable) keys.push('statusUnavailable');
     return keys.flatMap(key => t(key, { n: state.picked }, lang));

@@ -3,13 +3,35 @@
 (function () {
   'use strict';
   const C = KnotCore, D = KnotData, M = KnotMessages, I = KnotI18n, F = FreehandCore;
-  const knot = D.get('bowline'), url = C.readUrl(location.search), params = new URLSearchParams(location.search);
+  const url = C.readUrl(location.search), params = new URLSearchParams(location.search);
+  let knot = D.get(url.knot);
+  // What each knot shows on the page besides its data: message keys, the
+  // forms to compare, how the tiles are grouped, and the stretch each step
+  // moves along (rope, from u, to u) for the dashed path.
+  const KNOT_UI = {
+    bowline: { name: 'knotBowline', standard: 'knotStandard', ready: 'ready', stepNumber: 'stepNumber',
+      guide: 'guideInitial', shapes: ['cowboy', 'reversed-loop'], shapeKeys: { cowboy: 'shapeCowboy', 'reversed-loop': 'shapeReversed' },
+      compareAbout: () => ['compareAlias', 'compareNumbers'], order: true, hold: true, overs: [1, 3, 5, 6],
+      post: 'labelPost', statusPost: 'statusPost', reading: ['sequenceRead1', 'sequenceRead2', 'sequenceRead3', 'sequenceRead4'],
+      groups: [{ rope: 'main', key: 'standingGroup', size: 8, to: 22 },
+        { rope: 'main', key: 'workingGroup', size: 6, from: 22, divider: 'mainLoopDivider' }],
+      ranges: [[], [['main', 4, 14]], [['main', 22, 25]], [['main', 25, 29]], [['main', 29, 36]], []] },
+    reef: { name: 'knotReef', standard: 'knotReef', ready: 'reefReady', stepNumber: 'reefStepNumber',
+      guide: 'reefGuideInitial', shapes: ['granny', 'thief'], shapeKeys: { granny: 'shapeGranny', thief: 'shapeThief' },
+      compareAbout: shape => [shape === 'thief' ? 'reefLookThief' : 'reefLookGranny', 'reefCompareNumbers'],
+      order: false, hold: false, overs: [1, 3, 4, 6], post: 'labelParcel', statusPost: 'statusParcel',
+      reading: ['reefRead1', 'sequenceRead2', 'reefRead3'],
+      groups: [{ rope: 'a', key: 'reefGroupA', size: 6 }, { rope: 'b', key: 'reefGroupB', size: 6 }],
+      ranges: [[], [['a', 7.45, 13.6], ['b', 7.45, 13.6]], [['a', 13.6, 24], ['b', 13.6, 24]], []] }
+  };
+  const ui = () => KNOT_UI[knot.id];
+  const lastStep = () => knot.steps.length - 1, looseStep = () => knot.steps.length - 2;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const touch = matchMedia('(pointer: coarse)').matches;
   const ids = ['steps', 'compare', 'freehand', 'reference'];
   const bindings = new Map(), stages = [], frameCache = new Map();
   let panelHeights = null;
-  let lang, active = 'steps', position = url.step, pristine = url.step === 4, playing = false, stopped = false;
+  let lang, active = 'steps', position = url.step, pristine = url.step === looseStep(), playing = false, stopped = false;
   let draw = 'illust', post = false, numbers = true, available = true, variant = url.vs, localFigure = 0;
   let hintSeen = false, animation = null, frameRequest = 0, turnAnimation = 0, playRequest = 0, through = false;
   const strands = params.get('strand') !== '0', looseEnd = params.get('tight') === 'loose';
@@ -107,7 +129,7 @@
   window.addEventListener('scroll', releaseDisclosureSpace, { passive: true });
   window.addEventListener('resize', releaseDisclosureSpace);
   function frameAt(at, shape = 'standard', spread = false) {
-    const key = `${at}:${shape}:${spread}`;
+    const key = `${knot.id}:${at}:${shape}:${spread}`;
     if (!frameCache.has(key)) {
       if (frameCache.size > 30) frameCache.clear();
       frameCache.set(key, C.build(knot, { position: at, shape, spread, subdivisions: 12 }));
@@ -118,8 +140,8 @@
     if (!frameRequest) frameRequest = requestAnimationFrame(() => { frameRequest = 0; render(); });
   }
   function viewKey(view) { return `view${view[0].toUpperCase()}${view.slice(1)}`; }
-  function currentStep() { return Math.min(5, Math.ceil(position - 1e-8)); }
-  function tight() { return active === 'steps' && position >= 5; }
+  function currentStep() { return Math.min(lastStep(), Math.ceil(position - 1e-8)); }
+  function tight() { return active === 'steps' && position >= lastStep(); }
   function setAngles(tab, angles, dragged = false) {
     Object.assign(states[tab], C.normalizeAngles(angles), { dragging: dragged });
     hintSeen = true;
@@ -326,7 +348,7 @@
     status.setAttribute('aria-atomic', 'true');
     const picked = el('div', 'highlight-tools is-empty', root);
     const side = button(picked, 'sideView', () => {
-      const crossing = frameAt(tab === 'steps' ? position : 4).crossings.find(c => c.number === states[tab].picked);
+      const crossing = frameAt(tab === 'steps' ? position : looseStep()).crossings.find(c => c.number === states[tab].picked);
       if (crossing) turnTo(tab, crossing.sideView, true);
     });
     side.dataset.action = 'side';
@@ -335,9 +357,20 @@
     viewGroups[tab] = group;
     return group;
   }
-  const stepsPanel = document.getElementById('panel-steps'), choice = el('div', 'knot-choice', stepsPanel);
-  words(el('span', 'small-label', choice), 'knotLabel');
-  button(choice, 'knotBowline', () => {}).setAttribute('aria-pressed', 'true');
+  const stepsPanel = document.getElementById('panel-steps');
+  // One row of knots under the tabs, shared by the Steps and Compare tabs.
+  const choice = el('div', 'knot-choice');
+  choice.id = 'knot-choice';
+  choice.setAttribute('role', 'group');
+  document.getElementById('tabs').after(choice);
+  const choiceLabel = words(el('span', 'small-label', choice), 'knotLabel');
+  choiceLabel.id = 'knot-choice-label';
+  choice.setAttribute('aria-labelledby', choiceLabel.id);
+  const knotButtons = D.knotIds.map(id => {
+    const node = button(choice, KNOT_UI[id].name, () => setKnot(id));
+    node.dataset.knot = id;
+    return node;
+  });
   const about = el('details', 'knot-about', stepsPanel);
   about.id = 'knot-about';
   const aboutSummary = el('summary', '', about);
@@ -378,18 +411,29 @@
   [first, previous, next, play].forEach(node => node.setAttribute('aria-describedby', stepReason.id));
   const guide = el('div', 'start-guide', stepsPanel), initialGuide = el('p', '', guide);
   guide.prepend(stepReason);
-  words(initialGuide, 'guideInitial');
+  words(initialGuide, ui().guide);
   words(el('p', '', guide), 'guideStart');
   const stepLayout = el('div', 'step-layout', stepsPanel), info = el('div', 'step-info', stepLayout);
   info.setAttribute('aria-live', 'polite');
   info.setAttribute('aria-atomic', 'true');
   const infoContent = el('div', 'step-info-content', info);
   const stepTitle = el('h2', '', infoContent), crossingCopy = el('div', 'crossing-copy', infoContent);
-  const infoMeasures = knot.steps.map(() => {
-    const block = el('div', 'step-info-measure', info);
-    block.setAttribute('aria-hidden', 'true');
-    return { title: el('h2', '', block), copy: el('div', 'crossing-copy-measure', block) };
-  });
+  // Hidden copies of every step's lines keep the room for the tallest one.
+  let infoMeasures = [];
+  function buildMeasures() {
+    infoMeasures.forEach(measure => { forget(measure.block); measure.block.remove(); });
+    infoMeasures = knot.steps.map(() => {
+      const block = el('div', 'step-info-measure', info);
+      block.setAttribute('aria-hidden', 'true');
+      return { block, title: el('h2', '', block), copy: el('div', 'crossing-copy-measure', block) };
+    });
+  }
+  // Drops the bindings of nodes that are about to be removed.
+  function forget(host) {
+    bindings.delete(host);
+    host.querySelectorAll('*').forEach(node => bindings.delete(node));
+  }
+  buildMeasures();
   const column = el('div', 'figure-column', stepLayout);
   const stepStage = stage(column, 'steps', 0);
   controls(column, 'steps');
@@ -401,25 +445,35 @@
   words(el('p', '', emptySequence), 'sequenceEmpty');
   words(el('p', '', emptySequence), 'sequenceStarts');
   const groups = el('div', 'sequence-groups', sequence), tileButtons = [];
-  ['standingGroup', 'workingGroup'].forEach((key, groupIndex) => {
-    if (groupIndex) words(el('p', 'loop-divider', groups), 'mainLoopDivider');
-    words(el('p', 'sequence-label', groups), key);
-    const holder = el('ol', 'sequence-tiles', groups);
-    for (let index = 0; index < (groupIndex ? 6 : 8); index++) {
-      const item = el('li', '', holder);
-      const node = button(item, 'over', () => pick('steps', Number(node.dataset.crossing)));
-      bindings.delete(node);
-      node.replaceChildren();
-      node.className = 'sequence-tile';
-      const number = el('span', 'tile-number', node), word = el('span', 'tile-word', node);
-      node.addEventListener('keydown', event => {
-        if (event.key === 'Escape') { clearPick('steps'); event.preventDefault(); }
-      });
-      tileButtons.push({ node, item, number, word, group: groupIndex, index });
-    }
-  });
   const reading = el('div', 'sequence-reading', sequence);
-  [1, 2, 3, 4].forEach(n => words(el('p', '', reading), `sequenceRead${n}`));
+  // The tiles follow each rope of the knot: the bowline's one rope in two
+  // groups on either side of the main loop, or the two ends of a square knot.
+  function buildTiles() {
+    forget(groups);
+    forget(reading);
+    groups.replaceChildren();
+    reading.replaceChildren();
+    tileButtons.length = 0;
+    ui().groups.forEach((group, groupIndex) => {
+      if (group.divider) words(el('p', 'loop-divider', groups), group.divider);
+      words(el('p', 'sequence-label', groups), group.key);
+      const holder = el('ol', 'sequence-tiles', groups);
+      for (let index = 0; index < group.size; index++) {
+        const item = el('li', '', holder);
+        const node = button(item, 'over', () => pick('steps', Number(node.dataset.crossing)));
+        bindings.delete(node);
+        node.replaceChildren();
+        node.className = 'sequence-tile';
+        const number = el('span', 'tile-number', node), word = el('span', 'tile-word', node);
+        node.addEventListener('keydown', event => {
+          if (event.key === 'Escape') { clearPick('steps'); event.preventDefault(); }
+        });
+        tileButtons.push({ node, item, number, word, group: groupIndex, index });
+      }
+    });
+    ui().reading.forEach(key => words(el('p', '', reading), key));
+  }
+  buildTiles();
   const stepBody = el('div', 'step-body', stepLayout), safety = el('div', 'safety', stepLayout);
   stepBody.setAttribute('aria-live', 'polite');
   [1, 2, 3].forEach(n => words(el('p', '', safety), `safety${n}`));
@@ -427,17 +481,21 @@
   const comparePanel = document.getElementById('panel-compare'), compareChoice = el('div', 'compare-choice', comparePanel);
   words(el('p', 'small-label', compareChoice), 'compareChoice');
   const compareChoices = el('div', 'choices', compareChoice);
-  const variantButtons = ['cowboy', 'reversed-loop'].map(shape => {
-    const node = button(compareChoices, shape === 'cowboy' ? 'shapeCowboy' : 'shapeReversed', () => {
-      variant = shape; requestRender();
+  let variantButtons = [];
+  function buildVariants() {
+    forget(compareChoices);
+    compareChoices.replaceChildren();
+    variantButtons = ui().shapes.map(shape => {
+      const node = button(compareChoices, ui().shapeKeys[shape], () => { variant = shape; requestRender(); });
+      node.dataset.variant = shape;
+      return node;
     });
-    node.dataset.variant = shape;
-    return node;
-  });
+  }
+  buildVariants();
   // What the numbers on the other form mean, and the cowboy bowline's other name.
   const compareAbout = el('div', 'compare-about panel-prose', compareChoice);
   const localTabs = el('div', 'compare-local-tabs', comparePanel);
-  const localButtons = ['knotStandard', 'compareOther'].map((key, index) => {
+  const localButtons = [ui().standard, 'compareOther'].map((key, index) => {
     const node = button(localTabs, key, () => { localFigure = index; requestRender(); });
     node.dataset.figure = index;
     return node;
@@ -453,16 +511,21 @@
   });
   const pickRow = el('div', 'pick-row', comparePanel);
   words(el('span', 'small-label', pickRow), 'pickTitle');
-  const pickButtons = Array.from({ length: 7 }, (_, i) => {
-    const node = button(pickRow, 'pickLabel', () => pick('compare', i + 1), { n: i + 1 });
-    bindings.delete(node);
-    node.textContent = String(i + 1);
-    node.dataset.crossing = i + 1;
-    node.addEventListener('keydown', event => {
-      if (event.key === 'Escape') { clearPick('compare'); event.preventDefault(); }
+  let pickButtons = [];
+  function buildPicks() {
+    pickButtons.forEach(node => node.remove());
+    pickButtons = Array.from({ length: knot.crossings.length }, (_, i) => {
+      const node = button(pickRow, 'pickLabel', () => pick('compare', i + 1), { n: i + 1 });
+      bindings.delete(node);
+      node.textContent = String(i + 1);
+      node.dataset.crossing = i + 1;
+      node.addEventListener('keydown', event => {
+        if (event.key === 'Escape') { clearPick('compare'); event.preventDefault(); }
+      });
+      return node;
     });
-    return node;
-  });
+  }
+  buildPicks();
   controls(comparePanel, 'compare');
   function pause() {
     playing = false;
@@ -481,14 +544,14 @@
     requestRender();
   }
   function startPlaying() {
-    if (pristine || position >= 5) position = 0;
+    if (pristine || position >= lastStep()) position = 0;
     pristine = false;
     stopped = false;
     playing = true;
     through = true;
     states.steps.picked = null;
     states.steps.spread = false;
-    animation = { from: position, to: Math.min(5, Math.floor(position) + 1), began: performance.now() + 800 };
+    animation = { from: position, to: Math.min(lastStep(), Math.floor(position) + 1), began: performance.now() + 800 };
     requestRender();
     playRequest = requestAnimationFrame(playTick);
   }
@@ -497,7 +560,7 @@
     pristine = false;
     states.steps.picked = null;
     states.steps.spread = false;
-    const to = Math.min(5, Math.floor(position + 1e-8) + 1);
+    const to = Math.min(lastStep(), Math.floor(position + 1e-8) + 1);
     if (reduced.matches) { changeStep(to); return; }
     stopped = false;
     playing = true;
@@ -516,13 +579,36 @@
       else position = a.from + (a.to - a.from) * Math.min(1, (now - a.began) / duration);
       requestRender();
       if (position >= a.to) {
-        if (a.to === 5 || !through) { playing = false; animation = null; stopped = true; requestRender(); return; }
+        if (a.to === lastStep() || !through) { playing = false; animation = null; stopped = true; requestRender(); return; }
         animation = { from: a.to, to: a.to + 1, began: now + (reduced.matches ? 2500 : 800) };
       }
     }
     playRequest = requestAnimationFrame(playTick);
   }
+  // The free ends of the working parts: one for the bowline, two for a square knot.
+  function freeTips(frame) {
+    return frame.lines.flatMap(line => {
+      const points = line.points, ends = [];
+      if (points.at(-1).role === 'working') ends.push({ rope: line.id, point: points.at(-1) });
+      if (points[0].role === 'working') ends.push({ rope: line.id, point: points[0] });
+      return ends;
+    });
+  }
+  function reefNotes(frame, compare) {
+    const tips = freeTips(frame), line = id => frame.lines.find(item => item.id === id).points;
+    // In Compare, each figure names its two tails, so the thief knot shows them on opposite corners.
+    if (compare) return tips.map(({ point }) => ({ x: point.x + (point.x < 175 ? -40 : 40), y: point.y + 30,
+      key: 'roleTail', anchor: point }));
+    if (currentStep() >= lastStep()) return [];
+    const names = tips.map(({ rope, point }) => ({ x: point.x + (rope === 'a' ? 30 : -30), y: point.y - 40,
+      key: rope === 'a' ? 'labelEndA' : 'labelEndB', anchor: point }));
+    // The standing parts run down to the parcel; name them where they leave the knot.
+    const root = id => C.atU(line(id), 2.6);
+    return names.concat({ x: 260, y: 420, key: 'labelRootA', anchor: root('a') },
+      { x: 90, y: 420, key: 'labelRootB', anchor: root('b') });
+  }
   function annotations(frame, compare, shape) {
+    if (knot.id === 'reef') return reefNotes(frame, compare);
     const at = u => frame.points.find(point => point.u >= u) || frame.points[frame.points.length - 1];
     const tail = frame.points[frame.points.length - 1];
     // Any point along the main loop will do; the label picks one its leader can reach.
@@ -564,42 +650,47 @@
   function renderStage(item, frame) {
     const state = states[item.tab], compare = item.tab === 'compare', shape = frame.shape;
     const view = C.classifyView(state, state.dragging), actualDraw = available ? draw : 'illust';
-    const ended = !compare && position >= 5;
+    const ended = !compare && position >= lastStep();
     const guides = !compare && stopped && !playing && !ended && !pristine
       ? frame.crossings.filter(c => knot.steps[currentStep()].passes.some(p => p.crossing === c.id))
         .map(c => ({ x: c.x, y: c.y, r: 18 })) : [];
     if (guides.length) {
-      const ranges = [null, [4, 14], [22, 25], [25, 29], [29, 36]];
-      const range = ranges[currentStep()];
-      let points = [];
-      frame.points.filter(p => p.u >= range[0] && p.u <= range[1]).forEach(p => {
-        const gap = frame.crossings.some(c => Math.abs(c.under.len - p.len) < c.gap / 2);
-        if (gap) { if (points.length > 1) guides.push({ points }); points = []; }
-        else points.push(p);
+      ui().ranges[currentStep()].forEach(([rope, from, to]) => {
+        let points = [];
+        frame.lines.find(line => line.id === rope).points.filter(p => p.u >= from && p.u <= to).forEach(p => {
+          const gap = frame.crossings.some(c => c.under.rope === rope && Math.abs(c.under.len - p.len) < c.gap / 2);
+          if (gap) { if (points.length > 1) guides.push({ points }); points = []; }
+          else points.push(p);
+        });
+        if (points.length > 1) guides.push({ points });
       });
-      if (points.length > 1) guides.push({ points });
     }
     const arrows = [];
-    if (!compare && currentStep() === 5 && (!ended || looseEnd)) {
+    if (!compare && ui().hold && currentStep() === lastStep() && (!ended || looseEnd)) {
       const [upper, lower] = holdPoints(frame);
       guides.push({ ...upper, r: 15 }, lower);
       arrows.push({ from: [upper.x, upper.y - 20], to: [upper.x, upper.y - 75] });
     }
+    const differs = compare ? compareDiffers() : [];
     const opts = { ...state, draw: actualDraw, post, numbers: numbers && !ended, compare, strands,
-      differences: compare && variant === 'reversed-loop' ? frame.crossings.filter(c => c.number === 1).map(c => c.id) : [],
+      differences: frame.crossings.filter(c => differs.includes(c.number)).map(c => c.id),
+      tipTexts: knot.id === 'reef' ? Object.fromEntries(['a', 'b'].map(rope => [rope, {
+        text: M.t(rope === 'a' ? 'labelTipA' : 'labelTipB', {}, lang), short: M.t(rope === 'a' ? 'labelEndA' : 'labelEndB', {}, lang)
+      }])) : {},
       annotations: annotations(frame, compare, shape).map(note => ({ ...note, text: M.t(note.key, {}, lang), world: true })), guides,
       arrows,
-      texts: Object.fromEntries(['labelTip', 'labelTipShort', 'labelPost', 'labelFrontViewer', 'differsLabel'].map(key => [key, M.t(key, {}, lang)])) };
+      texts: { ...Object.fromEntries(['labelTip', 'labelTipShort', 'labelFrontViewer', 'differsLabel'].map(key => [key, M.t(key, {}, lang)])),
+        labelPost: M.t(ui().post, {}, lang) } };
     if (item.host.getBoundingClientRect().width > 0) item.renderer.render(frame, opts);
     Object.assign(item.host.dataset, {
-      step: compare ? '4' : String(currentStep()), position: String(position), shape, view, draw: actualDraw,
+      step: compare ? String(looseStep()) : String(currentStep()), position: String(position), shape, view, draw: actualDraw,
       post: post ? 'on' : 'off', numbers: numbers && !ended ? 'on' : 'off', turn: state.turn, tilt: state.tilt,
       crossingCount: frame.crossings.length, crossings: frame.crossings.length, sequence: frame.sequence,
       available: String(available), strands: String(strands), picked: state.picked || '',
-      differs: compare && variant === 'reversed-loop' ? '1' : '0', spread: state.spread ? 'on' : 'off'
+      differs: differs.length ? '1' : '0', spread: state.spread ? 'on' : 'off', knot: knot.id
     });
-    const stepName = compare ? M.t('knotBowline', {}, lang)
-      : M.t(currentStep() ? 'stepNumber' : 'ready', { n: currentStep() }, lang);
+    const stepName = compare ? M.t(ui().name, {}, lang)
+      : M.t(currentStep() ? ui().stepNumber : ui().ready, { n: currentStep() }, lang);
     item.host.setAttribute('aria-label', M.t(available ? 'stageLabel' : 'stageStaticLabel', {
       step: stepName, view: M.t(viewKey(view), {}, lang), draw: M.t(actualDraw === 'real' ? 'drawReal' : 'drawIllust', {}, lang)
     }, lang));
@@ -608,7 +699,7 @@
   }
   function renderControls(tab) {
     const group = viewGroups[tab], state = states[tab], view = C.classifyView(state, state.dragging);
-    const ended = tab === 'steps' && position >= 5, actualDraw = available ? draw : 'illust';
+    const ended = tab === 'steps' && position >= lastStep(), actualDraw = available ? draw : 'illust';
     words(group.badge, 'viewNow', { view: M.t(viewKey(view), {}, lang) });
     group.buttons.forEach(({ node, view: name, key, turn, tilt }) => {
       node.setAttribute('aria-label', M.t(key, {}, lang));
@@ -643,7 +734,8 @@
     disable(group.side, !available || ended || !state.picked);
     let sentences = M.describeDisplay({ ...state, view, tab, draw: actualDraw, touch, numbers: numbers && !ended,
       notice: ended && state.notice === 'hidden' ? '' : state.notice,
-      tightened: ended && !looseEnd, nearSide: !ended && C.nearSide(state), unavailable: !available }, lang);
+      tightened: ended && !looseEnd, nearSide: !ended && C.nearSide(state), unavailable: !available,
+      postKey: ui().statusPost }, lang);
     if (!available) {
       sentences = M.t('statusUnavailable', {}, lang);
       if (view === 'back') sentences.push(...M.t('statusBack', {}, lang));
@@ -654,8 +746,8 @@
     if (signature !== group.statusText) { paragraphs(group.status, sentences); group.statusText = signature; }
   }
   function renderSteps() {
-    const step = currentStep(), ended = position >= 5;
-    const frame = frameAt(ended && looseEnd ? 4 : position, 'standard', states.steps.spread);
+    const step = currentStep(), ended = position >= lastStep();
+    const frame = frameAt(ended && looseEnd ? looseStep() : position, 'standard', states.steps.spread);
     renderStage(stepStage, frame);
     renderControls('steps');
     words(playLabel, playing ? 'stop' : 'play');
@@ -668,30 +760,26 @@
     play.title = M.t(playing ? 'stop' : 'play', {}, lang);
     disable(first, position <= 0 && !playing);
     disable(previous, position <= 0);
-    disable(next, position >= 5);
-    disable(play, position >= 5);
+    disable(next, position >= lastStep());
+    disable(play, position >= lastStep());
     words(stepReason, ended ? 'disabledLastStep' : position <= 0 ? 'disabledFirstStep' : 'stepActionHint');
     stepReason.classList.toggle('is-quiet', pristine || (position > 0 && !ended));
     stepReason.setAttribute('aria-hidden', String(pristine || (position > 0 && !ended)));
     initialGuide.classList.toggle('is-quiet', !pristine);
     initialGuide.setAttribute('aria-hidden', String(!pristine));
-    words(stepTitle, step ? 'stepNumber' : 'ready', { n: step });
+    words(stepTitle, step ? ui().stepNumber : ui().ready, { n: step });
     words(sequenceHint, ended ? (looseEnd ? 'sequenceFallbackHint' : 'sequenceTightHint') : 'sequenceHint');
-    const full = frameAt(4), passes = knot.steps[step].passes;
-    const copy = passes.map(pass => {
-      const crossing = full.crossings.find(c => c.id === pass.crossing);
-      return M.crossingLine(pass, crossing.number, [1, 3, 5, 6].includes(crossing.number), lang);
-    });
-    if (step === 5) copy.push(M.t('stepDone', {}, lang));
-    const infoKey = `${step}:${lang}`;
+    const copy = stepLines(step);
+    const infoKey = `${knot.id}:${step}:${lang}`;
     if (crossingCopy.dataset.content !== infoKey) { paragraphs(crossingCopy, copy); crossingCopy.dataset.content = infoKey; }
-    const passing = passes.findIndex(pass => !frame.crossings.some(c => c.id === pass.crossing));
+    const passes = knot.steps[step].passes, passing = passes.findIndex(pass => !frame.crossings.some(c => c.id === pass.crossing));
     Array.from(crossingCopy.children).forEach((node, index) => {
       node.classList.toggle('is-current', playing && index === (passing < 0 ? passes.length - 1 : passing));
     });
     emptySequence.hidden = frame.crossings.length > 0;
     groups.hidden = !emptySequence.hidden;
-    const visited = frame.sequences.main || [], groupEntries = [visited.filter(p => p.u < 22), visited.filter(p => p.u >= 22)];
+    const groupEntries = ui().groups.map(group => (frame.sequences[group.rope] || [])
+      .filter(p => (group.from === undefined || p.u >= group.from) && (group.to === undefined || p.u < group.to)));
     tileButtons.forEach(({ node, item, number, word, group, index }) => {
       const pass = groupEntries[group][index];
       item.hidden = !pass;
@@ -706,25 +794,45 @@
       node.setAttribute('aria-describedby', 'sequence-hint');
     });
     if (stepBody.dataset.content !== infoKey) {
-      const sentences = M.t(`step${step}Body`, {}, lang).slice();
+      const sentences = M.t(`${knot.steps[step].textKey}Body`, {}, lang).slice();
       if (reduced.matches) sentences.push(M.t('motionNotice', {}, lang));
       paragraphs(stepBody, sentences);
       stepBody.dataset.content = infoKey;
     }
   }
+  // The crossings whose over and under differ from the standard form, worked out from the data.
+  const differCache = new Map();
+  function compareDiffers() {
+    const key = `${knot.id}:${variant}`;
+    if (!differCache.has(key)) {
+      differCache.set(key, C.compareCrossings(frameAt(looseStep()), frameAt(looseStep(), variant)).differs);
+    }
+    return differCache.get(key);
+  }
+  // The lines of a step: one per crossing it makes, with the subject passing over or under.
+  function stepLines(step) {
+    const full = frameAt(looseStep());
+    const copy = knot.steps[step].passes.map(pass => {
+      const crossing = full.crossings.find(c => c.id === pass.crossing);
+      return M.crossingLine(pass, crossing.number, ui().overs.includes(crossing.number), lang);
+    });
+    if (step === lastStep()) copy.push(M.t('stepDone', {}, lang));
+    return copy;
+  }
   function renderCompare() {
     variantButtons.forEach(node => node.setAttribute('aria-pressed', String(node.dataset.variant === variant)));
     localButtons.forEach((node, index) => node.setAttribute('aria-pressed', String(index === localFigure)));
-    paragraphs(compareAbout, [...M.t('compareAlias', {}, lang), ...M.t('compareNumbers', {}, lang)]);
+    paragraphs(compareAbout, ui().compareAbout(variant).flatMap(key => M.t(key, {}, lang)));
     compareFigures.forEach(({ parent, title, stage: item, order }, index) => {
       parent.classList.toggle('is-small-hidden', index !== localFigure);
-      words(title, index ? 'compareTitle' : 'knotStandard', { name: M.t(variant === 'cowboy' ? 'shapeCowboy' : 'shapeReversed', {}, lang) });
+      words(title, index ? 'compareTitle' : ui().standard, { name: M.t(ui().shapeKeys[variant], {}, lang) });
       const shape = index ? variant : 'standard';
       parent.dataset.shape = shape;
-      parent.dataset.differs = variant === 'reversed-loop' ? '1' : '0';
-      const frame = frameAt(4, shape, states.compare.spread);
+      parent.dataset.differs = compareDiffers().length ? '1' : '0';
+      const frame = frameAt(looseStep(), shape, states.compare.spread);
       renderStage(item, frame);
-      if (!index) return;
+      order.hidden = !index || !ui().order;
+      if (!index || !ui().order) return;
       const numbers = C.tyingOrder(frame);
       order.dataset.order = numbers.join(',');
       text(order, numbers.every((number, at) => number === at + 1) ? M.t('compareOrderSame', {}, lang)
@@ -743,6 +851,7 @@
   }
   function selectTab(name) {
     releaseDisclosureSpace();
+    choice.hidden = !['steps', 'compare'].includes(name);
     if (name === active) return;
     cancelAnimationFrame(turnAnimation);
     turnAnimation = 0;
@@ -779,20 +888,7 @@
     lang = I.lang;
     bindings.forEach(({ key, values }, node) => text(node, M.t(key, values, lang)));
     words(document.getElementById('theme'), document.documentElement.dataset.theme === 'dark' ? 'themeLight' : 'themeDark');
-    aboutSections.forEach(({ name, body }) => {
-      const key = knot.about[name];
-      bulletList(body, M.t(key, {}, lang), M.has(key + 'Note') ? M.t(key + 'Note', {}, lang) : []);
-    });
-    const full = frameAt(4);
-    infoMeasures.forEach((measure, step) => {
-      words(measure.title, step ? 'stepNumber' : 'ready', { n: step });
-      const copy = knot.steps[step].passes.map(pass => {
-        const crossing = full.crossings.find(c => c.id === pass.crossing);
-        return M.crossingLine(pass, crossing.number, [1, 3, 5, 6].includes(crossing.number), lang);
-      });
-      if (step === 5) copy.push(M.t('stepDone', {}, lang));
-      paragraphs(measure.copy, copy);
-    });
+    renderKnotText();
     render();
     extraPanels.render();
     if (panelHeights) panelHeights.measure();
@@ -820,7 +916,52 @@
   window.addEventListener('resize', requestRender);
   I.init(document);
   lang = I.lang;
+  // The parts of the page that follow the chosen knot.
+  function renderKnotText() {
+    knotButtons.forEach(node => node.setAttribute('aria-pressed', String(node.dataset.knot === knot.id)));
+    aboutSections.forEach(({ name, body }) => {
+      const key = knot.about[name];
+      bulletList(body, M.t(key, {}, lang), M.has(key + 'Note') ? M.t(key + 'Note', {}, lang) : []);
+    });
+    referenceLink.hidden = !knot.about.genre;
+    infoMeasures.forEach((measure, step) => {
+      words(measure.title, step ? ui().stepNumber : ui().ready, { n: step });
+      paragraphs(measure.copy, stepLines(step));
+    });
+  }
+  function setKnot(id) {
+    if (id === knot.id) return;
+    pause();
+    cancelAnimationFrame(turnAnimation);
+    turnAnimation = 0;
+    stages.forEach(item => item.cancel());
+    knot = D.get(id);
+    position = looseStep();
+    pristine = true;
+    stopped = false;
+    through = false;
+    states.steps = freshView();
+    states.compare = freshView();
+    variant = ui().shapes[0];
+    localFigure = 0;
+    frameCache.clear();
+    buildMeasures();
+    buildTiles();
+    buildVariants();
+    buildPicks();
+    words(initialGuide, ui().guide);
+    words(localButtons[0], ui().standard);
+    crossingCopy.dataset.content = '';
+    stepBody.dataset.content = '';
+    renderKnotText();
+    // Keep the choice in the address: the bowline needs no field, so its address stays as before.
+    try { history.replaceState(history.state, '', C.writeKnot(location.search, id) + location.hash); }
+    catch (_) { /* Some file pages refuse a new address; the page still works. */ }
+    render();
+    if (panelHeights) panelHeights.measure();
+  }
   function openCompareWith(shape) {
+    if (!ui().shapes.includes(shape)) setKnot(D.knotIds.find(id => KNOT_UI[id].shapes.includes(shape)));
     variant = shape;
     selectTab('compare');
     requestRender();
