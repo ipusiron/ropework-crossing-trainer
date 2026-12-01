@@ -86,10 +86,18 @@
     return result;
   }
 
+  // A browser that has just started can drop every WebGL context once while
+  // it sets up drawing, and gives each one back about a second later. Only a
+  // context that fails to start, or is not given back within this time,
+  // counts as unusable.
+  const RESTORE_WAIT = 4000;
   function create(canvas, hooks) {
     const callbacks = hooks || {};
     let gl = null;
-    let available = true;
+    let available = false;
+    let waiting = 0;
+    let pending = false;
+    let failed = false;
     let current = null;
     let programs = null;
     let buffers = [];
@@ -98,41 +106,74 @@
     let meshes = [];
     let last = null;
     function unavailable(error) {
-      if (!available) return;
+      clearTimeout(waiting);
+      waiting = 0;
+      pending = false;
       available = false;
+      if (failed) return;
+      failed = true;
       if (callbacks.onUnavailable) callbacks.onUnavailable(error);
     }
-    const contextLost = event => {
-      event.preventDefault();
-      unavailable(new Error('WebGL context lost'));
-    };
-    canvas.addEventListener('webglcontextlost', contextLost);
-    try {
-      gl = canvas.getContext('webgl', { alpha: false, antialias: true });
-      if (!gl) throw new Error('WebGL unavailable');
-      function makeProgram(fragment) {
-        const program = gl.createProgram();
-        [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, fragment]].forEach(([kind, source]) => {
+    function wait() {
+      available = false;
+      if (pending || failed) return;
+      pending = true;
+      if (callbacks.onLost) callbacks.onLost();
+      waiting = setTimeout(() => { waiting = 0; unavailable(new Error('WebGL context not restored')); }, RESTORE_WAIT);
+    }
+    function makeProgram(fragment) {
+      const program = gl.createProgram();
+      [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, fragment]].forEach(([kind, source]) => {
         const shader = gl.createShader(kind);
         gl.shaderSource(shader, source);
         gl.compileShader(shader);
         if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
         gl.attachShader(program, shader);
         gl.deleteShader(shader);
-        });
-        gl.linkProgram(program);
-        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
-        const uniforms = {};
-        const keys = Object.keys(COLORS).concat(['rotation', 'bounds', 'center', 'inflate', 'rim', 'pass',
-          'strands', 'focused', 'ranges', 'scale', 'radius']);
-        keys.forEach(key => { uniforms[key] = gl.getUniformLocation(program, 'u_' + key); });
-        const attributes = ['position', 'normal', 'path', 'tangent'].map(key => gl.getAttribLocation(program, 'a_' + key));
-        return { program, uniforms, attributes };
-      }
-      programs = { real: makeProgram(REAL_FRAGMENT), illust: makeProgram(ILLUST_FRAGMENT) };
-    } catch (error) {
-      unavailable(error);
+      });
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+      const uniforms = {};
+      const keys = Object.keys(COLORS).concat(['rotation', 'bounds', 'center', 'inflate', 'rim', 'pass',
+        'strands', 'focused', 'ranges', 'scale', 'radius']);
+      keys.forEach(key => { uniforms[key] = gl.getUniformLocation(program, 'u_' + key); });
+      const attributes = ['position', 'normal', 'path', 'tangent'].map(key => gl.getAttribLocation(program, 'a_' + key));
+      return { program, uniforms, attributes };
     }
+    // Programs and buffers belong to one context, so a context given back
+    // after a loss is set up again from nothing.
+    function setup() {
+      buffers = [];
+      meshes = [];
+      current = null;
+      colors = null;
+      programs = null;
+      try {
+        if (!gl) gl = canvas.getContext('webgl', { alpha: false, antialias: true });
+        if (!gl) throw new Error('WebGL unavailable');
+        programs = { real: makeProgram(REAL_FRAGMENT), illust: makeProgram(ILLUST_FRAGMENT) };
+        clearTimeout(waiting);
+        waiting = 0;
+        pending = false;
+        available = true;
+        return true;
+      } catch (error) {
+        if (gl && gl.isContextLost()) wait();
+        else unavailable(error);
+        return false;
+      }
+    }
+    const contextLost = event => {
+      event.preventDefault();
+      wait();
+    };
+    const contextRestored = () => {
+      if (!pending) return;
+      if (setup() && callbacks.onRestored) callbacks.onRestored();
+    };
+    canvas.addEventListener('webglcontextlost', contextLost);
+    canvas.addEventListener('webglcontextrestored', contextRestored);
+    setup();
 
     function addMesh(points, radius, role, line) {
       const dotted = new Set(((line && line.parts) || []).filter(part => part.pattern === 'dots').map(part => part.id));
@@ -274,8 +315,13 @@
     }
 
     function destroy() {
+      clearTimeout(waiting);
+      waiting = 0;
+      pending = false;
+      failed = true;
       canvas.removeEventListener('webglcontextlost', contextLost);
-      if (gl) {
+      canvas.removeEventListener('webglcontextrestored', contextRestored);
+      if (gl && !gl.isContextLost()) {
         buffers.forEach(buffer => gl.deleteBuffer(buffer));
         if (programs) Object.values(programs).forEach(value => gl.deleteProgram(value.program));
       }

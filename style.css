@@ -270,6 +270,7 @@ summary { min-height: 44px; cursor: pointer; font-weight: 600; }
 .turn-buttons button, .spread-button, .highlight-tools button, .panel-actions button { background: var(--soft); }
 .control-reason { color: var(--muted); font-size: 13px; line-height: 1.5; }
 .turn-reason { min-height: 39px; margin-top: 4px; }
+.retry-button { margin: 0 0 8px; background: var(--soft); }
 .number-reason { min-height: 39px; margin-top: 3px; }
 .input-reasons { min-height: 39px; margin-bottom: 8px; }
 .display-box { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); }

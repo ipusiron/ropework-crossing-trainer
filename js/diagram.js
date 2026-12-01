@@ -127,10 +127,14 @@
   function create(host, hooks) {
     const callbacks = hooks || {};
     host.classList.add('knot-stage');
-    const canvas = host.ownerDocument.createElement('canvas');
-    canvas.className = 'knot-canvas';
-    canvas.setAttribute('aria-hidden', 'true');
-    canvas.hidden = true;
+    function makeCanvas() {
+      const node = host.ownerDocument.createElement('canvas');
+      node.className = 'knot-canvas';
+      node.setAttribute('aria-hidden', 'true');
+      node.hidden = true;
+      return node;
+    }
+    let canvas = makeCanvas();
     host.appendChild(canvas);
     const svg = element('svg', 'knot-svg', host);
     svg.setAttribute('aria-hidden', 'true');
@@ -675,11 +679,30 @@
       canvas.remove();
       svg.remove();
     }
-    tube = root.KnotTube.create(canvas, { onUnavailable(error) {
+    const tubeHooks = {
+      onLost() { if (lastFrame) render(lastFrame, lastSettings); },
+      onRestored() {
+        if (lastFrame) render(lastFrame, lastSettings);
+        if (callbacks.onRestored) callbacks.onRestored();
+      },
+      onUnavailable(error) {
+        if (lastFrame) render(lastFrame, lastSettings);
+        if (callbacks.onUnavailable) callbacks.onUnavailable(error);
+      }
+    };
+    tube = root.KnotTube.create(canvas, tubeHooks);
+    // A lost context cannot be asked for again on the same canvas, so trying
+    // again starts from a new one.
+    function retry() {
+      tube.destroy();
+      const fresh = makeCanvas();
+      canvas.replaceWith(fresh);
+      canvas = fresh;
+      tube = root.KnotTube.create(canvas, tubeHooks);
       if (lastFrame) render(lastFrame, lastSettings);
-      if (callbacks.onUnavailable) callbacks.onUnavailable(error);
-    } });
-    return Object.freeze({ render, destroy, get available() { return tube.available; } });
+      return tube.available;
+    }
+    return Object.freeze({ render, destroy, retry, get available() { return tube.available; } });
   }
   return Object.freeze({ create });
 }));

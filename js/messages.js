@@ -260,6 +260,7 @@
     disabledSpreadTight: ['締め終えた形では重なりを離せません。', 'Overlaps cannot be separated in the tightened form.'],
     disabledSpreadFinal: ['最後の手順では、重なりを離せません。', 'Overlaps cannot be separated in the final step.'],
     disabledRotation: ['この端末では、正面と裏の図だけを表示します。', 'This device can show only front and back views.'],
+    retryRotation: ['もう一度試す', 'Try again'],
     disabledTiltAbove: ['斜め上から見下ろす角度は、60度までです。', 'The view from above stops at 60 degrees.'],
     disabledTiltBelow: ['斜め下から見上げる角度は、60度までです。', 'The view from below stops at 60 degrees.'],
     disabledFirstStep: ['準備の状態なので、これより前の手順はありません。', 'This is the preparation; there is no earlier step.'],

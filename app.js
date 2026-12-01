@@ -220,6 +220,10 @@
           turn: state.turn > 90 && state.turn < 270 ? 180 : 0, tilt: 0, spread: false, dragging: false
         }));
         requestRender();
+      },
+      onRestored: () => {
+        available = stages.every(item => item.renderer.available);
+        requestRender();
       }
     });
     const item = { host, hint, renderer, tab, shapeIndex };
@@ -342,6 +346,14 @@
     turnReason.id = `${tab}-turn-reason`;
     spread.setAttribute('aria-describedby', turnReason.id);
     [...buttons, ...arrows].forEach(({ node }) => node.setAttribute('aria-describedby', turnReason.id));
+    const retry = button(root, 'retryRotation', () => {
+      stages.forEach(item => item.renderer.retry());
+      available = stages.every(item => item.renderer.available);
+      requestRender();
+    });
+    retry.className = 'retry-button';
+    retry.dataset.action = 'retry';
+    retry.hidden = true;
     const display = el('div', 'display-box', root);
     words(el('h3', 'display-title', display), 'displayTitle');
     const switches = el('div', 'switches', display);
@@ -381,7 +393,8 @@
     });
     side.dataset.action = 'side';
     button(picked, 'clearHighlight', () => { clearPick(tab); revealStage(tab); }).dataset.action = 'clear';
-    const group = { root, badge, buttons, arrows, spread, toggles, status, picked, side, turnReason, numberReason, statusText: '' };
+    const group = { root, badge, buttons, arrows, spread, toggles, status, picked, side, turnReason, retry, numberReason,
+      statusText: '' };
     viewGroups[tab] = group;
     return group;
   }
@@ -813,7 +826,8 @@
       if (state.tilt >= 60) reasonKeys.push('disabledTiltAbove');
       if (state.tilt <= -60) reasonKeys.push('disabledTiltBelow');
     }
-    paragraphs(group.turnReason, reasonKeys.map(key => M.t(key, {}, lang)));
+    paragraphs(group.turnReason, reasonKeys.flatMap(key => M.t(key, {}, lang)));
+    group.retry.hidden = available;
     group.turnReason.classList.toggle('is-quiet', !reasonKeys.length);
     words(group.numberReason, ended && looseEnd ? 'disabledFallbackNumbers' : 'disabledNumbers');
     group.numberReason.classList.toggle('is-quiet', !ended);
