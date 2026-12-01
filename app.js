@@ -603,9 +603,10 @@
     const names = tips.map(({ rope, point }) => ({ x: point.x + (rope === 'a' ? 30 : -30), y: point.y - 40,
       key: rope === 'a' ? 'labelEndA' : 'labelEndB', anchor: point }));
     // The standing parts run down to the parcel; name them where they leave the knot.
-    const root = id => C.atU(line(id), 2.6);
-    return names.concat({ x: 260, y: 420, key: 'labelRootA', anchor: root('a') },
-      { x: 90, y: 420, key: 'labelRootB', anchor: root('b') });
+    // Any point along the straight run will do; the label picks one its line can reach.
+    const roots = id => [2.6, 2.2, 3, 1.8].map(u => C.atU(line(id), u));
+    return names.concat({ x: 230, y: 430, key: 'labelRootA', anchor: roots('a')[0], anchors: roots('a') },
+      { x: 120, y: 430, key: 'labelRootB', anchor: roots('b')[0], anchors: roots('b') });
   }
   function annotations(frame, compare, shape) {
     if (knot.id === 'reef') return reefNotes(frame, compare);

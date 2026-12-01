@@ -31,6 +31,8 @@ def run(args):
                 {'name':'query overrides device','locale':'en-US','query':'?lang=ja','lang':'ja','theme':'light'},
                 {'name':'invalid query ignored','locale':'ja-JP','query':'?lang=invalid','lang':'ja','theme':'dark'},
                 {'name':'storage unavailable','locale':'en-US','query':'?lang=ja','lang':'ja','theme':'light','blocked':True},
+                {'name':'square knot from the address','locale':'ja-JP','query':'?knot=reef&step=1','lang':'ja','theme':'light',
+                 'knot':'reef','step':'1'},
             ]
             for width,height in [(320,568),(390,844),(1280,1000)]:
                 for case in cases:
@@ -57,9 +59,12 @@ def run(args):
                       genres:document.querySelectorAll('.genre[open]').length,
                       cards:document.querySelectorAll('.study-card[open]').length,
                       undo:document.querySelector('#freehand-undo').getAttribute('aria-disabled'),
-                      step:document.querySelector('#panel-steps .knot-stage').dataset.step})""")
+                      step:document.querySelector('#panel-steps .knot-stage').dataset.step,
+                      knot:document.querySelector('#panel-steps .knot-stage').dataset.knot,
+                      pressed:document.querySelector('#knot-choice [aria-pressed=true]').dataset.knot})""")
                     expected={'lang':case['lang'],'theme':case['theme'],'scroll':0,'overflow':False,'active':'steps',
-                              'introRemoved':True,'tabsFirst':True,'genres':1,'cards':0,'undo':'true','step':'4'}
+                              'introRemoved':True,'tabsFirst':True,'genres':1,'cards':0,'undo':'true','step':case.get('step','4'),
+                              'knot':case.get('knot','bowline'),'pressed':case.get('knot','bowline')}
                     report['cases'].append({'engine':engine,'width':width,'case':case['name'],'actual':actual,
                                             'expected':expected,'errors':list(errors),'external':list(external),
                                             'pass':actual==expected and not errors and not external})

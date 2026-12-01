@@ -610,7 +610,7 @@
       'Cross the two ends so that end A passes over end B (crossing 1).',
       'Wrap end A round end B and bring it up on the left of the screen.',
       'End A passes under the standing part of end B (crossing 2).',
-      'End B comes round to the right of the screen and up, passing over the standing part of end A (crossing 3).',
+      'End B comes round to the right of the screen and up, and passes over the standing part of end A (crossing 3).',
       'This makes the first half knot (the two ends twisted round each other once), and the ends have changed sides.'
     ]],
     reefStep2Body: [[

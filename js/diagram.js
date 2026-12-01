@@ -539,6 +539,7 @@
       badges.slice(visibleLabels.length).forEach(item => show(item.group, false));
       const labelJobs = [];
       let ringCount = 0;
+      const differing = [];
       if (!frame.tightened && plain) projected.crossings.forEach(crossing => {
         const picked = String(options.picked) === String(crossing.id) || options.picked === crossing.number;
         const differs = options.view === 'front' && (options.differences || []).includes(crossing.id);
@@ -551,11 +552,27 @@
         show(ring.inner, differs);
         show(ring.text, differs);
         show(ring.line, differs);
-        if (differs) labelJobs.push({ node: ring.text, line: ring.line, key: 'differsLabel',
-          at: { x: crossing.x, y: crossing.y - frame.ropeWidth * 2.1 }, anchor: crossing,
-          text: options.texts.differsLabel || '' });
+        if (differs) differing.push({ ring, crossing });
       });
       rings.slice(ringCount).forEach(item => show(item.group, false));
+      if (differing.length === 1) {
+        const { ring, crossing } = differing[0];
+        labelJobs.push({ node: ring.text, line: ring.line, key: 'differsLabel',
+          at: { x: crossing.x, y: crossing.y - frame.ropeWidth * 2.1 }, anchor: crossing,
+          text: options.texts.differsLabel || '' });
+      } else if (differing.length > 1) {
+        // Several crossings close together share one label. Its line ends on the
+        // dashed ring of whichever crossing it reaches without crossing a rope.
+        const rope = projected.lines.flatMap(line => line.points), radius = frame.ropeWidth * 1.55;
+        const anchors = differing.flatMap(({ crossing }) => Array.from({ length: 16 }, (_, i) => ({
+          x: crossing.x + radius * Math.cos(i * Math.PI / 8), y: crossing.y + radius * Math.sin(i * Math.PI / 8) })))
+          .filter(at => rope.every(p => Math.hypot(p.x - at.x, p.y - at.y) >= frame.ropeWidth / 2 + 4 / scale));
+        const top = differing.reduce((best, item) => item.crossing.y < best.crossing.y ? item : best);
+        differing.forEach(({ ring }) => { if (ring !== top.ring) { show(ring.text, false); show(ring.line, false); } });
+        labelJobs.push({ node: top.ring.text, line: top.ring.line, key: 'differsLabel', inset: 0,
+          at: { x: top.crossing.x, y: top.crossing.y - frame.ropeWidth * 3 }, anchor: anchors[0] || top.crossing, anchors,
+          text: options.texts.differsLabel || '' });
+      }
       // Every free end of a working part ends in an arrowhead: the bowline has
       // one, the square knot two (and the thief knot's end A starts with one).
       const tips = [];

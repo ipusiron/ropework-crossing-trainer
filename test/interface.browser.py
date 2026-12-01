@@ -409,6 +409,9 @@ MEASURE = r"""() => {
 }"""
 
 
+report_layouts = []
+
+
 def source_hashes():
     paths=[ROOT/'index.html',ROOT/'app.js',ROOT/'style.css',ROOT/'theme-init.js',*sorted((ROOT/'js').glob('*.js'))]
     return {str(path.relative_to(ROOT)).replace('\\', '/'): hashlib.sha256(path.read_bytes()).hexdigest()
@@ -442,7 +445,7 @@ def wait_help_closed(page):
 
 def run(args):
     args.output.mkdir(parents=True, exist_ok=False)
-    report = {'hashesBefore':source_hashes(), 'checks':[], 'layouts':[], 'engines':[], 'errors':[], 'external':[]}
+    report = {'hashesBefore':source_hashes(), 'checks':[], 'layouts':report_layouts, 'engines':[], 'errors':[], 'external':[]}
     def check(name, actual, expected=True):
         report['checks'].append({'name':name,'pass':actual == expected,
                                  'actual':copy.deepcopy(actual),'expected':copy.deepcopy(expected)})
@@ -551,6 +554,9 @@ def run(args):
                               const node = document.querySelector('#panel-compare .compare-order:not([hidden])');
                               return node && [node.dataset.order, node.getBoundingClientRect().height > 0];
                             }"""),['1,7,6,5,4,3,2',True])
+                            page.locator('#reference').click()
+                        if width in (320, 390, 1280):
+                            check_reef(page,key,check)
                             page.locator('#reference').click()
                         if width in (320, 390, 600, 900, 1280):
                             check_numbers_turned(page,key,check)
@@ -798,6 +804,85 @@ def check_labels_turned(page,key,check):
                       {'turned':True,'issues':[]})
             page.locator(panel + '[data-preset="front"]').click()
             page.wait_for_timeout(400)
+    finally:
+        reader.close()
+
+
+# The knot row under the tabs switches the Steps and Compare tabs to the
+# square knot and back. The square knot has six crossings, made 0, 3, 6, 6
+# over its four steps; its granny knot differs at crossings 4 to 6 and its
+# thief knot at none. Labels keep clear of the ropes, front and turned.
+def check_reef(page,key,check):
+    reader = page.context.browser.new_page()
+    try:
+        page.locator('#freehand').click()
+        check(key+'/reef/row hidden on freehand',page.locator('#knot-choice').is_visible(),False)
+        page.locator('#steps').click()
+        page.wait_for_timeout(60)
+        check(key+'/reef/row',[page.locator('#knot-choice').is_visible(),page.locator('#knot-choice button').count(),
+              page.locator('#knot-choice [data-knot="bowline"]').get_attribute('aria-pressed')],[True,2,'true'])
+        page.locator('#knot-choice [data-knot="reef"]').click()
+        page.wait_for_timeout(120)
+        check(key+'/reef/address',page.evaluate("new URLSearchParams(location.search).get('knot')"),'reef')
+        check(key+'/reef/pressed',page.locator('#knot-choice [data-knot="reef"]').get_attribute('aria-pressed'),'true')
+        stage = page.locator('#panel-steps .knot-stage').first
+        check(key+'/reef/open form',[stage.get_attribute('data-knot'),stage.get_attribute('data-crossings'),
+              page.locator('#panel-steps .sequence-tile:visible').count()],['reef','6',12])
+        page.locator('#step-first').click()
+        page.wait_for_timeout(60)
+        counts = []
+        for step in range(6):
+            counts.append(int(stage.get_attribute('data-crossings')))
+            check(key+f'/reef/steps-clear/{step}',page.evaluate(STEPS_CLEAR,'#panel-steps'),[])
+            issues = page.evaluate(MEASURE)
+            report_layouts.append({'case':key+f'/reef/steps/{step}','issues':issues})
+            check(key+f'/reef/steps/{step}/layout',all(not value for value in issues.values()))
+            if page.locator('#step-next').get_attribute('aria-disabled') == 'true': break
+            page.locator('#step-next').click()
+            page.wait_for_timeout(60)
+        check(key+'/reef/step counts',counts,[0,3,6,6])
+        page.locator('#step-previous').click()
+        page.wait_for_timeout(60)
+        page.locator('#compare').click()
+        page.wait_for_timeout(100)
+        check(key+'/reef/compare picks',page.locator('#panel-compare .pick-row button').count(),6)
+        for shape, differs in [('granny','1'),('thief','0')]:
+            page.locator(f'#panel-compare [data-variant="{shape}"]').click()
+            page.wait_for_timeout(120)
+            other = page.locator('#panel-compare .compare-figure').nth(1)
+            check(key+f'/reef/{shape}',[other.get_attribute('data-shape'),other.get_attribute('data-differs'),
+                  page.locator('#panel-compare .compare-order').nth(1).is_hidden()],[shape,differs,True])
+            check(key+f'/reef/{shape}/compare-clear',page.evaluate(STEPS_CLEAR,'#panel-compare'),[])
+            issues = page.evaluate(MEASURE)
+            report_layouts.append({'case':key+f'/reef/{shape}','issues':issues})
+            check(key+f'/reef/{shape}/layout',all(not value for value in issues.values()))
+            panel = '#panel-compare '
+            for name in ['turnLeft','tiltUp']:
+                page.locator(panel + f'[data-turn="{name}"]').click()
+                page.wait_for_timeout(60)
+            stages = page.evaluate(NUMBERS_SHOWN,'#panel-compare')
+            check(key+f'/reef/{shape}/numbers-turned',stages,
+                  [{'numbers':'on','crossings':6,'shown':[str(n) for n in range(1,7)]} for _ in stages])
+            result = turned_clear(page,'#panel-compare',reader)
+            check(key+f'/reef/{shape}/labels-turned',{'turned':result['turned']>0,'issues':result['issues']},
+                  {'turned':True,'issues':[]})
+            page.locator(panel + '[data-preset="front"]').click()
+            page.wait_for_timeout(400)
+        page.locator('#steps').click()
+        page.wait_for_timeout(60)
+        for name in ['turnLeft','tiltDown']:
+            page.locator(f'#panel-steps [data-turn="{name}"]').click()
+            page.wait_for_timeout(60)
+        result = turned_clear(page,'#panel-steps',reader)
+        check(key+'/reef/steps/labels-turned',{'turned':result['turned']>0,'issues':result['issues']},
+              {'turned':True,'issues':[]})
+        page.locator('#panel-steps [data-preset="front"]').click()
+        page.wait_for_timeout(400)
+        page.locator('#knot-choice [data-knot="bowline"]').click()
+        page.wait_for_timeout(120)
+        check(key+'/reef/back to bowline',[page.evaluate("new URLSearchParams(location.search).has('knot')"),
+              stage.get_attribute('data-knot'),stage.get_attribute('data-crossings'),stage.get_attribute('data-sequence')],
+              [False,'bowline','7','OUUOOUUOUOUOOU'])
     finally:
         reader.close()
 
