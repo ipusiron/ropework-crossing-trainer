@@ -17,8 +17,8 @@
     helpButton: ['ヘルプ', 'Help'],
     close: ['閉じる', 'Close'],
     introTitle: ['このページでできること', 'What you can do here'],
-    intro1: ['ロープが交わる所でどちらが上を通るかを確かめながら、もやい結びを1手ずつ学ぶページです。',
-      'Learn the bowline step by step while checking which rope passes over at each crossing.'],
+    intro1: ['ロープが交わる所でどちらが上を通るかを確かめながら、もやい結びと本結びを1手ずつ学ぶページです。',
+      'Learn the bowline and the square knot step by step while checking which rope passes over at each crossing.'],
     intro2: ['もやい結びは、ロープの先に、引いても締まらないループ（輪）を作る結びです。',
       'A bowline makes a fixed loop at the end of a rope.'],
     intro3: ['図を回して別の形と見比べたり、自分で線を描いて交点の上下を入れ替えたりできます。',
@@ -652,7 +652,9 @@
       '同じ結びを裏から見ると、左右が入れ替わり、すべての交点の上下が逆に見えます。',
       '教える人と向かい合って結ぶと、裏から見た図と同じ見え方になります。',
       '左右を逆にして結んだ形（鏡写し）も、同じもやい結びです。',
-      '資料によっては、動端を「端」、固定端を「元」と呼ぶこともあります。', '図では、ロープの長さを実物どおりには描いていません。'
+      '資料によっては、動端を「端」、固定端を「元」と呼ぶこともあります。', '図では、ロープの長さを実物どおりには描いていません。',
+      '本結びの図では、ひもの2つの端を「端A」「端B」と呼びます。', '端Aの先はしま模様、端Bの先は点の模様で、無地の所はそれぞれの端の元です。',
+      '元は画面の下側へ伸び、画面の外で包みを回ってつながっています。'
     ], [
       'The plain rope is the standing part.', 'It is the long side kept still while tying and pulled at the end.',
       'The striped rope with an arrow-shaped tip is the working end.', 'Move that end while tying.',
@@ -663,7 +665,10 @@
       'Facing someone who is teaching you gives the same view as looking from the back.',
       'A bowline tied as a mirror image is still a bowline.',
       'Japanese sources may also call the working end “hashi” and the standing part “moto”.',
-      'The diagram does not preserve the length of a real rope.'
+      'The diagram does not preserve the length of a real rope.',
+      'In the square knot, the two ends of the cord are called end A and end B.',
+      'The tip of end A has stripes and the tip of end B has dots; the plain sections are their standing parts.',
+      'The standing parts run down off the screen and join round the parcel.'
     ]]
   };
 
@@ -679,20 +684,21 @@
     helpUniqueTitle: ['このツールならではの点', 'What sets this tool apart'],
     helpUnique: [[
       '交点ごとに上下で確かめる：番号を振った交点ごとに、どちらのロープが上を通るかを読み、結べたかを上下の並びで確かめます（「手順で結ぶ」タブ）。',
-      '取り違えを並べて見比べる：標準のもやい結びとカウボーイ・ボーラインを同じ番号で並べ、交点ごとの違いを見ます（「見比べる」タブ）。',
+      '取り違えを並べて見比べる：標準のもやい結びとカウボーイ・ボーライン、本結びと縦結び・泥棒結びを同じ番号で並べ、交点ごとの違いを見ます（「見比べる」タブ）。',
       '自分で描いた線を数学で判定する：描いた線の両端を引いたとき結び目が残るかを、交点の上下から計算します（「フリーハンド」タブ）。',
       'セキュリティの見方とつなげる：注連縄・封・錠の3つの守り方と、見る所を決めて確かめる考え方を読めます（「座学」のカード13・14・20）。'
     ], [
       'Crossing by crossing: read which rope passes over at each numbered crossing, and check the knot by its order of over and under (Steps tab).',
-      'Look-alikes side by side: the standard bowline and the cowboy bowline carry the same numbers, so you can compare them crossing by crossing (Compare tab).',
+      'Look-alikes side by side: the standard bowline and the cowboy bowline, or the square knot and the granny and thief knots,'
+        + ' carry the same numbers, so you can compare them crossing by crossing (Compare tab).',
       'Your own line, checked by mathematics: whether a knot is left when both ends of a drawn line are pulled is worked out from its crossings (Freehand tab).',
       'A link to security: read about three ways to protect, by marking, revealing, and blocking, and about deciding what to check before checking it'
         + ' (Reference, cards 13, 14, and 20).'
     ]],
     helpOpenTab: ['このタブを開く', 'Open this tab'],
     helpOpenTabLabel: ['{name}のタブを開く', 'Open the {name} tab'],
-    helpCanSteps: ['もやい結びの手順を1手ずつ進め、交点の上下を文字と図で確かめられます。',
-      'Follow each step of the bowline and check its crossings in words and diagrams.'],
+    helpCanSteps: ['もやい結びと本結びの手順を1手ずつ進め、交点の上下を文字と図で確かめられます。',
+      'Follow each step of the bowline or the square knot and check its crossings in words and diagrams.'],
     helpCanCompare: ['よく似た別の形と見比べ、上下が違う交点や、結ぶときに交点ができる順の違いを確かめられます。',
       'Compare similar forms and check which crossings differ, and how the order of the crossings differs when tying.'],
     helpCanRotate: ['図を360度回して裏からも見ながら、ロープの重なりを確かめられます。',
@@ -732,7 +738,7 @@
       '「図の表示」の「描き方」を「実写風」にすると、ロープを丸みのある形で描きます。',
       '「イラスト風」にすると、切れ目で上下を示す図に戻ります。',
       '描き方は、図を回したり「最初へ」「正面」「裏」を押したりしても変わりません。',
-      '「棒の表示」を入れると、大きなループを棒にかけた例を表示します。',
+      '「棒の表示」を入れると、大きなループを棒にかけた例を表示します。', '本結びでは、ひもで縛る包みを表示します。',
       '「交点の番号」を切ると、図の番号が消えます。', '番号がなくても、札から交点を選べます。',
       '図にフォーカスを置くと、矢印キーで回せます。', 'Homeキーで正面、Endキーで裏になります。',
       '回した図は、見た目で確かめるための補助です。', '読み上げでは、手順の文と上下の列で交点を確かめられます。'
@@ -749,7 +755,7 @@
       'Set “Style” under “Display” to “Realistic” to draw the ropes as rounded cords.',
       'Set it to “Illustration” to show which rope passes under with gaps.',
       'The style stays the same when you rotate or press “Start”, “Front”, or “Back”.',
-      'Turn on “Show post” to see the main loop placed over a post.',
+      'Turn on “Show post” to see the main loop placed over a post.', 'With the square knot, it shows the parcel the cord binds.',
       'Turn off “Crossing numbers” to hide the numbers on the diagram.', 'You can still select crossings with the tiles.',
       'Focus the diagram to rotate it with the arrow keys.', 'Home shows the front; End shows the back.',
       'Rotation is a visual aid.', 'With a screen reader, use the step text and crossing sequence to check the crossings.'
@@ -758,12 +764,14 @@
       '初めは、締める前のもやい結びを表示しています。', '「最初へ」で、結ぶ前の形に戻ります。',
       '「次へ」で1手ずつ進み、「前へ」で戻ります。',
       '「続けて再生」で最後の手順まで進み、「止める」でその場で止まります。',
-      '交点の番号と上下の列を、手順の文と見比べてください。'
+      '交点の番号と上下の列を、手順の文と見比べてください。',
+      'タブの下の「結び」で、もやい結びと本結びを切り替えます。', '選んだ結びは、「見比べる」タブにも使われます。'
     ], [
       'The open bowline is shown first, before tightening.', 'Press “Start” to return to the untied form.',
       'Press “Next” to advance one step or “Back” to go back.',
       '“Play through” runs to the last step; “Stop” pauses at the current position.',
-      'Compare the crossing numbers and sequence with the step text.'
+      'Compare the crossing numbers and sequence with the step text.',
+      'Use “Knot” under the tabs to switch between the bowline and the square knot.', 'The knot you choose is also used in the Compare tab.'
     ]],
     helpCompareBody: [[
       '「比べる相手」で、標準のもやい結びと比べる形を選びます。',
@@ -772,7 +780,8 @@
       '正面では、上下が違う交点にも印が付きます。', '交点を選び、横からも重なりを確かめてください。',
       '別の形の図には、標準のもやい結びと同じ場所の交点に、同じ番号を付けています。',
       'そのため、番号の順は、その形を結ぶときに交点ができる順と同じとは限りません。',
-      '結ぶときに交点ができる順は、図の下の「結ぶ順」の行で確かめてください。'
+      '結ぶときに交点ができる順は、図の下の「結ぶ順」の行で確かめてください。',
+      '本結びを選んだときは、縦結び・泥棒結びと比べます。', '本結びの組では、「結ぶ順」の行は出しません。'
     ], [
       'Use “Compare with” to choose a form to compare with the standard bowline.',
       'On a narrow screen, use the buttons above the diagram to switch between the standard and other form.',
@@ -781,7 +790,9 @@
       'Select a crossing and inspect its overlap from the side as well.',
       'The other form uses the standard bowline’s numbers for the crossings at the same places.',
       'So the numbers may not follow the order in which the crossings form when you tie that form.',
-      'For that order, see the “Tying order” line under the diagram.'
+      'For that order, see the “Tying order” line under the diagram.',
+      'With the square knot chosen, it is compared with the granny knot and the thief knot.',
+      'The square knot forms have no “Tying order” line.'
     ]],
     helpFreehandBody: [[
       '枠の中をなぞるか、マウスで押したまま動かすと、線を描けます。',
@@ -1113,7 +1124,9 @@
     ]],
     ref2Body: [[
       { type: 'p', sentences: ['結びは、働きで分けて呼ぶことがあります。',
-        'このツールでは、もやい結びだけを手順で扱います。', 'ほかの結びは、形も結び方も書きません。'] },
+        'このツールでは、もやい結びと本結びを手順で扱います。',
+        '「見比べる」タブでは、それぞれによく似た別の形も並べますが、その形の結び方は書きません。',
+        'ほかの結びは、形も結び方も書きません。'] },
       { type: 'term', term: 'ノット（knot）', sentences: ['広い意味では、ロープで作る結びの全体を指します。',
         '狭い意味では、1本のロープだけでできあがる結びを指します。'] },
       { type: 'term', term: 'ヒッチ（hitch）', sentences: ['ロープを、杭・輪・棒などの物に結び付ける結びです。'] },
@@ -1129,7 +1142,8 @@
       { type: 'term', term: 'ホイッピング（whipping）', sentences: ['ロープの先がほつれないように、細いひもで巻いて留める方法です。'] }
     ], [
       { type: 'p', sentences: ['Knots are grouped by what they do.',
-        'This tool only follows the bowline step by step.',
+        'This tool follows the bowline and the square knot step by step.',
+        'The Compare tab also shows forms that look like each of them, without how to tie those forms.',
         'Other knots are not shown as shapes or tying steps.'] },
       { type: 'term', term: 'Knot', sentences: ['Broadly, any shape formed by rope.',
         'Narrowly, a shape completed with a single rope.'] },
@@ -1360,7 +1374,7 @@
         '本結びは4つに出てきます。'] },
       { type: 'p', sentences: ['羽根田治『アウトドア・ロープワーク』も、覚える結びを絞ることをすすめています（P84）。',
         '「広く浅く」ではなく「狭く深く」、少数精鋭主義で、よく使う結びを確実に結べるようにする、という考え方です。'] },
-      { type: 'p', sentences: ['このツールがもやい結びだけを1手ずつ扱うのも、同じ考えからです。'] }
+      { type: 'p', sentences: ['このツールが1手ずつ扱う結びを、もやい結びと本結びの2つにしぼっているのも、同じ考えからです。'] }
     ], [
       { type: 'p', sentences: ['Portland’s neighborhood emergency team manual limits the knots to learn to eight.',
         'The idea is that fewer knots, tied correctly under stress, beat a long list only half remembered.'] },
@@ -1371,7 +1385,7 @@
         'The square knot appears in four of them.'] },
       { type: 'p', sentences: ['Osamu Haneda, Outdoor Ropework (1990), p.84, also suggests limiting the knots to learn.',
         'The idea is “narrow and deep” rather than “broad and shallow” — a small roster, learned well enough to tie confidently when it matters.'] },
-      { type: 'p', sentences: ['This tool follows the bowline step by step for the same reason.'] }
+      { type: 'p', sentences: ['This tool keeps its step-by-step knots to two, the bowline and the square knot, for the same reason.'] }
     ]],
     ref16Body: [[
       { type: 'p', sentences: ['余りをどれだけ残すかは、資料によって違います。'] },
