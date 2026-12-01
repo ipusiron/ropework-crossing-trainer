@@ -546,6 +546,11 @@ def run(args):
                             page.locator('#compare').click()
                             page.wait_for_timeout(100)
                             check(key+'/compare-clear',page.evaluate(STEPS_CLEAR,'#panel-compare'),[])
+                            # The other form shows the order its crossings form in when tied, read from the data.
+                            check(key+'/compare-order',page.evaluate("""() => {
+                              const node = document.querySelector('#panel-compare .compare-order:not([hidden])');
+                              return node && [node.dataset.order, node.getBoundingClientRect().height > 0];
+                            }"""),['1,7,6,5,4,3,2',True])
                             page.locator('#reference').click()
                         if width in (320, 390, 600, 900, 1280):
                             check_numbers_turned(page,key,check)
@@ -557,6 +562,12 @@ def run(args):
                             check_pick_heights(page,key,check)
                             page.locator('#reference').click()
                         stable_click(page,'#help',key+'/help')
+                        # The top of the help names what sets the tool apart, before the contents.
+                        check(key+'/help/unique',page.evaluate("""() => {
+                          const top = document.querySelector('#help-dialog .help-top');
+                          return [top.querySelectorAll('.help-unique li').length,
+                            !!(top.compareDocumentPosition(document.querySelector('#help-dialog .help-toc')) & 4)];
+                        }"""),[4,True])
                         issues = page.evaluate(MEASURE)
                         report['layouts'].append({'case':key+'/help','issues':issues})
                         check(key+'/help/layout',all(not value for value in issues.values()))
