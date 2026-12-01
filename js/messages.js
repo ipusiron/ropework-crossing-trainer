@@ -108,12 +108,13 @@
     compareTitle: ['別の形：{name}', 'Other form: {name}'],
     compareChoice: ['比べる相手', 'Compare with'],
     compareNumbers: [[
-      '別の形の図の番号は、標準のもやい結びの番号を同じ場所に付けたものです。',
-      'その形を結ぶときに交点ができる順とは違います。', '結ぶときの順は、別の形の図の下に出します。'
+      '別の形の図には、標準のもやい結びと同じ場所の交点に、同じ番号を付けています。',
+      'そのため、番号の順は、その形を結ぶときに交点ができる順と同じとは限りません。',
+      '結ぶときに交点ができる順は、図の下の「結ぶ順」の行で確かめてください。'
     ], [
-      'The numbers on the other form are the standard bowline’s numbers, put at the same places.',
-      'They are not the order in which the crossings form when you tie that form.',
-      'That order is shown under the other form’s diagram.'
+      'The other form uses the standard bowline’s numbers for the crossings at the same places.',
+      'So the numbers may not follow the order in which the crossings form when you tie that form.',
+      'For that order, see the “Tying order” line under the diagram.'
     ]],
     compareAlias: [['カウボーイ・ボーラインは、オランダ・ボウライン（英語 Dutch bowline、ABoK #1034½）とも呼ばれます。'],
       ['The cowboy bowline is also called the Dutch bowline (ABoK #1034½).']],
@@ -603,17 +604,18 @@
       '狭い画面では、図の上のボタンで標準と別の形を切り替えます。',
       '「交点を選ぶ」の番号を押すと、2つの図の同じ交点に印が付きます。',
       '正面では、上下が違う交点にも印が付きます。', '交点を選び、横からも重なりを確かめてください。',
-      '別の形の図の番号は、標準のもやい結びの番号を同じ場所に付けたものです。',
-      'その形を結ぶときに交点ができる順とは違います。', '結ぶときの順は、別の形の図の下に「結ぶ順」として出ます。'
+      '別の形の図には、標準のもやい結びと同じ場所の交点に、同じ番号を付けています。',
+      'そのため、番号の順は、その形を結ぶときに交点ができる順と同じとは限りません。',
+      '結ぶときに交点ができる順は、図の下の「結ぶ順」の行で確かめてください。'
     ], [
       'Use “Compare with” to choose a form to compare with the standard bowline.',
       'On a narrow screen, use the buttons above the diagram to switch between the standard and other form.',
       'Press a number under “Pick a crossing” to mark the same crossing in both diagrams.',
       'The front view also marks crossings whose over-and-under order differs.',
       'Select a crossing and inspect its overlap from the side as well.',
-      'The numbers on the other form are the standard bowline’s numbers, put at the same places.',
-      'They are not the order in which the crossings form when you tie that form.',
-      'That order appears under the other form’s diagram as “Tying order”.'
+      'The other form uses the standard bowline’s numbers for the crossings at the same places.',
+      'So the numbers may not follow the order in which the crossings form when you tie that form.',
+      'For that order, see the “Tying order” line under the diagram.'
     ]],
     helpFreehandBody: [[
       '枠の中をなぞるか、マウスで押したまま動かすと、線を描けます。',
