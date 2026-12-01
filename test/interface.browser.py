@@ -532,6 +532,9 @@ def run(args):
                             page.wait_for_timeout(100)
                             check(key+'/compare-clear',page.evaluate(STEPS_CLEAR,'#panel-compare'),[])
                             page.locator('#reference').click()
+                        if width in (320, 390, 600, 900, 1280):
+                            check_numbers_turned(page,key,check)
+                            page.locator('#reference').click()
                         if width in (900, 1280):
                             check_pick_heights(page,key,check)
                             page.locator('#reference').click()
@@ -594,6 +597,46 @@ def run(args):
 # takes; the number buttons must keep their height all the same.
 PICK_HEIGHTS = r"""() => [...document.querySelectorAll('#panel-compare .pick-row button')]
   .map(node => Math.round(node.getBoundingClientRect().height * 10) / 10)"""
+
+
+# With "Crossing numbers" on, a turned or tilted figure still shows all seven
+# number circles, whatever the width: each is displayed, visible, of non-zero
+# size, inside the figure, and its number is readable (10 px or more).
+NUMBERS_SHOWN = r"""(scope) => [...document.querySelectorAll(scope + ' .knot-stage')]
+  .filter(stage => stage.checkVisibility() && stage.getBoundingClientRect().width > 0)
+  .map(stage => {
+    const box = stage.getBoundingClientRect();
+    const shown = [...stage.querySelectorAll('.crossing-number')].filter(group => {
+      const disc = group.querySelector('.number-circle'), text = group.querySelector('.number-text');
+      const r = disc.getBoundingClientRect(), t = text.getBoundingClientRect();
+      const style = getComputedStyle(group);
+      return group.checkVisibility({visibilityProperty: true, opacityProperty: true}) && style.display !== 'none'
+        && style.visibility !== 'hidden' && r.width > 0 && r.height > 0 && t.width > 0
+        && r.left >= box.left - 1 && r.right <= box.right + 1 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1
+        && parseFloat(text.getAttribute('font-size') || getComputedStyle(text).fontSize) * stage.querySelector('svg').getScreenCTM().a >= 9.99;
+    });
+    return {numbers: stage.dataset.numbers, crossings: +stage.dataset.crossings, shown: shown.map(g => g.textContent).sort()};
+  })"""
+
+
+def check_numbers_turned(page,key,check):
+    for tab in ['compare','steps']:
+        page.locator('#'+tab).click()
+        page.wait_for_timeout(100)
+        panel = f'#panel-{tab} '
+        page.locator(panel + '[data-preset="front"]').click()
+        page.wait_for_timeout(400)
+        for moves in [['turnLeft'],['turnRight','turnRight'],['turnLeft','tiltUp'],['tiltDown','tiltDown']]:
+            for name in moves:
+                page.locator(panel + f'[data-turn="{name}"]').click()
+                page.wait_for_timeout(60)
+            stages = page.evaluate(NUMBERS_SHOWN,'#panel-'+tab)
+            # The compare figures and the steps figure at its first view both have seven crossings.
+            expected = [{'numbers':'on','crossings':7,'shown':[str(n) for n in range(1,8)]} for _ in stages]
+            check(key+f'/numbers-turned/{tab}/'+'-'.join(moves),{'count':len(stages)>0,'stages':stages},
+                  {'count':True,'stages':expected})
+        page.locator(panel + '[data-preset="front"]').click()
+        page.wait_for_timeout(400)
 
 
 def check_pick_heights(page,key,check):

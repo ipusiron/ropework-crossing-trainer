@@ -331,7 +331,9 @@
   }
 
   function labelPositions(frame, options = {}) {
-    const r = Math.min(options.radius || frame.ropeWidth * 0.8, frame.ropeWidth * 0.8), placed = [];
+    // A small figure may ask for circles a little larger than the rope, to
+    // hold 10 px text; the circles are spaced by the size actually drawn.
+    const r = options.radius || frame.ropeWidth * 0.8, placed = [];
     frame.crossings.slice().sort((a, b) => a.number - b.number).forEach(c => {
       let best = null;
       for (let ring = 0; ring < 8 && !best; ring++) {

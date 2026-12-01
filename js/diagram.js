@@ -444,10 +444,13 @@
       drawGuides(options, frame, plain && !frame.tightened, scale);
       const font = 12 / scale;
       const flatNumbers = plain && !webgl;
-      const badgeFont = flatNumbers ? Math.max(10 / scale, frame.ropeWidth * .85) : frame.ropeWidth * .85;
-      const radius = frame.ropeWidth * .8;
+      // The numbers stay at 10 px or more on screen, turned or not, so all of
+      // them show at every width. In a small turned figure the circles grow
+      // just enough to hold that text.
+      const badgeFont = Math.max(10 / scale, frame.ropeWidth * .85);
+      const radius = flatNumbers ? frame.ropeWidth * .8 : Math.max(frame.ropeWidth * .8, badgeFont * .7);
       const labels = frame.tightened ? [] : Core.labelPositions(projected, { radius, post: options.post });
-      const visibleLabels = labels.filter(label => (options.numbers && (flatNumbers || badgeFont * scale >= 10))
+      const visibleLabels = labels.filter(label => options.numbers
         || (!flatNumbers && (String(options.picked) === String(label.id) || options.picked === label.number)));
       visibleLabels.forEach((label, index) => {
         const item = badgeAt(index);
