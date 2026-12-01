@@ -81,11 +81,13 @@
     bowlineUses: [[
       '船をつなぐロープの先を、杭や輪にかける',
       'ロープの先に作ったループを物に引っかける、木や柱に結び付ける',
-      '日本と米国の防災の資料でも、覚えておく結びとして挙げられている'
+      '日本と米国の防災の資料でも、覚えておく結びとして挙げられている',
+      'キャンプでの結びとして本に載っている（『写真と図で見るロープとひもの結び方大全』P34）'
     ], [
       'Putting the end of a mooring rope over a post or through a ring',
       'Placing the loop around an object, or tying the rope to a tree or post',
-      'Listed as a knot to learn in preparedness materials in Japan and the United States'
+      'Listed as a knot to learn in preparedness materials in Japan and the United States',
+      'Listed as a knot for camping in a Japanese book (Rope and Cord Knots in Photos and Diagrams, p.34)'
     ]],
     // The square knot and the two forms compared with it.
     knotReef: ['本結び', 'Square knot'],
@@ -155,11 +157,14 @@
     reefUses: [[
       '包み、巻いた物、束を縛る（ABoK）',
       '船で、帆を縮めたり、たたんだりするときに使う（ABoK）',
-      '和服の帯締め（神奈川県のサイトにある資料）'
+      '和服の帯締め（神奈川県のサイトにある資料）',
+      'キャンプ・荷造り・緊急時の結びとして本に載っている（『写真と図で見るロープとひもの結び方大全』P34・P130・P226）'
     ], [
       'Tying up parcels, rolls, and bundles (ABoK)',
       'Reefing and furling sails at sea (ABoK)',
-      'Tying the obijime cord of a kimono (a source on a Kanagawa Prefecture website)'
+      'Tying the obijime cord of a kimono (a source on a Kanagawa Prefecture website)',
+      'Listed as a knot for camping, packing, and emergencies in a Japanese book'
+        + ' (Rope and Cord Knots in Photos and Diagrams, p.34, p.130, p.226)'
     ]],
     // The handcuff knot, tied on two posts.
     knotHandcuff: ['ハンドカフノット', 'Handcuff knot'],
@@ -1131,6 +1136,7 @@
       'R G Birch — Annotated Glossary for Practical Knot Tyers'],
     sourceMilSpec: ['MIL-C-5040H Notice 1（米軍規格・1997年）',
       'MIL-C-5040H Notice 1 (US military specification, 1997)'],
+    sourceTaizen: ['『写真と図で見るロープとひもの結び方大全』', 'Rope and Cord Knots in Photos and Diagrams (Japanese book; English title translated here)'],
     sourceYamabooks: ['羽根田治『アウトドア・ロープワーク』山と溪谷社、1990年',
       'Osamu Haneda, Outdoor Ropework, Yama-to-Keikokusha, 1990 (Japanese)'],
     sourceCowboy: ['英語版Wikipedia「Cowboy bowline」', 'English Wikipedia: Cowboy bowline'],
@@ -1213,8 +1219,10 @@
         '図のラベルと線をたどると、その呼び名が指す場所を確かめられます。'] },
       { type: 'term', term: '★動端（working end）', sentences: ['結ぶときに動かす側の、ロープの先です。',
         '「端」と書く資料もあります。',
-        '羽根田治『アウトドア・ロープワーク』は、結びを作るために使う一端を「手」と呼ぶ資料もある、と書いています（P54）。'] },
-      { type: 'term', term: '★固定端（standing part）', sentences: ['結ぶあいだ動かさない、長い側です。', '「元」と書く資料もあります。'] },
+        '羽根田治『アウトドア・ロープワーク』は、結びを作るために使う一端を「手」と呼ぶ資料もある、と書いています（P54）。',
+        '『写真と図で見るロープとひもの結び方大全』は、動かす先を動端・手・端と呼び、英語の呼び名をランニング・エンド（running end）としています（P14）。'] },
+      { type: 'term', term: '★固定端（standing part）', sentences: ['結ぶあいだ動かさない、長い側です。', '「元」と書く資料もあります。',
+        '同じ本は、動かさない所を元・主部と呼び、英語の呼び名をスタンディング・パート（standing part）としています（P14）。'] },
       { type: 'term', term: '★余り（tail）', sentences: ['結び終わったあと、結び目から出ている動端の残りです。'] },
       { type: 'term', term: 'バイト（bight）', sentences: ['ロープの途中を、交わらせずにU字に折り返した形です。',
         '日本語の本では「曲り」とも呼ばれます。'] },
@@ -1229,9 +1237,12 @@
         'Follow each label and its line to find the part it names.'] },
       { type: 'term', term: '★ Working end', sentences: ['The tip moved while tying.',
         'Some Japanese sources call it “hashi”.',
-        'Osamu Haneda, Outdoor Ropework (1990), p.54, notes that the end used for tying is also called “te” (hand) in some Japanese sources.'] },
+        'Osamu Haneda, Outdoor Ropework (1990), p.54, notes that the end used for tying is also called “te” (hand) in some Japanese sources.',
+        'A Japanese book, Rope and Cord Knots in Photos and Diagrams, p.14, calls the moving end “dōtan”, “te”, or “hashi”,'
+          + ' and notes that in English it is also called the running end.'] },
       { type: 'term', term: '★ Standing part', sentences: ['The long section kept still while tying.',
-        'Some Japanese sources call it “moto”.'] },
+        'Some Japanese sources call it “moto”.',
+        'The same book, p.14, calls the part kept still “moto” or “shubu”, and gives standing part as its English name.'] },
       { type: 'term', term: '★ Tail', sentences: ['The remaining working end beyond the finished knot.'] },
       { type: 'term', term: 'Bight', sentences: ['A U-shaped bend that does not cross itself.',
         'Some Japanese books also call it “magari” (bend).'] },
@@ -1563,7 +1574,8 @@
         '5つすべてに出てくる結びは、もやい結びと巻き結びの2つです。',
         '本結びは4つに出てきます。'] },
       { type: 'p', sentences: ['羽根田治『アウトドア・ロープワーク』も、覚える結びを絞ることをすすめています（P84）。',
-        '「広く浅く」ではなく「狭く深く」、少数精鋭主義で、よく使う結びを確実に結べるようにする、という考え方です。'] },
+        '「広く浅く」ではなく「狭く深く」、少数精鋭主義で、よく使う結びを確実に結べるようにする、という考え方です。',
+        '『写真と図で見るロープとひもの結び方大全』も、釣りの結びについて、正確に結ぶには、知っている結び方を増やすより、1つの結び方をくり返し練習するほうがよい、と書いています（P98）。'] },
       { type: 'p', sentences: ['このツールが1手ずつ扱う結びを、もやい結び・本結び・ハンドカフノットの3つにしぼっているのも、同じ考えからです。'] }
     ], [
       { type: 'p', sentences: ['Portland’s neighborhood emergency team manual limits the knots to learn to eight.',
@@ -1574,7 +1586,9 @@
         'The two knots that appear in all five are the bowline and the clove hitch.',
         'The square knot appears in four of them.'] },
       { type: 'p', sentences: ['Osamu Haneda, Outdoor Ropework (1990), p.84, also suggests limiting the knots to learn.',
-        'The idea is “narrow and deep” rather than “broad and shallow” — a small roster, learned well enough to tie confidently when it matters.'] },
+        'The idea is “narrow and deep” rather than “broad and shallow” — a small roster, learned well enough to tie confidently when it matters.',
+        'A Japanese book, Rope and Cord Knots in Photos and Diagrams, p.98, also says of fishing knots that to tie them accurately,'
+          + ' it is better to practice one knot thoroughly than to add more knots to what you know.'] },
       { type: 'p', sentences: ['This tool keeps its step-by-step knots to three, the bowline, the square knot, and the handcuff knot, for the same reason.'] }
     ]],
     ref16Body: [[
@@ -1772,6 +1786,7 @@
         'つまり、両端が開いたままのもやい結びは、数学ではほどけます。'] },
       { type: 'p', sentences: ['両端をつないで閉じた輪にすると、はじめて結び目として名前を付けられますが、どこを通してつなぐかで別の結び目になります。'] },
       { type: 'p', sentences: ['実物のもやい結びが引っぱられても形を保ちやすいのは、ロープどうしの摩擦と、曲がって巻き付いた締まった形があるからです。',
+        '『写真と図で見るロープとひもの結び方大全』も、いくつかの単純な手順を重ねて結び目を作るのは、何よりも摩擦を生むためだ、と書いています（P16）。',
         'もやい結びには1本のロープがほかの2本に巻き付く所があり、張力と曲がりと摩擦から、そこがすべるかどうかを調べた研究もあります。',
         '交点の上下の並びだけでは、実物の結びが形を保つかどうかまでは決まりません。'] },
       { type: 'p', sentences: ['このツールのフリーハンドの判定は、両端を遠くへ引っぱり、端は結び目の中を通り抜けない、と約束して、閉じた輪と同じに扱っています。',
@@ -1789,6 +1804,8 @@
         + ' and where the joining path runs decides which knot it becomes.'] },
       { type: 'p', sentences: ['A real bowline tends to keep its shape under load because of friction between the rope parts'
         + ' and its tight, curved, wrapped shape.',
+        'A Japanese book, Rope and Cord Knots in Photos and Diagrams, p.16, also says that the main reason'
+          + ' for building a knot from a few simple moves is to create friction.',
         'In a bowline, one part of the rope wraps around two others, and there is research on whether that part slips,'
           + ' based on tension, bending, and friction.',
         'The over-and-under pattern of the crossings alone does not decide whether a real knot keeps its shape.'] },
@@ -1820,7 +1837,7 @@
           + ' paper was pasted over the middle and an official stamped it.',
         'According to two Japanese encyclopedias, the seal was inspected every other day for a 100-day sentence'
           + ' and every fifth day for 30- and 50-day sentences.',
-        'A seal shows that it has been removed, so this can be read as a way of checking it on set days.'] },
+        'A seal is there to show whether it has been removed, so this can be read as a system for checking it on set days.'] },
       { type: 'p', sentences: ['According to a report by the Japan Federation of Bar Associations,'
         + ' the prison rules of 1872 abolished formal rope binding, and metal handcuffs from the West came into use.',
         'In the US, an 1862 patent covered shackles that could be adjusted to fit wrists and ankles of different sizes.',

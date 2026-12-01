@@ -1711,7 +1711,8 @@ function setupPanels(ctx) {
   const sourceLinks = {
     1: [['sourceTerms', 'https://www.pref.kanagawa.jp/documents/96847/ropework.pdf'],
       ['sourceIgkt', 'https://igkt.net/knotting-basics/37-what-are-knots-and-splices'],
-      ['sourceBirch', 'https://scithings.id.au/Knot_Glossary.pdf']],
+      ['sourceBirch', 'https://scithings.id.au/Knot_Glossary.pdf'],
+      ['sourceTaizen', '']],
     2: [['sourceIgkt', 'https://igkt.net/knotting-basics/37-what-are-knots-and-splices'],
       ['sourceBirch', 'https://scithings.id.au/Knot_Glossary.pdf'],
       ['sourceAnimatedTerm', 'https://www.animatedknots.com/terminology'],
@@ -1746,7 +1747,8 @@ function setupPanels(ctx) {
       ['sourceYokohama', 'https://www.city.yokohama.lg.jp/izumi/bosai_bohan/saigai/gakushu-contents.files/ropework.pdf'],
       ['sourceFujisawa', 'https://www.city.fujisawa.kanagawa.jp/documents/25477/ropukesaku.pdf'],
       ['sourceKanagawaScene', 'https://www.pref.kanagawa.jp/documents/96847/ropework.pdf'],
-      ['sourceYamabooks', '']],
+      ['sourceYamabooks', ''],
+      ['sourceTaizen', '']],
     16: [['sourceNumazu', 'https://www.city.numazu.shizuoka.jp/kurashi/anshin/bousai/kunren/doc/rope.pdf'],
       ['sourceFujisawa', 'https://www.city.fujisawa.kanagawa.jp/documents/25477/ropukesaku.pdf'],
       ['sourceKanagawaScene', 'https://www.pref.kanagawa.jp/documents/96847/ropework.pdf'],
@@ -1805,7 +1807,8 @@ function setupPanels(ctx) {
       ['sourceDarcy', 'https://arxiv.org/abs/2211.03774'],
       ['sourceSortingBowline', 'https://groupoids.org.uk/popmath/cpm/exhib/pagesexhib/bowline.html'],
       ['sourcePatil', 'https://doi.org/10.1126/science.aaz0135'],
-      ['sourceAymon', 'https://arxiv.org/abs/2509.10306']]
+      ['sourceAymon', 'https://arxiv.org/abs/2509.10306'],
+      ['sourceTaizen', '']]
   };
   const relatedLinks = {
     27: [['relatedSeal', 'https://ipusiron.github.io/seal-tamper-lab/'],
