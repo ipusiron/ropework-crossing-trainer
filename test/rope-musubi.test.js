@@ -20,11 +20,15 @@ const flat = list => list.flatMap(item => typeof item === 'string' ? [item] : [i
 const CITE = /（(?:関忠志『ロープむすび』)?(?:P\d+|おわりに)）。?$/;
 const CITE_EN = /p\.\d+|afterword/;
 
-function lines(lang) {
+// The places the book's lines are in, one array per paragraph (a list item is its own paragraph).
+function paragraphs(lang) {
   const keys = ['helpBody', 'helpCompareBody', 'compareAlias'];
   const cards = ['ref1Body', 'ref2Body', 'ref10Body', 'ref15Body', 'ref20Body'];
-  return [...keys.flatMap(key => M[lang][key]), ...cards.flatMap(key => sentences(lang, key)),
-    ...flat(M[lang].bowlineFeatures), ...M[lang].reefFeatures];
+  return [...keys.map(key => M[lang][key]), ...cards.flatMap(key => M[lang][key].map(block => block.sentences)),
+    ...flat(M[lang].bowlineFeatures).map(item => [item]), ...M[lang].reefFeatures.map(item => [item])];
+}
+function lines(lang) {
+  return paragraphs(lang).flat();
 }
 
 test('本の8か所：図の読み方と見比べるのヘルプに、結び始めの手と最初の交差で表裏・左右が変わる話を置く', () => {
@@ -36,9 +40,12 @@ test('本の8か所：図の読み方と見比べるのヘルプに、結び始�
   assert.match(help[at + 2], /表裏になったり、左右が反対に/);
   assert.match(help[at + 3], /多くの資料の図と、左右をそろえて/);
   assert.match(help[at + 4], /「見る側」の「裏」/);
+  // The three sentences from one page carry the page once, after the last of them.
+  assert.ok(!help[at].includes('（P7）') && !help[at + 1].includes('（P7）') && help[at + 2].endsWith('（P7）。'));
   const en = M.en.helpBody, atEn = en.findIndex(line => line.includes(TITLE_EN));
   assert.equal(en[atEn - 1], 'A bowline tied as a mirror image is still a bowline.');
-  assert.match(en[atEn], /p\.7.*overhand.*underhand/);
+  assert.match(en[atEn], /overhand.*underhand/);
+  assert.ok(!/p\.7/.test(en[atEn]) && !/p\.7/.test(en[atEn + 1]) && /\(p\.7\)\.$/.test(en[atEn + 2]));
   assert.match(en[atEn + 4], /“Back” under “View”/);
   const compare = M.ja.helpCompareBody.find(line => line.includes(TITLE));
   assert.ok(compare.endsWith(`（${FIRST}P7）。`), compare);
@@ -116,12 +123,25 @@ test('本の8か所：手移しの話はカード10に、基本をまず正確�
 });
 
 test('本から足した文は、書名とページを出典に持ち、決まりの語と書き方を守る', () => {
-  const ja = lines('ja').filter(line => line.includes(TITLE) || /^同じ本(?:は|の)/.test(line) && /（P(?:7|50|53)）/.test(line));
-  const en = lines('en').filter(line => line.includes(TITLE_EN) || /^(?:The same book|The book|Most knots in that book)/.test(line));
-  assert.equal(ja.length, 14);
-  assert.ok(en.length >= 14, en.length);
+  const fromBook = line => line.includes(TITLE) || /^同じ本(?:は|の)/.test(line);
+  const fromBookEn = line => line.includes(TITLE_EN) || /^(?:The same book|The book|Most knots in that book)/.test(line);
+  const ja = lines('ja').filter(fromBook);
+  const en = lines('en').filter(fromBookEn);
+  assert.equal(ja.length, 15);
+  assert.ok(en.length >= 15, en.length);
+  // A line from the book carries its page, or a later line of the same paragraph does:
+  // a run of lines from one page names the page once, after the last of them.
+  for (const [lang, isBook, cite] of [['ja', fromBook, CITE], ['en', fromBookEn, CITE_EN]]) {
+    for (const paragraph of paragraphs(lang)) {
+      paragraph.forEach((line, index) => {
+        if (!isBook(line)) return;
+        assert.ok(paragraph.slice(index).some(next => cite.test(lang === 'ja' ? next.replace(/。$/, '') + '。' : next)), line);
+      });
+      const pages = paragraph.map(line => (line.match(lang === 'ja' ? /（[^（）]*(P\d+)）。?$/ : /\(p\.(\d+)\)\.?$/) || [])[1]);
+      pages.forEach((page, index) => assert.ok(!page || page !== pages[index + 1], `${lang}: ${paragraph[index]}`));
+    }
+  }
   for (const line of ja) {
-    assert.match(line.replace(/。$/, '') + '。', CITE, line);
     assert.doesNotMatch(line, /効く|走る|照合|突き合わせ|断定|構図|落とし穴|潰す|踏み込|向き|おすすめ|安全|安心/, line);
     assert.doesNotMatch(line, /[ぁ-ヿ㐀-鿿] [A-Za-z0-9]|[A-Za-z0-9] [ぁ-ヿ㐀-鿿]/, line);
     for (const word of I.WHOLE_WORDS) if (line.includes(word)) {
@@ -134,7 +154,6 @@ test('本から足した文は、書名とページを出典に持ち、決ま�
     }
   }
   for (const line of en) {
-    assert.match(line, CITE_EN, line);
     assert.doesNotMatch(line, /\bsafe/i, line);
   }
   for (const word of ['関忠志', 'ロープむすび', '茶入れ', '宗匠', '口伝', 'ひと結び', 'とめ結び', 'ねじり結び', 'はな結び',

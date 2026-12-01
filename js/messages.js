@@ -36,6 +36,8 @@
       'Everything is calculated in this page; nothing is sent anywhere.'],
     githubLink: ['GitHub（ipusiron/ropework-crossing-trainer）', 'GitHub (ipusiron/ropework-crossing-trainer)'],
     knotLabel: ['結び', 'Knot'],
+    compareChoiceNote: ['ハンドカフノットには見比べる形がないので、このタブでは選べません。',
+      'The handcuff knot has no forms to compare, so it cannot be chosen in this tab.'],
     knotBowline: ['もやい結び', 'Bowline'],
     aboutKnot: ['この結びについて', 'About this knot'],
     aboutFeatures: ['特徴', 'Features'],
@@ -59,7 +61,7 @@
         items: ['船をもやうために、へさき（bow）のロープ（line）を杭などに結ぶための結び',
           '輪がしまってこないので、潮のみちひきのある場所でも使える',
           '使いみちが多く、結ぶ順や変形・応用の形も多いので、「ロープむすびの王さま」といわれる',
-          'かなめになっているのは、2本のロープをつなぐ結び（ベンド）の1つと同じ形の所'] }
+          'かなめになっているのは、交点1〜7が集まった結び目の部分で、2本のロープをつなぐ結び（ベンド）の1つと同じ形'] }
     ], [
       'Makes a loop at the end of a rope that does not tighten when pulled',
       'The loop keeps its size under load',
@@ -75,7 +77,7 @@
         items: ['A knot for tying the line at a boat’s bow to a post or the like, to moor the boat',
           'Its loop does not draw tight, so it can be used where the tide rises and falls',
           'It has many uses, and many tying orders, variations and applied forms, so it is said to be the “king of rope knots”',
-          'Its key part has the same shape as one of the knots that join two ropes (bends)'] }
+          'Its key part, the knotted part where crossings 1 to 7 gather, has the same shape as one of the knots that join two ropes (bends)'] }
     ]],
     bowlineCautions: [[
       '力がかかっていないときや、力が繰り返しかかるときに、ゆるむことがある',
@@ -105,7 +107,8 @@
     shapeThief: ['泥棒結び', 'Thief knot'],
     reefReady: ['準備（手順は全部で3つ）', 'Preparation (3\u00a0steps follow)'],
     reefStepNumber: ['手順{n}／3', 'Step {n} of 3'],
-    reefGuideInitial: ['初めは、本結びのできあがりの形を表示しています。', 'The completed open square knot is shown first.'],
+    reefGuideInitial: ['初めは、締める前の本結び（手順2）を表示しています。',
+      'The square knot is shown first in its open form before tightening (step 2).'],
     reefGroupA: ['端A（元から先へ）', 'End A (from the standing part to the tip)'],
     reefGroupB: ['端B（元から先へ）', 'End B (from the standing part to the tip)'],
     reefRead1: ['端Aと端Bを、それぞれ元（画面の下側）から先まで、指でたどったつもりで読みます。',
@@ -186,8 +189,8 @@
     knotHandcuff: ['ハンドカフノット', 'Handcuff knot'],
     handcuffReady: ['準備（手順は全部で6つ）', 'Preparation (6\u00a0steps follow)'],
     handcuffStepNumber: ['手順{n}／6', 'Step {n} of 6'],
-    handcuffGuideInitial: ['初めは、2本の棒に通した、締める前のハンドカフノットを表示しています。',
-      'The open handcuff knot on its two posts is shown first.'],
+    handcuffGuideInitial: ['初めは、2本の棒に通した、締める前のハンドカフノット（手順5）を表示しています。',
+      'The handcuff knot is shown first on its two posts, in its open form before tightening (step 5).'],
     handcuffGroupLeft: ['左の端から真ん中まで', 'From the left end to the middle'],
     handcuffGroupRight: ['真ん中から右の端まで', 'From the middle to the right end'],
     handcuffRead1: ['ロープを、左の端（画面の左下）から右の端まで、指でたどったつもりで読みます。',
@@ -217,20 +220,20 @@
     handcuffFeatures: [[
       'ロープの途中に同じ形の輪を2つ作って重ね、互いに通して引き出す結び',
       '英語名はhandcuff knotで、訳すと「手錠結び」',
-      '名前は手錠だが、錠のない、輪が締まる結び',
+      '名前は手錠だが、錠（締めた輪がゆるまないように止めておく仕組み）のない、輪が締まる結び',
       'もやい結びの輪は引いても大きさが変わらないが、この結びの2つの輪は、端を引くと締まる',
       '締める前は、すべりやすく、輪の大きさを変えやすい（英語版Wikipedia）',
       '錠の働き（locking action）はほとんどない（英語版Wikipedia、Animated Knots、Knots 3D）'
     ], [
       'Two identical loops are made in the middle of a rope, overlapped, and each pulled through the other',
       'Known in English as the handcuff knot',
-      'Despite the name, it has no lock, and its loops tighten when the ends are pulled',
+      'Despite the name, it has no lock (nothing holds the tightened loops so they cannot loosen), and its loops tighten when the ends are pulled',
       'A bowline’s loop keeps its size when pulled, but the two loops of this knot tighten when the ends are pulled',
       'Before it is drawn up, it is slippery and easy to adjust (English Wikipedia)',
       'It has little or no locking action (English Wikipedia, Animated Knots, Knots 3D)'
     ]],
-    handcuffFeaturesNote: [['結びの事典『The Ashley Book of Knots』（ABoK）では#1140で、Animated Knotsは#1134と書いています。'],
-      ['In The Ashley Book of Knots (ABoK) it is #1140; Animated Knots gives #1134.']],
+    handcuffFeaturesNote: [['結びの事典『The Ashley Book of Knots』（ABoK）が結びに付けた通し番号では#1140で、Animated Knotsは、この番号を#1134と書いています。'],
+      ['The Ashley Book of Knots (ABoK) numbers its knots in one series; there it is #1140, and Animated Knots gives the number as #1134.']],
     handcuffCautions: [[
       '錠がないので、端をゆるめれば外れ、拘束の道具には適さない',
       'Knots 3Dは、けがのおそれがあるので、慎重に使うよう書いている',
@@ -257,7 +260,8 @@
     disabledSpreadTight: ['締め終えた形では重なりを離せません。', 'Overlaps cannot be separated in the tightened form.'],
     disabledSpreadFinal: ['最後の手順では、重なりを離せません。', 'Overlaps cannot be separated in the final step.'],
     disabledRotation: ['この端末では、正面と裏の図だけを表示します。', 'This device can show only front and back views.'],
-    disabledTilt: ['これ以上は傾けられません。', 'The diagram cannot tilt any farther.'],
+    disabledTiltAbove: ['斜め上から見下ろす角度は、60度までです。', 'The view from above stops at 60 degrees.'],
+    disabledTiltBelow: ['斜め下から見上げる角度は、60度までです。', 'The view from below stops at 60 degrees.'],
     disabledFirstStep: ['準備の状態なので、これより前の手順はありません。', 'This is the preparation; there is no earlier step.'],
     disabledLastStep: ['最後の手順です。', 'This is the final step.'],
     stepActionHint: ['ボタンで手順を進めたり、戻したりできます。', 'Use the buttons to move between steps.'],
@@ -278,23 +282,37 @@
       'So the numbers may not follow the order in which the crossings form when you tie that form.',
       'For that order, see the “Tying order” line under the diagram.'
     ]],
-    compareAlias: [['カウボーイ・ボーラインは、オランダ・ボウライン（英語 Dutch bowline、ABoK #1034½）とも呼ばれます。',
+    compareAlias: [['カウボーイ・ボーラインは、オランダ・ボウライン（英語 Dutch bowline）とも呼ばれ、結びの事典『The Ashley Book of Knots』（ABoK）が結びに付けた通し番号では#1034½です。',
       '関忠志『ロープむすび』は、もやい結びによく似た結びとして、カウボーイが馬を横木につなぐときのCowboy’s Bowlineを挙げています（P28）。'],
-      ['The cowboy bowline is also called the Dutch bowline (ABoK #1034½).',
+      ['The cowboy bowline is also called the Dutch bowline; The Ashley Book of Knots (ABoK), which numbers its knots in one series, gives it #1034½.',
         'A Japanese book, Rope Knots by Tadashi Seki (1974), p.28, gives the cowboy’s bowline as a close look-alike of the bowline,'
           + ' used by cowboys to tie a horse to a rail.']],
+    // What differs from the standard bowline, first under the buttons.
+    compareCowboyDiff: [['違いは、余りが大きなループの外側に出ていることです。',
+      'どの交点も上下は同じで、結ぶときに交点ができる順が違います。'],
+    ['The difference is that the tail runs outside the main loop.',
+      'Every crossing has the same over and under; what differs is the order in which the crossings form when you tie it.']],
+    compareReversedDiff: [['違いは、小さなループのひねり方が逆で、交点1の上下が逆になっていることです。',
+      '図の上でたどったかぎりでは、この形は、大きなループに力をかけると開くと考えられます。',
+      '実物のひもでは確かめていません。'],
+    ['The difference is that the small loop is twisted the other way, so crossing 1 has over and under reversed.',
+      'As far as the diagrams show, the main loop of this form appears to open under load.',
+      'This has not been checked with a real rope.']],
     compareOrder: ['結ぶ順：{order}', 'Tying order: {order}'],
     compareOrderSame: ['結ぶ順：番号どおり', 'Tying order: the same as the numbers'],
     first: ['最初へ', 'Start'],
-    previous: ['前へ', 'Back'],
+    previous: ['前へ', 'Previous'],
     next: ['次へ', 'Next'],
     play: ['続けて再生', 'Play through'],
     stop: ['止める', 'Stop'],
-    guideInitial: ['初めは、もやい結びのできあがりの形を表示しています。', 'The completed open bowline is shown first.'],
+    guideInitial: ['初めは、締める前のもやい結び（手順4）を表示しています。',
+      'The bowline is shown first in its open form before tightening (step 4).'],
     guideStart: ['「最初へ」を押すと、結ぶ前の形から1手ずつ進められます。', 'Press “Start” to follow each step from the beginning.'],
     ready: ['準備（手順は全部で5つ）', 'Preparation (5\u00a0steps follow)'],
     stepNumber: ['手順{n}／5', 'Step {n} of 5'],
     stepDone: ['「最初へ」で、もう一度はじめから見られます。', 'Press “Start” to begin again.'],
+    stepBodyLink: ['↓ この手順の説明を読む', '↓ Read about this step'],
+    stepBodyBack: ['↑ 手順の番号へ戻る', '↑ Return to the step number'],
     motionNotice: ['端末の「動きを減らす」設定に合わせて、動きを付けずに1手ずつ切り替えています。',
       'Following your reduced-motion setting, each step changes without animation.'],
     sequenceTitle: ['ロープをたどった順の上下', 'Over and under along the rope'],
@@ -310,6 +328,9 @@
     tileUnder: ['交点{n}、下をくぐる', 'Crossing {n}, passes under'],
     crossingOver: ['交点{n}：{subject}が、{object}の上を通る', 'Crossing {n}: {subject} passes over {object}'],
     crossingUnder: ['交点{n}：{subject}が、{object}の下をくぐる', 'Crossing {n}: {subject} passes under {object}'],
+    // Neighboring crossings with the same words share one line ("crossings 3 and 4").
+    crossingsOver: ['交点{list}：{subject}が、{object}の上を通る', 'Crossings {list}: {subject} passes over {object}'],
+    crossingsUnder: ['交点{list}：{subject}が、{object}の下をくぐる', 'Crossings {list}: {subject} passes under {object}'],
     crossingSubject1: ['大きなループへ続く側', 'the side leading to the main loop'],
     crossingSubject2: ['動端', 'working end'],
     crossingSubject3: ['動端', 'working end'],
@@ -330,6 +351,7 @@
     sequenceRead2: ['交点に出会うたびに、上を通るか下をくぐるかを、出会った順に並べています。',
       'The tiles list each over or under passage in the order you meet it.'],
     sequenceRead3: ['1つの交点は2回通るので、同じ番号の札が2枚あります。', 'You meet each crossing twice, so each number appears on two tiles.'],
+    tileLegend: ['「上」の札は地に薄い色を付け、「下」の札は無地にしています。', '“Over” tiles have a tinted background, and “Under” tiles are plain.'],
     sequenceRead4: ['〈大きなループ〉は、交点のない大きなループを回っている所です。',
       '“Main loop” marks the stretch around the loop, where there are no crossings.'],
     safety1: ['このページは、結びの形を学ぶためのものです。', 'This page is for learning knot shapes.'],
@@ -355,7 +377,7 @@
     viewFrontHint: ['同じ側から', 'Same side'],
     viewBackHint: ['向かい合って', 'Facing you'],
     viewRightHint: ['横から', 'From the side'],
-    viewAboveHint: ['見下ろす', 'Looking down'],
+    viewAboveHint: ['斜め上から', 'At a slant'],
     viewFrontLabel: ['正面に戻す', 'Front view'],
     viewBackLabel: ['裏から見る', 'View from the back'],
     viewRightLabel: ['右から見る', 'View from the right'],
@@ -474,7 +496,7 @@
     reason4: ['「ねじれを戻す」と「重なった2本を引き離す」の2つの動かし方だけで、交点がすべてなくなりました。',
       'Only two moves, “undo a twist” and “pull apart two overlapping strands”, removed every crossing.'],
     reason5a: ['交点の上下から計算した数（行列式）が{det}でした。', 'The number worked out from the over and under at the crossings (the determinant) was {det}.'],
-    reason5b: ['この数が1でない形は、両端を持ったままどう動かしても、ほどけません。',
+    reason5b: ['この数が1でない形は、どう動かしても、両端を持ったままではほどけません。',
       'A shape for which this number is not 1 cannot be undone, however it is moved, while both ends are held.'],
     reason6a: ['交点を{n}個まで減らせて、行列式が1でした。', 'The crossings came down to {n}, and the determinant was 1.'],
     reason6Kept: ['交点は{n}個のままで、行列式が1でした。', 'The crossings stayed at {n}, and the determinant was 1.'],
@@ -488,20 +510,24 @@
     reasonTrefoil: ['この形は、三葉結び目（止め結びの形）です。', 'This shape is the trefoil knot (the shape of an overhand knot).'],
     reasonFigureEight: ['この形は、8の字結び目です。', 'This shape is the figure-eight knot.'],
     detailsTitle: ['くわしく', 'Details'],
-    detailsLead1: ['行列式は、交点の上下から決まる数です。', 'The determinant is a number fixed by the over and under at the crossings.'],
-    detailsLead2: ['くわしい説明は「座学」タブにあります。', 'The Reference tab explains it in more detail.'],
+    detailsLead1: ['行列式は、交点の上下から計算する数で、止め結びの形では3、ほどける形では1になります。',
+      'The determinant is a number worked out from the over and under at the crossings: 3 for the shape of an overhand knot, and 1 for a shape that comes undone.'],
+    detailsLead2: ['求め方は、「座学」タブのカード12に、小さな例で書いています。', 'Card 12 in the Reference tab shows how it is worked out, with a small example.'],
     // The items of the details list: "name: value", without a full stop.
     detailsSteps: ['消した交点の順：{list}', 'Crossings removed, in order: {list}'],
     detailsMoveTwist: ['交点{a}', 'crossing {a}'],
     detailsMovePull: ['交点{a}と{b}', 'crossings {a} and {b}'],
     detailsNone: ['消した交点の順：なし', 'Crossings removed, in order: none'],
+    detailsStepsMeaning: ['「ねじれを戻す」と「重なった2本を引き離す」の2つの動かし方で消せた交点を、消した順に並べたもの',
+      'The crossings removed by the two moves, “undo a twist” and “pull apart two overlapping strands”, in the order they were removed'],
     detailsRemaining: ['残った交点の数：{n}個', 'Crossings left: {n}'],
     detailsDeterminant: ['行列式：{det}', 'Determinant: {det}'],
     detailsTricolorYes: ['三色彩色：できる', 'Three-coloring: possible'],
     detailsTricolorNo: ['三色彩色：できない', 'Three-coloring: not possible'],
     detailsTricolorRule: ['行列式が3の倍数のときだけできる', 'Possible only when the determinant is a multiple of\u00a03'],
-    detailsTricolorMeaning: ['三色彩色は、線を3色で決まりに従って塗り分けること',
-      'Three-coloring means coloring the line in three colors by the rule'],
+    detailsTricolorMeaning: ['三色彩色は、交点で区切った線の各部分を、どの交点でも集まる3つの部分が全部同じ色か全部違う色になるように、2色以上を使って塗り分けること',
+      'Three-coloring means coloring each piece of the line between crossings, using at least two of three colors,'
+        + ' so that at every crossing the three pieces that meet are all the same color or all different'],
     detailsNameTrefoil: ['名前：三葉結び目（止め結びの形）', 'Name: the trefoil knot (the shape of an overhand knot)'],
     detailsNameFigureEight: ['名前：8の字結び目', 'Name: the figure-eight knot'],
     detailsEnclosed: ['端が線で囲まれた所の中にあるあいだは、行列式・三色彩色・名前を出しません。',
@@ -571,7 +597,7 @@
     statusTight: [['締め終えた形です。', 'ロープが重なるので、交点を1つずつは読めません。',
       '「前へ」で開いた形に戻ると、交点を1つずつ確かめられます。', '形を見るための図です。', '実物の締まり具合や強さは表しません。'],
     ['This is the tightened knot.', 'The ropes overlap, so the crossings cannot be read one by one.',
-      'Press “Back” to return to the open form and check each crossing.',
+      'Press “Previous” to return to the open form and check each crossing.',
       'This diagram shows the form only.', 'It does not show how tight or strong a real knot is.']],
     statusSpread: [['重なりの間隔を広げた、説明のための形です。', '実物の結びは、ロープどうしが触れています。'],
       ['The overlaps are spread apart for explanation.', 'In a real knot, the ropes touch each other.']],
@@ -661,17 +687,19 @@
     ]],
     reefLookThief: [[
       '6つの交点の上下は、この図では本結びとすべて同じです。',
-      '違うのは、端Aのどちらの先が余りか、という所です。',
+      '違うのは、端Aの余りと元が入れ替わっている所です。',
+      '本結びでは、端Aの元は画面の下側へ伸び、余りは画面の右上に出ます。',
+      'この図では、端Aの元が画面の右上へ出て、余りが画面の右下に出ています。',
       'そのため、2つの余りが結び目の対角に出ます。',
-      'この図では、端Aの元が画面の右上へ出ています。',
       '交点ごとの上下だけでは、本結びと見分けられません。',
       '端Aを元からたどると、交点を通る順が本結びと逆になります。',
       '英語版Wikipediaによると、本結びよりさらにほどけやすい、とされます。'
     ], [
       'In this diagram, all six\u00a0crossings have the same over and under as in the square knot.',
-      'The difference is which of the two tips of end A is the tail.',
+      'The difference is that the tail and the standing part of end A have changed places.',
+      'In the square knot, the standing part of end A runs down the screen, and its tail comes out at the top right.',
+      'In this diagram, the standing part of end A leaves the top right of the screen, and its tail comes out at the bottom right.',
       'So the two tails come out at opposite corners of the knot.',
-      'In this diagram, the standing part of end A leaves the top right of the screen.',
       'The over and under at each crossing cannot tell it from the square knot.',
       'Following end A from its standing part, you meet the crossings in the reverse order of the square knot.',
       'According to the English Wikipedia, it comes undone even more easily than the square knot.'
@@ -805,34 +833,39 @@
     handcuffStep5Body: [[
       '左の輪に左の棒を、右の輪に右の棒を通します。',
       '図は棒を真上から見ているので、棒は丸く見えます。',
-      '2つの輪は、まだゆるいままです。'
+      '2つの輪は、まだゆるいままです。',
+      '手順の上の注意にある「錠」は、締めた輪がゆるまないように止めておく仕組みのことです。'
     ], [
       'Put the left post through the left loop and the right post through the right loop.',
       'The diagram looks straight down on the posts, so they appear as circles.',
-      'The two loops are still loose.'
+      'The two loops are still loose.',
+      'The “lock” in the caution above the steps means something that holds the tightened loops so they cannot loosen.'
     ]],
     handcuffStep6Body: [[
       'ロープの両端を、下側へいっしょに引きます。',
       '2つの輪が小さくなり、棒に触れたところで止めます。',
       '締めても、交点の重なり方は変わりません。',
-      'この結びには錠がないので、端をゆるめて輪を広げれば、棒から外れます。'
+      'この結びには、締めた輪がゆるまないように止めておく仕組み（錠）がないので、端をゆるめて輪を広げれば、棒から外れます。'
     ], [
       'Pull both ends down together.',
       'Stop when the two loops have become small and touch the posts.',
       'The crossing order stays the same as the knot tightens.',
-      'This knot has no lock, so loosening the ends and widening the loops takes it off the posts.'
+      'This knot has nothing that holds the tightened loops (no lock), so loosening the ends and widening the loops takes it off the posts.'
     ]],
     helpBody: [[
       '無地のロープが「固定端」です。', '結ぶあいだ動かさない長い側で、最後にここを引きます。',
       'しま模様で、先が矢じりの形のロープが「動端」です。', '結ぶときは、この端を動かします。',
+      '図では、動端から大きなループの途中までのロープに、しま模様を付けています。', '結ぶときに手で持って動かすのは、その先のほうです。',
       '札は、固定端の先から動端の先まで、ロープをたどった順に並んでいます。',
+      '本結びの札は端Aと端Bをそれぞれ元から先へ、ハンドカフノットの札は左の端から右の端へ、たどった順に並んでいます。',
+      '「上」の札は地に薄い色を付け、「下」の札は無地にしています。',
       'ループに通す動きは、「裏から表へ」「表から裏へ」と書いています。', '表は見ている人に近い側、裏は遠い側です。',
       '「内側」「外側」は、大きなループの内側と外側のことです。', '図は、結びを片側から見た1つの置き方です。',
       '同じ結びを裏から見ると、左右が入れ替わり、すべての交点の上下が逆に見えます。',
       '教える人と向かい合って結ぶと、裏から見た図と同じ見え方になります。',
       '左右を逆にして結んだ形（鏡写し）も、同じもやい結びです。',
-      '関忠志『ロープむすび』は、端を左右どちらの手に持って始めるかと、その端の最初の交差を上にするか下にするかで、結びの形が決まる、と書いています（P7）。',
-      '同じ本の結びの多くは、ロープの端を右手に持って始めています（P7）。',
+      '関忠志『ロープむすび』は、端を左右どちらの手に持って始めるかと、その端の最初の交差を上にするか下にするかで、結びの形が決まる、と書いています。',
+      '同じ本の結びの多くは、ロープの端を右手に持って始めています。',
       'そのため、見本の図と比べて、表裏になったり、左右が反対にできあがったりすることもある、としています（P7）。',
       'このツールのもやい結びの図は、多くの資料の図と、左右をそろえて描いています。',
       '自分で結んだ形が図と表裏になっていたら、「見る側」の「裏」を押して、裏から見た図と比べてください。',
@@ -844,15 +877,20 @@
     ], [
       'The plain rope is the standing part.', 'It is the long side kept still while tying and pulled at the end.',
       'The striped rope with an arrow-shaped tip is the working end.', 'Move that end while tying.',
+      'In the diagram, the stripes run from the working end back to partway round the main loop.',
+      'The part you hold and move while tying is near the tip.',
       'The tiles follow the rope from the standing part to the working end.',
+      'For the square knot, the tiles follow end A and then end B from the standing part to the tip;'
+        + ' for the handcuff knot, they follow the rope from the left end to the right end.',
+      '“Over” tiles have a tinted background, and “Under” tiles are plain.',
       'Passing through a loop is described from the farther side to the nearer side, or the reverse.',
       '“Inside” and “outside” refer to the main loop.', 'Each diagram shows one arrangement seen from one side.',
       'From the back, left and right swap and every over-and-under crossing looks reversed.',
       'Facing someone who is teaching you gives the same view as looking from the back.',
       'A bowline tied as a mirror image is still a bowline.',
-      'A Japanese book, Rope Knots by Tadashi Seki (1974), p.7, says that the shape of a knot is set by which hand holds the end'
+      'A Japanese book, Rope Knots by Tadashi Seki (1974), says that the shape of a knot is set by which hand holds the end'
         + ' at the start, and by whether the end’s first crossing goes over (overhand) or under (underhand).',
-      'Most knots in that book start with the end of the rope held in the right hand (p.7).',
+      'Most knots in that book start with the end of the rope held in the right hand.',
       'So a knot may come out turned over, or with left and right reversed, compared with the model diagram (p.7).',
       'The bowline diagrams in this tool are drawn with left and right the same way round as in most sources.',
       'If a knot you tied looks turned over compared with the diagram, press “Back” under “View” and compare it with the view from the back.',
@@ -926,6 +964,7 @@
       '教える人と向かい合うと、この見え方になります。', '「正面」で初めの見え方に戻ります。',
       '番号は、回しても同じ交点を指します。', '札の「上」「下」は、正面から見たときの上下です。',
       '札や「交点を選ぶ」の番号を押すと、その交点が目立ちます。',
+      '図の中の番号は押せないので、交点は札か「交点を選ぶ」の番号で選びます。',
       '「この交点を横から見る」を押すと、選んだ交点の重なりを横から確かめられます。',
       '「重なりを離す」は、ロープが重なって見える角度で間隔を広げる補助です。',
       '説明のための形で、実物の結びではロープどうしが触れています。',
@@ -944,6 +983,7 @@
       'This is the view when facing someone who is teaching you.', 'Press “Front” to return to the initial view.',
       'Each number stays with the same crossing as you rotate.', '“Over” and “Under” on the tiles describe the front view.',
       'Press a tile or a number under “Pick a crossing” to highlight that crossing.',
+      'The numbers inside the diagram cannot be pressed; choose a crossing with a tile or a number under “Pick a crossing”.',
       'Press “Side view of this crossing” to inspect the selected overlap from the side.',
       '“Separate overlaps” spreads the ropes apart at angles where they look stacked.',
       'This is an explanatory view; in a real knot, the ropes touch.',
@@ -957,15 +997,19 @@
       'Rotation is a visual aid.', 'With a screen reader, use the step text and crossing sequence to check the crossings.'
     ]],
     helpStepsBody: [[
-      '初めは、締める前のもやい結びを表示しています。', '「最初へ」で、結ぶ前の形に戻ります。',
+      '初めは、締める前の形（もやい結びは手順4、本結びは手順2、ハンドカフノットは手順5）を表示しています。',
+      '「最初へ」で、結ぶ前の形に戻ります。',
       '「次へ」で1手ずつ進み、「前へ」で戻ります。',
+      'ロープが動いている途中で「次へ」を押すと、その手順の動きを飛ばして、次の手順へ進みます。',
       '「続けて再生」で最後の手順まで進み、「止める」でその場で止まります。',
       '交点の番号と上下の列を、手順の文と見比べてください。',
       'タブの下の「結び」で、もやい結び・本結び・ハンドカフノットを切り替えます。', '選んだ結びは、「見比べる」タブにも使われます。',
       'ハンドカフノットを選んでいるあいだは、手順の上に注意の文がいつも出ます。'
     ], [
-      'The open bowline is shown first, before tightening.', 'Press “Start” to return to the untied form.',
-      'Press “Next” to advance one step or “Back” to go back.',
+      'Each knot is shown first in its open form before tightening (the bowline at step 4, the square knot at step 2, and the handcuff knot at step 5).',
+      'Press “Start” to return to the untied form.',
+      'Press “Next” to advance one step or “Previous” to go back.',
+      'Pressing “Next” while the rope is still moving finishes that step at once and goes on to the next one.',
       '“Play through” runs to the last step; “Stop” pauses at the current position.',
       'Compare the crossing numbers and sequence with the step text.',
       'Use “Knot” under the tabs to choose the bowline, the square knot, or the handcuff knot.', 'The knot you choose is also used in the Compare tab.',
@@ -973,7 +1017,8 @@
     ]],
     helpCompareBody: [[
       '「比べる相手」で、標準のもやい結びと比べる形を選びます。',
-      '狭い画面では、図の上のボタンで標準と別の形を切り替えます。',
+      '画面の幅が360px未満のときは、図の上のボタンで標準と別の形を切り替えます。',
+      '幅が360px以上600px未満のときは2つの図を縦に、600px以上のときは横に並べます。',
       '「交点を選ぶ」の番号を押すと、2つの図の同じ交点に印が付きます。',
       '正面では、上下が違う交点にも印が付きます。', '交点を選び、横からも重なりを確かめてください。',
       '別の形の図には、標準のもやい結びと同じ場所の交点に、同じ番号を付けています。',
@@ -985,7 +1030,8 @@
       'ハンドカフノットには見比べる形がないので、「見比べる」タブでは選べません。'
     ], [
       'Use “Compare with” to choose a form to compare with the standard bowline.',
-      'On a narrow screen, use the buttons above the diagram to switch between the standard and other form.',
+      'On a screen narrower than 360px, use the buttons above the diagram to switch between the standard and other form.',
+      'From 360px up to 600px, the two diagrams are stacked; from 600px, they sit side by side.',
       'Press a number under “Pick a crossing” to mark the same crossing in both diagrams.',
       'The front view also marks crossings whose over-and-under order differs.',
       'Select a crossing and inspect its overlap from the side as well.',
@@ -1022,11 +1068,13 @@
     helpReferenceBody: [[
       'ジャンルの見出しを押すと、中のカードの一覧が開きます。', 'カードの見出しを押すと、そのカードが開きます。',
       '「すべて開く」で、全部のカードをまとめて読めます。',
-      'カードの番号は、READMEと対応する通し番号なので、飛び番になっています。',
+      'カードの番号は、GitHubのページ（README）にあるカードの一覧と同じ番号です。',
+      'カードはジャンルごとに並べているので、番号は1から順にはならず、使っていない番号もあります。',
       '数学的な結び目の考え方は、「結び目理論とフリーハンドの判定」のカード11で読めます。'
     ], [
       'Press a section heading to show its cards.', 'Press a card heading to open that card.',
-      '“Open all” opens every card together.', 'Card numbers match the README, so there are gaps in the numbering.',
+      '“Open all” opens every card together.', 'Card numbers are the same as in the card list on the GitHub page (README).',
+      'Cards are grouped by section, so the numbers are not in order from 1, and some numbers are not used.',
       'For the mathematical view of knots, read card 11 under “Knot theory and the Freehand check”.'
     ]]
   });
@@ -1111,8 +1159,8 @@
     ref8Line: ['余りが大きなループの外側に出る、よく似た別の結びです。',
       'A look-alike form in which the tail runs outside the main loop.'],
     ref9Title: ['小さなループを逆にひねると', 'What happens if the small loop is twisted the other way'],
-    ref9Line: ['3つの選び方の8通りのうち、大きなループがそのまま残る形を表にしました。',
-      'Among eight combinations of three choices, this table shows the ones that leave the main loop intact.'],
+    ref9Line: ['手順の3か所の選び方を変えた8通りのうち、大きなループが残る形を表にしました。',
+      'Of the eight ways to make three choices in the steps, the table shows the ones that leave the main loop intact.'],
     ref10Title: ['安全について', 'About safety'],
     ref10Line: ['このツールでできることと、できないことです。', 'What this tool can and cannot do.'],
     ref12Title: ['フリーハンドの判定のしくみと限界', 'How the Freehand check works, and where it stops'],
@@ -1257,6 +1305,7 @@
         'このツールの図での場所は、「図の読み方と呼び名」のカード5で示します。',
         '図のラベルと線をたどると、その呼び名が指す場所を確かめられます。'] },
       { type: 'term', term: '★動端（working end）', sentences: ['結ぶときに動かす側の、ロープの先です。',
+        'このツールの図では、動端から大きなループの途中までのロープに、しま模様を付けています。',
         '「端」と書く資料もあります。',
         '羽根田治『アウトドア・ロープワーク』は、結びを作るために使う一端を「手」と呼ぶ資料もある、と書いています（P54）。',
         '関忠志『ロープむすび』は、使っている方の先端を端（はし）と呼び、英語ではend、正しくはrunning endだとしています（P7）。',
@@ -1278,6 +1327,7 @@
         'See card 5 under “Reading the diagrams” for where each term sits in the diagram.',
         'Follow each label and its line to find the part it names.'] },
       { type: 'term', term: '★ Working end', sentences: ['The tip moved while tying.',
+        'In this tool’s diagrams, the stripes run from the working end back to partway round the main loop.',
         'Some Japanese sources call it “hashi”.',
         'Osamu Haneda, Outdoor Ropework (1990), p.54, notes that the end used for tying is also called “te” (hand) in some Japanese sources.',
         'A Japanese book, Rope Knots by Tadashi Seki (1974), p.7, calls the end in use “hashi”, and gives its English name as end, or more correctly running end.',
@@ -1299,10 +1349,12 @@
     ]],
     ref5Body: [[{ type: 'p', sentences: [
       '無地のロープが、固定端です。', 'しま模様で、先が矢じりの形のロープが、動端です。',
+      'しま模様は、動端から大きなループの途中まで付けていて、結ぶときに手で持って動かすのは、その先のほうです。',
       '結び終わったあと、結び目から出ている動端の残りが、余りです。',
       '固定端の途中に作る輪が小さなループ、できあがりの輪が大きなループです。'
     ] }], [{ type: 'p', sentences: [
       'The plain rope is the standing part.', 'The striped rope with an arrow-shaped tip is the working end.',
+      'The stripes run from the working end back to partway round the main loop; the part you hold and move while tying is near the tip.',
       'The end left beyond the finished knot is the tail.',
       'The small loop is first made in the standing part; the main loop is the finished loop.'
     ] }]],
@@ -1347,18 +1399,18 @@
     ] }]],
     ref20Body: [[
       { type: 'p', sentences: ['ひもの結びにも、開けたことがわかるようにする使い方があります。',
-        '関忠志『ロープむすび』によると、茶道でも、茶壺や茶入れの袋の口を締める結びに、独特のものがあります（P53）。',
-        '複雑な結びが考えられたのは、茶入れの中に異物をまぜられるのを防ぐためだといわれる、と同じ本は書いています（P53）。',
-        '結んだ人でなければ、ほどくことはできても、結び直しておくことはできないように、という配慮だといわれ、長いあいだ宗匠の口伝とされていました（P53）。',
+        '関忠志『ロープむすび』によると、茶道でも、茶壺や茶入れの袋の口を締める結びに、独特のものがあります。',
+        '複雑な結びが考えられたのは、茶入れの中に異物をまぜられるのを防ぐためだといわれる、と同じ本は書いています。',
+        '結んだ人でなければ、ほどくことはできても、結び直しておくことはできないように、という配慮だといわれ、長いあいだ宗匠の口伝とされていました。',
         'いまでは、しだいに簡略化されているそうです（P53）。'] },
       { type: 'p', sentences: ['結び直せないことで、ほどかれたことがわかるので、封と同じ「わかる」の守り方だと読むこともできます。'] }
     ], [
       { type: 'p', sentences: ['Knots in cords, too, have been used to reveal that something has been opened.',
-        'According to a Japanese book, Rope Knots by Tadashi Seki (1974), p.53,'
+        'According to a Japanese book, Rope Knots by Tadashi Seki (1974),'
           + ' the tea ceremony has its own knots for closing the bags of tea jars and tea caddies.',
-        'The book says these complex knots are said to have been devised to stop anything being mixed into the tea caddy (p.53).',
+        'The book says these complex knots are said to have been devised to stop anything being mixed into the tea caddy.',
         'The aim was said to be that only the person who tied the knot could tie it again, though anyone could untie it,'
-          + ' and for a long time the knots were passed on by word of mouth among tea masters (p.53).',
+          + ' and for a long time the knots were passed on by word of mouth among tea masters.',
         'Today, the book adds, these knots have gradually been simplified (p.53).'] },
       { type: 'p', sentences: ['Because a knot that cannot be retied shows that it has been untied,'
         + ' this can be read as the same “reveal” protection as a seal.'] }
@@ -1403,7 +1455,7 @@
       { type: 'term', term: 'ラッシング（lashing）', sentences: ['2つ以上の物を、ロープで巻いて動かないように留める方法です。'] },
       { type: 'term', term: 'スプライス（splice）', sentences: ['ロープの作りをほどき、ストランド（ロープを作っている細い束）を差し込んで、ロープをつないだり輪を作ったりする方法です。'] },
       { type: 'term', term: 'ホイッピング（whipping）', sentences: ['ロープの先がほつれないように、細いひもで巻いて留める方法です。'] },
-      { type: 'p', sentences: ['関忠志『ロープむすび』は、結びの総括的な呼び名をノット（knot）とし、2本のロープをつなぐことをベンド（bend）、ほかの物に結び付けることをヒッチ（hitch）、ほかの物をしばることをラッシング（lashing）と呼び分けています（P4）。',
+      { type: 'p', sentences: ['関忠志『ロープむすび』は、結びの総括的な呼び名をノット（knot）とし、2本のロープをつなぐことをベンド（bend）、ほかの物に結び付けることをヒッチ（hitch）、ほかの物をしばることをラッシング（lashing）と呼び分けています。',
         '同じ形でも、ほかの物に結び付けたときはひと結び（half hitch）、何にも結び付けないときはとめ結び（overhand knot）と呼ぶ、とも書いています（P4）。'] }
     ], [
       { type: 'p', sentences: ['Knots are grouped by what they do.',
@@ -1425,7 +1477,7 @@
         sentences: ['A method that opens up the rope’s structure and tucks strands back in to join two ropes or form a loop.',
           'Strands are the smaller bundles that make up a rope.'] },
       { type: 'term', term: 'Whipping', sentences: ['A method for binding the end of a rope with small line so that it does not fray.'] },
-      { type: 'p', sentences: ['A Japanese book, Rope Knots by Tadashi Seki (1974), p.4, uses knot as the general word, and calls joining two ropes a bend,'
+      { type: 'p', sentences: ['A Japanese book, Rope Knots by Tadashi Seki (1974), uses knot as the general word, and calls joining two ropes a bend,'
         + ' tying a rope to another object a hitch, and binding other objects a lashing.',
         'The same book also notes that one shape can take two names: tied to another object it is a half hitch,'
           + ' and tied to nothing it is an overhand knot (p.4).'] }
@@ -1438,12 +1490,12 @@
       { type: 'term', term: '締める（setting）', sentences: ['形を整えた結び目を、引いて締めることです。',
         '締め方がゆるいと、あとでゆるむことがあります。'] },
       { type: 'term', term: '引き解け（slipped）', sentences: ['最後に先を全部は引き抜かず、折り返したまま通しておく結び方です。',
-        '力がかかっていなければ、先を引くとほどけます。',
-        '羽根田治『アウトドア・ロープワーク』は、荷重がかかっているロープはボーラインで結べず、荷重がかかっているときは解けない、と書いています（P42）。'] },
+        '力がかかっていなければ、先を引くとほどけます。'] },
       { type: 'term', term: '形が崩れる（capsize）', sentences: ['結び目が、別の形に変わってしまうことです。'] },
       { type: 'term', term: 'ゆるむ・すべる・ほどける', sentences: ['締まりが弱くなるのがゆるむ、ロープが結び目の中を動くのがすべる、結びがなくなるのがほどけるです。'] },
       { type: 'term', term: '張力（テンション）', sentences: ['ロープを引っ張ったときに、ロープにかかる力です。',
-        '引く力がなくなると、ゆるむ結びがあります。'] },
+        '引く力がなくなると、ゆるむ結びがあります。',
+        '羽根田治『アウトドア・ロープワーク』は、荷重がかかっているロープはボーラインで結べず、荷重がかかっているときは解けない、と書いています（P42）。'] },
       { type: 'term', term: '撚り索（よりロープ）', sentences: ['ストランドをねじり合わせて作ったロープです。',
         'ねじる方向には、Z撚りとS撚りがあります。'] },
       { type: 'term', term: '編索（編みロープ）', sentences: ['糸やストランドを編み合わせて作ったロープです。'] },
@@ -1457,15 +1509,15 @@
       { type: 'term', term: 'Setting', sentences: ['Pulling a dressed knot tight.',
         'A loosely set knot can slip later.'] },
       { type: 'term', term: 'Slipped', sentences: ['A finish that leaves a loop so the rope is not fully pulled through.',
-        'When no load is on the rope, pulling the end unties the knot.',
-        'Osamu Haneda, Outdoor Ropework (1990), p.42, notes that a bowline cannot be tied on a loaded rope and will not release while loaded.'] },
+        'When no load is on the rope, pulling the end unties the knot.'] },
       { type: 'term', term: 'Capsize', sentences: ['A knot changing into a different shape.'] },
       { type: 'term', term: 'Loosen, slip, come untied',
         sentences: ['Loosen means the knot’s grip weakens.',
           'Slip means the rope moves through the knot and the end pulls through.',
           'Come untied means the knot is gone.'] },
       { type: 'term', term: 'Tension', sentences: ['The pulling force acting along a rope.',
-        'Some knots loosen when the pull is removed.'] },
+        'Some knots loosen when the pull is removed.',
+        'Osamu Haneda, Outdoor Ropework (1990), p.42, notes that a bowline cannot be tied on a loaded rope and will not release while loaded.'] },
       { type: 'term', term: 'Laid rope', sentences: ['Rope made by twisting strands together.',
         'The twist can be Z or S.'] },
       { type: 'term', term: 'Braided rope', sentences: ['Rope made by braiding yarns or strands.'] },
@@ -1522,14 +1574,14 @@
     ]],
     ref8Body: [[
       { type: 'p', sentences: ['カウボーイ・ボーラインは、もやい結びとよく似た別の結びです。',
-        'オランダ・ボウライン（英語 Dutch bowline、ABoK #1034½）とも呼ばれます。',
+        'オランダ・ボウライン（英語 Dutch bowline）とも呼ばれ、結びの事典ABoKが結びに付けた通し番号では#1034½です。',
         '違いは、余りが大きなループの外側に出ていることです。'] },
       { type: 'p', sentences: [
         '見比べるタブで並べて見ると、どの交点も上下は同じで、結ぶときに交点ができる順が違うことがわかります。',
         '下のボタンを押すと、同じ状態で「見比べる」タブへ移ります。'] }
     ], [
       { type: 'p', sentences: ['The cowboy bowline is a look-alike of the standard bowline.',
-        'It is also called the Dutch bowline (ABoK #1034½).',
+        'It is also called the Dutch bowline, and The Ashley Book of Knots (ABoK), which numbers its knots in one series, gives it #1034½.',
         'The difference is that the tail runs outside the main loop.'] },
       { type: 'p', sentences: [
         'Side by side in the Compare tab, every crossing has the same over and under, but the crossings form in a different order when you tie it.',
@@ -1537,7 +1589,7 @@
     ]],
     ref9Body: [[
       { type: 'p', sentences: ['もやい結びでは、3つの選び方があります。',
-        '小さなループのひねり方、動端の通し方、固定端の回り方の3つです。',
+        '小さなループのひねり方（手順1の交点1）、動端の通し方（手順2の交点2と3）、固定端の回り方（手順3と4の交点4と5）の3つです。',
         '2通りずつなので、合わせて8通りの形があります。'] },
       { type: 'p', sentences: ['図の上でたどったかぎりでは、大きなループがそのまま残るのは、小さなループを手順どおりにひねり、動端を手順どおりの側から入れたときと、両方を逆にしたときでした。',
         '固定端の回り方は2通りあるので、合わせて4通りです。',
@@ -1547,7 +1599,8 @@
         '下のボタンを押すと、小さなループを逆にひねった形と見比べるタブで並べて見られます。'] }
     ], [
       { type: 'p', sentences: ['A bowline involves three choices.',
-        'Which way to twist the small loop, which side to pass the working end through, and which way to go around the standing part.',
+        'Which way to twist the small loop (crossing 1 in step 1), which side to pass the working end through'
+          + ' (crossings 2 and 3 in step 2), and which way to go around the standing part (crossings 4 and 5 in steps 3 and 4).',
         'Two options each give eight combinations in all.'] },
       { type: 'p', sentences: ['As far as the diagrams show, the main loop stays open in two cases.',
         'One is twisting the small loop and passing the working end as in the steps.',
@@ -1592,9 +1645,9 @@
         '9交点以下の結び目の表には、行列式が1のものはありません。',
         '行列式1が初めて現れるのは10交点です。',
         'アレクサンダー多項式が1になる自明でない結び目は、11交点から初めて現れます。'] },
-      { type: 'p', sentences: ['2つの動かし方でほどけたときは、「1手ずつ見る」で、各手で消える交点と動く区間を、描いた線の上で順に確かめられます。',
-        '三色彩色ができるときは、理由のすぐ下の「三色で塗る」で、線を3色に塗り分けた形を見られます。',
-        '判定できないときは、「理由」に、何が起きたか、なぜ判定できないか、どうすればよいかを出します。'] },
+      { type: 'p', sentences: ['行列式は、交点ごとに1行、交点で区切った線の部分ごとに1列の表（行列）を作って計算する数です。',
+        '交点ごとに、上を通る部分に2、下で切れた2つの部分に−1を書き、表から行と列を1つずつ除いた残りの行列式を求めます。',
+        '止め結びの形（交点3つ）では、残る表が「2、−1」「−1、2」の2行になり、2×2−(−1)×(−1)＝3です。'] },
       { type: 'p', sentences: ['判定では、摩擦、短く残った端の抜け、大きなループがそのまま残るかどうかは見ていません。'] }
     ], [
       { type: 'p', sentences: ['The Freehand check goes through five tests from top to bottom.'] },
@@ -1607,10 +1660,11 @@
         'No knot in the table of knots with nine or fewer crossings has determinant 1.',
         'Determinant 1 first appears at ten\u00a0crossings.',
         'Non-trivial knots with Alexander polynomial 1 first appear at eleven\u00a0crossings.'] },
-      { type: 'p', sentences: ['When two moves undo the line, “Step by step” shows, move by move on the drawn line,'
-        + ' which crossings disappear and which stretches move.',
-        'When the line can be three-colored, “Paint in three colors”, right under the reason, shows it colored in three colors.',
-        'When the tool cannot decide, “Reason” says what happened, why that stops the check, and what to do.'] },
+      { type: 'p', sentences: ['The determinant is worked out from a table (a matrix) with one row for each crossing'
+        + ' and one column for each piece of the line between crossings.',
+        'For each crossing, write 2 for the piece passing over and −1 for each of the two pieces cut underneath;'
+          + ' then remove one row and one column, and work out the determinant of what is left.',
+        'For the shape of an overhand knot (three crossings), what is left is the rows “2, −1” and “−1, 2”, and 2×2 − (−1)×(−1) = 3.'] },
       { type: 'p', sentences: ['The check does not consider friction, short tails pulling out, or whether the main loop stays open.'] }
     ]],
     ref14Body: [[
@@ -1699,7 +1753,7 @@
       { type: 'term', term: 'マニラ麻', sentences: ['すべりにくい天然繊維で、土にかえるとされています。',
         'この表では、重い素材と書かれています。'] },
       { type: 'p', sentences: ['日ざしに強いとされる素材でも、紫外線で少しずつ傷みます。',
-        '直射日光を避けてしまうように書かれています。',
+        '直射日光を避けて保管するように書かれています。',
         '1つのメーカーの表なので、ほかの品にそのまま当てはまるとは限りません。',
         'クレモナ・テトロンは商品名です。'] }
     ], [
@@ -1726,7 +1780,7 @@
       { type: 'p', sentences: ['つやのある所、太さの変わった所、中の芯が見える所、けば立ちの目立つ所を探す。',
         '素手でゆっくりしごいて、太さ、手ざわり、硬さの変わる所を探す。',
         '少しでも疑いがあれば、使うのをやめる。'] },
-      { type: 'p', sentences: ['オーストラリアのニューサウスウェールズ州の手引きは、繊維のロープをきれいで乾いた状態に保ち、熱や薬品から離し、直射日光を避けてしまうよう書いています。'] },
+      { type: 'p', sentences: ['オーストラリアのニューサウスウェールズ州の手引きは、繊維のロープをきれいで乾いた状態に保ち、熱や薬品から離し、直射日光を避けて保管するよう書いています。'] },
       { type: 'p', sentences: ['3本の束をより合わせたロープには芯が無いので、芯が見えるという見方は当てはまりません。'] }
     ], [
       { type: 'p', sentences: ['Portland’s neighborhood emergency team manual describes care and inspection of a rescue rope as follows.'] },
@@ -1899,9 +1953,9 @@
         '封は、外されたらわかるようにするもので、それを決まった日に確かめる仕組みだと読むこともできます。'] },
       { type: 'p', sentences: ['日本弁護士連合会の報告書によると、明治5年の監獄則で本縄が廃止され、西洋の金属の手錠が使われるようになりました。',
         '米国では、1862年に、太さの違う手首や足首に合わせられる手かせの特許が出ています。',
-        '1879年には、止め金を道具で押し戻されないようにする錠の特許が、Towerらに出ています。',
+        '1879年には、Towerらが、止め金を道具で押し戻されないようにする錠の特許を取っています。',
         '1912年には、Carneyの手錠の特許が出ています。'] },
-      { type: 'p', sentences: ['米国司法省の研究所（NIJ）の規格（1982年）は、二重ロックを、それ以上閉じないようにする仕組みと定め、かかるかどうかを目で調べます。',
+      { type: 'p', sentences: ['米国司法省の研究所（NIJ）の規格（1982年）は、二重ロックを、それ以上閉じないようにする仕組みと定め、かかっているかを目で確かめる試験を決めています。',
         '逃がさないことと、締めすぎないことを、同じ錠の部品で扱っていると読むこともできます。',
         '英語版Wikipediaによると、米国・英国・中南米のふつうの手錠の多くは同じ形の鍵で開き、護送で受け渡しやすくしています。',
         'そのかわり、鍵をだれが持っているかの管理が、錠の強さと同じくらい大事になると考えられます。'] },
@@ -1920,7 +1974,7 @@
         'In 1879, Tower and a co-inventor received a patent for a handcuff lock whose catch cannot be forced back with an instrument.',
         'In 1912, a handcuff patent was issued to Carney.'] },
       { type: 'p', sentences: ['A 1982 standard from the US National Institute of Justice (NIJ) defines a double lock as a mechanism'
-        + ' that stops the cuff from closing any further, and checks by eye whether it engages.',
+        + ' that stops the cuff from closing any further, and sets a test that checks by eye whether it is engaged.',
         'This can be read as one set of lock parts handling both keeping a person held and not tightening too far.',
         'According to English Wikipedia, most standard handcuffs in the US, the UK and Latin America open with the same type of key,'
           + ' which makes it easier to hand prisoners over during transport.',
@@ -1978,6 +2032,29 @@
       n: number, subject: t(pass.subjectKey, {}, lang), object: t(pass.objectKey, {}, lang)
     }, lang);
   }
+  // The lines of one step. Crossings in a row whose lines would read the same in
+  // both languages share one line ("crossings 3 and 4"). `of` gives, for each
+  // item, the index of the line that names it.
+  function crossingLines(items, lang = 'ja') {
+    const groups = [], of = [];
+    const same = (a, b) => a.over === b.over && LANGS.every(code => t(a.pass.subjectKey, {}, code) === t(b.pass.subjectKey, {}, code)
+      && t(a.pass.objectKey, {}, code) === t(b.pass.objectKey, {}, code));
+    items.forEach(item => {
+      const last = groups.at(-1);
+      if (last && same(last.items[0], item) && last.items.at(-1).number === item.number - 1) last.items.push(item);
+      else groups.push({ items: [item] });
+      of.push(groups.length - 1);
+    });
+    const lines = groups.map(({ items: [first, ...rest] }) => {
+      if (!rest.length) return crossingLine(first.pass, first.number, first.over, lang);
+      const numbers = [first, ...rest].map(item => item.number);
+      const list = lang === 'en' ? `${numbers.slice(0, -1).join(', ')} and ${numbers.at(-1)}` : numbers.join('・');
+      return t(first.over ? 'crossingsOver' : 'crossingsUnder', {
+        list, subject: t(first.pass.subjectKey, {}, lang), object: t(first.pass.objectKey, {}, lang)
+      }, lang);
+    });
+    return { lines, of };
+  }
 
   function describeDisplay(state = {}, lang = 'ja') {
     const view = ['front', 'back', 'right', 'left', 'above', 'below', 'angled'].includes(state.view) ? state.view : 'front';
@@ -2002,5 +2079,6 @@
     return keys.flatMap(key => t(key, { n: state.picked }, lang));
   }
 
-  return Object.freeze({ ja: Object.freeze(ja), en: Object.freeze(en), LANGS, has, t, cards, genres, crossingLine, describeDisplay });
+  return Object.freeze({ ja: Object.freeze(ja), en: Object.freeze(en), LANGS, has, t, cards, genres, crossingLine, crossingLines,
+    describeDisplay });
 }));

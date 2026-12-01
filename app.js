@@ -11,8 +11,10 @@
   const KNOT_UI = {
     bowline: { name: 'knotBowline', standard: 'knotStandard', ready: 'ready', stepNumber: 'stepNumber',
       guide: 'guideInitial', shapes: ['cowboy', 'reversed-loop'], shapeKeys: { cowboy: 'shapeCowboy', 'reversed-loop': 'shapeReversed' },
-      compareAbout: () => ['compareAlias', 'compareNumbers'], order: true, hold: true, overs: [1, 3, 5, 6],
-      post: 'labelPost', statusPost: 'statusPost', reading: ['sequenceRead1', 'sequenceRead2', 'sequenceRead3', 'sequenceRead4'],
+      compareAbout: shape => shape === 'cowboy' ? ['compareCowboyDiff', 'compareAlias', 'compareNumbers']
+        : ['compareReversedDiff', 'compareNumbers'], order: true, hold: true, overs: [1, 3, 5, 6],
+      post: 'labelPost', statusPost: 'statusPost',
+      reading: ['sequenceRead1', 'sequenceRead2', 'sequenceRead3', 'sequenceRead4', 'tileLegend'],
       groups: [{ rope: 'main', key: 'standingGroup', size: 8, to: 22 },
         { rope: 'main', key: 'workingGroup', size: 6, from: 22, divider: 'mainLoopDivider' }],
       ranges: [[], [['main', 4, 14]], [['main', 22, 25]], [['main', 25, 29]], [['main', 29, 36]], []] },
@@ -20,14 +22,14 @@
       guide: 'reefGuideInitial', shapes: ['granny', 'thief'], shapeKeys: { granny: 'shapeGranny', thief: 'shapeThief' },
       compareAbout: shape => [shape === 'thief' ? 'reefLookThief' : 'reefLookGranny', 'reefCompareNumbers'],
       order: false, hold: false, overs: [1, 3, 4, 6], post: 'labelParcel', statusPost: 'statusParcel',
-      reading: ['reefRead1', 'sequenceRead2', 'reefRead3'],
+      reading: ['reefRead1', 'sequenceRead2', 'reefRead3', 'tileLegend'],
       groups: [{ rope: 'a', key: 'reefGroupA', size: 6 }, { rope: 'b', key: 'reefGroupB', size: 6 }],
       ranges: [[], [['a', 7.45, 13.6], ['b', 7.45, 13.6]], [['a', 13.6, 24], ['b', 13.6, 24]], []] },
     // Tied in the middle of one rope and put on two posts; nothing to compare it with.
     handcuff: { name: 'knotHandcuff', standard: 'knotHandcuff', ready: 'handcuffReady', stepNumber: 'handcuffStepNumber',
       guide: 'handcuffGuideInitial', shapes: [], shapeKeys: {}, compareAbout: () => [], order: false, hold: false,
       overs: [1, 2, 3, 4, 5, 6], post: 'labelPost', statusPost: 'statusPosts', postOn: true, caution: 'handcuffCaution',
-      reading: ['handcuffRead1', 'sequenceRead2', 'sequenceRead3'],
+      reading: ['handcuffRead1', 'sequenceRead2', 'sequenceRead3', 'tileLegend'],
       groups: [{ rope: 'main', key: 'handcuffGroupLeft', size: 8, to: 22 },
         { rope: 'main', key: 'handcuffGroupRight', size: 8, from: 22 }],
       ranges: [[], [['main', 3, 21]], [['main', 23, 41]], [['main', 4, 15], ['main', 30, 40]],
@@ -179,11 +181,21 @@
     turnAnimation = requestAnimationFrame(tick);
   }
   function clearPick(tab) { states[tab].picked = null; requestRender(); }
+  // A button under the figure changes the figure. When the figure has gone
+  // wholly off the screen, it is brought back just into view; a figure still
+  // partly in view stays where it is.
+  function reveal(node) {
+    const rect = node.getBoundingClientRect();
+    if (!rect.height || (rect.bottom > 0 && rect.top < innerHeight)) return;
+    node.scrollIntoView({ block: 'nearest', behavior: reduced.matches ? 'instant' : 'smooth' });
+  }
+  function revealStage(tab) { reveal(tab === 'steps' ? stepStage.host.parentElement : figures); }
   function pick(tab, n) {
     if (tight()) return;
     if (tab === 'steps') pause();
     states[tab].picked = states[tab].picked === n ? null : n;
     requestRender();
+    revealStage(tab);
   }
   function stage(parent, tab, shapeIndex) {
     const shell = el('div', 'stage-shell', parent);
@@ -296,7 +308,7 @@
       ['right', 90, 0, 'viewRightLabel', 'viewRightHint'], ['above', 0, 60, 'viewAboveLabel', 'viewAboveHint']
     ];
     const buttons = specs.map(([view, turn, tilt, key, hint]) => {
-      const node = button(presets, key, () => turnTo(tab, { turn, tilt }));
+      const node = button(presets, key, () => { turnTo(tab, { turn, tilt }); revealStage(tab); });
       bindings.delete(node);
       node.replaceChildren();
       node.className = 'preset';
@@ -314,6 +326,7 @@
         const state = states[tab];
         cancelAnimationFrame(turnAnimation);
         setAngles(tab, { turn: state.turn + turn, tilt: state.tilt + tilt });
+        revealStage(tab);
       });
       bindings.delete(node);
       node.replaceChildren();
@@ -322,7 +335,7 @@
       node.dataset.turn = key;
       return { node, key, tilt };
     });
-    const spread = button(turnRow, 'spread', () => { states[tab].spread = !states[tab].spread; requestRender(); });
+    const spread = button(turnRow, 'spread', () => { states[tab].spread = !states[tab].spread; requestRender(); revealStage(tab); });
     spread.className = 'spread-button';
     spread.dataset.action = 'spread';
     const turnReason = el('div', 'control-reason turn-reason', root);
@@ -339,6 +352,7 @@
         if (name === 'post') { post = !post; states[tab].notice = post ? 'post' : ''; }
         if (name === 'numbers') { numbers = !numbers; states[tab].notice = numbers ? '' : 'hidden'; }
         requestRender();
+        revealStage(tab);
       });
       bindings.delete(node);
       node.replaceChildren();
@@ -363,9 +377,10 @@
     const side = button(picked, 'sideView', () => {
       const crossing = frameAt(tab === 'steps' ? position : looseStep()).crossings.find(c => c.number === states[tab].picked);
       if (crossing) turnTo(tab, crossing.sideView, true);
+      revealStage(tab);
     });
     side.dataset.action = 'side';
-    button(picked, 'clearHighlight', () => clearPick(tab)).dataset.action = 'clear';
+    button(picked, 'clearHighlight', () => { clearPick(tab); revealStage(tab); }).dataset.action = 'clear';
     const group = { root, badge, buttons, arrows, spread, toggles, status, picked, side, turnReason, numberReason, statusText: '' };
     viewGroups[tab] = group;
     return group;
@@ -399,6 +414,8 @@
     words(el('h3', '', section), `about${name[0].toUpperCase()}${name.slice(1)}`);
     return { name, body: el('div', 'panel-prose', section) };
   });
+  // The note on safety that comes with the cautions closes the section, after the uses.
+  const aboutEnd = el('div', 'panel-prose about-end', aboutBody);
   const referenceLink = words(el('a', 'about-reference', aboutBody), 'aboutReference');
   referenceLink.href = '#panel-reference';
   referenceLink.addEventListener('click', event => {
@@ -420,7 +437,9 @@
   previous.id = 'step-previous';
   const next = button(tools, 'next', () => nextStep());
   next.id = 'step-next';
-  const play = button(tools, 'play', () => playing ? pause() : startPlaying());
+  // "Play through" turns into "Stop" only while playing through, not for the move of one "Next".
+  const playingThrough = () => playing && through;
+  const play = button(tools, 'play', () => playingThrough() ? pause() : startPlaying());
   play.id = 'step-play';
   actionIcon(first, 'first', 'first');
   actionIcon(previous, 'previous', 'previous');
@@ -432,12 +451,20 @@
   const guide = el('div', 'start-guide', stepsPanel), initialGuide = el('p', '', guide);
   guide.prepend(stepReason);
   words(initialGuide, ui().guide);
-  words(el('p', '', guide), 'guideStart');
+  // Shown with the first view only; at the last step, "Start" is named in the step text.
+  const startGuide = words(el('p', '', guide), 'guideStart');
   const stepLayout = el('div', 'step-layout', stepsPanel), info = el('div', 'step-info', stepLayout);
   info.setAttribute('aria-live', 'polite');
   info.setAttribute('aria-atomic', 'true');
   const infoContent = el('div', 'step-info-content', info);
-  const stepTitle = el('h2', '', infoContent), crossingCopy = el('div', 'crossing-copy', infoContent);
+  // The longer text of the step sits under the tiles; a link beside the step
+  // number goes there, and a link above that text comes back.
+  const stepHead = el('div', 'step-head', infoContent), stepTitle = el('h2', '', stepHead);
+  stepTitle.id = 'step-title';
+  stepTitle.tabIndex = -1;
+  const bodyLink = words(el('a', 'step-body-link', stepHead), 'stepBodyLink');
+  bodyLink.href = '#step-body';
+  const crossingCopy = el('div', 'crossing-copy', infoContent);
   // Hidden copies of every step's lines keep the room for the tallest one.
   let infoMeasures = [];
   function buildMeasures() {
@@ -445,7 +472,9 @@
     infoMeasures = knot.steps.map(() => {
       const block = el('div', 'step-info-measure', info);
       block.setAttribute('aria-hidden', 'true');
-      return { block, title: el('h2', '', block), copy: el('div', 'crossing-copy-measure', block) };
+      const head = el('div', 'step-head', block), title = el('h2', '', head);
+      words(el('span', 'step-body-link', head), 'stepBodyLink');
+      return { block, title, copy: el('div', 'crossing-copy-measure', block) };
     });
   }
   // Drops the bindings of nodes that are about to be removed.
@@ -494,8 +523,20 @@
     ui().reading.forEach(key => words(el('p', '', reading), key));
   }
   buildTiles();
-  const stepBody = el('div', 'step-body', stepLayout), safety = el('div', 'safety', stepLayout);
+  const stepBodyBox = el('div', 'step-body', stepLayout), safety = el('div', 'safety', stepLayout);
+  stepBodyBox.id = 'step-body';
+  const bodyBack = words(el('a', 'step-body-back', stepBodyBox), 'stepBodyBack');
+  bodyBack.href = '#step-title';
+  const stepBody = el('div', 'step-body-text', stepBodyBox);
   stepBody.setAttribute('aria-live', 'polite');
+  // Each link moves to the other place without a jump in reduced motion, and
+  // puts the keyboard focus there.
+  function jumpTo(target, focus) {
+    target.scrollIntoView({ block: 'start', behavior: reduced.matches ? 'instant' : 'smooth' });
+    focus.focus({ preventScroll: true });
+  }
+  bodyLink.addEventListener('click', event => { event.preventDefault(); jumpTo(stepBodyBox, bodyBack); });
+  bodyBack.addEventListener('click', event => { event.preventDefault(); jumpTo(info, stepTitle); });
   [1, 2, 3].forEach(n => words(el('p', '', safety), `safety${n}`));
   stepsPanel.append(about);
   const comparePanel = document.getElementById('panel-compare');
@@ -503,6 +544,9 @@
   const compareEmpty = el('div', 'compare-empty panel-prose', comparePanel);
   compareEmpty.id = 'compare-empty';
   const compareChoice = el('div', 'compare-choice', comparePanel);
+  // Right under the row of knots, why a knot cannot be chosen in Compare.
+  const choiceNote = words(el('p', 'knot-choice-note', compareChoice), 'compareChoiceNote');
+  choiceNote.id = 'knot-choice-note';
   words(el('p', 'small-label', compareChoice), 'compareChoice');
   const compareChoices = el('div', 'choices', compareChoice);
   let variantButtons = [];
@@ -568,6 +612,8 @@
     requestRender();
   }
   function startPlaying() {
+    // A move started by "Next" carries on into playing through.
+    if (playing && animation && !through) { through = true; requestRender(); return; }
     if (pristine || position >= lastStep()) position = 0;
     pristine = false;
     stopped = false;
@@ -579,11 +625,15 @@
     requestRender();
     playRequest = requestAnimationFrame(playTick);
   }
+  // Pressed while the rope is moving, "Next" finishes that move at once and
+  // goes on to the following step, so every press counts as one step.
   function nextStep() {
+    if (animation && performance.now() >= animation.began && position < animation.to) position = animation.to;
     pause();
     pristine = false;
     states.steps.picked = null;
     states.steps.spread = false;
+    if (position >= lastStep()) { changeStep(lastStep()); return; }
     const to = Math.min(lastStep(), Math.floor(position + 1e-8) + 1);
     if (reduced.matches) { changeStep(to); return; }
     stopped = false;
@@ -744,7 +794,8 @@
     words(group.badge, 'viewNow', { view: M.t(viewKey(view), {}, lang) });
     group.buttons.forEach(({ node, view: name, key, turn, tilt }) => {
       node.setAttribute('aria-label', M.t(key, {}, lang));
-      node.setAttribute('aria-pressed', String(state.turn === turn && state.tilt === tilt && !state.dragging));
+      // A button shows as chosen whenever the badge names its side ("Now: Right" after a side view).
+      node.setAttribute('aria-pressed', String(view === name && !state.dragging));
       disable(node, !available && !['front', 'back'].includes(name));
     });
     group.arrows.forEach(({ node, key, tilt }) => {
@@ -759,7 +810,8 @@
     else {
       if (ended) reasonKeys.push(looseEnd ? 'disabledSpreadFinal' : 'disabledSpreadTight');
       else if (['front', 'back'].includes(view)) reasonKeys.push('disabledSpreadFlat');
-      if (Math.abs(state.tilt) >= 60) reasonKeys.push('disabledTilt');
+      if (state.tilt >= 60) reasonKeys.push('disabledTiltAbove');
+      if (state.tilt <= -60) reasonKeys.push('disabledTiltBelow');
     }
     paragraphs(group.turnReason, reasonKeys.map(key => M.t(key, {}, lang)));
     group.turnReason.classList.toggle('is-quiet', !reasonKeys.length);
@@ -791,14 +843,14 @@
     const frame = frameAt(ended && looseEnd ? looseStep() : position, 'standard', states.steps.spread);
     renderStage(stepStage, frame);
     renderControls('steps');
-    words(playLabel, playing ? 'stop' : 'play');
-    play.querySelector('path').setAttribute('d', playing ? 'M5 4h5v16H5z M14 4h5v16h-5z' : 'M6 4l12 8-12 8z');
+    words(playLabel, playingThrough() ? 'stop' : 'play');
+    play.querySelector('path').setAttribute('d', playingThrough() ? 'M5 4h5v16H5z M14 4h5v16h-5z' : 'M6 4l12 8-12 8z');
     // Mirror the visible (or sr-only) label text onto title so mouse-hover
     // tooltips keep matching the current language and play/stop state.
     first.title = M.t('first', {}, lang);
     previous.title = M.t('previous', {}, lang);
     next.title = M.t('next', {}, lang);
-    play.title = M.t(playing ? 'stop' : 'play', {}, lang);
+    play.title = M.t(playingThrough() ? 'stop' : 'play', {}, lang);
     disable(first, position <= 0 && !playing);
     disable(previous, position <= 0);
     disable(next, position >= lastStep());
@@ -806,16 +858,19 @@
     words(stepReason, ended ? 'disabledLastStep' : position <= 0 ? 'disabledFirstStep' : 'stepActionHint');
     stepReason.classList.toggle('is-quiet', pristine || (position > 0 && !ended));
     stepReason.setAttribute('aria-hidden', String(pristine || (position > 0 && !ended)));
-    initialGuide.classList.toggle('is-quiet', !pristine);
-    initialGuide.setAttribute('aria-hidden', String(!pristine));
+    [initialGuide, startGuide].forEach(node => {
+      node.classList.toggle('is-quiet', !pristine);
+      node.setAttribute('aria-hidden', String(!pristine));
+    });
     words(stepTitle, step ? ui().stepNumber : ui().ready, { n: step });
     words(sequenceHint, ended ? (looseEnd ? 'sequenceFallbackHint' : 'sequenceTightHint') : 'sequenceHint');
     const copy = stepLines(step);
     const infoKey = `${knot.id}:${step}:${lang}`;
     if (crossingCopy.dataset.content !== infoKey) { paragraphs(crossingCopy, copy); crossingCopy.dataset.content = infoKey; }
     const passes = knot.steps[step].passes, passing = passes.findIndex(pass => !frame.crossings.some(c => c.id === pass.crossing));
+    const currentLine = stepRows(step).of[passing < 0 ? passes.length - 1 : passing];
     Array.from(crossingCopy.children).forEach((node, index) => {
-      node.classList.toggle('is-current', playing && index === (passing < 0 ? passes.length - 1 : passing));
+      node.classList.toggle('is-current', playing && index === currentLine);
     });
     emptySequence.hidden = frame.crossings.length > 0;
     groups.hidden = !emptySequence.hidden;
@@ -851,12 +906,17 @@
     return differCache.get(key);
   }
   // The lines of a step: one per crossing it makes, with the subject passing over or under.
-  function stepLines(step) {
+  // Neighboring crossings that read the same share one line; `of` maps each pass to its line.
+  function stepRows(step) {
     const full = frameAt(looseStep());
-    const copy = knot.steps[step].passes.map(pass => {
-      const crossing = full.crossings.find(c => c.id === pass.crossing);
-      return M.crossingLine(pass, crossing.number, ui().overs.includes(crossing.number), lang);
+    const items = knot.steps[step].passes.map(pass => {
+      const number = full.crossings.find(c => c.id === pass.crossing).number;
+      return { pass, number, over: ui().overs.includes(number) };
     });
+    return M.crossingLines(items, lang);
+  }
+  function stepLines(step) {
+    const copy = stepRows(step).lines.slice();
     if (step === lastStep()) copy.push(M.t('stepDone', {}, lang));
     return copy;
   }
@@ -895,7 +955,12 @@
     knotButtons.forEach(node => {
       const none = active === 'compare' && !KNOT_UI[node.dataset.knot].shapes.length;
       disable(node, none);
-      if (none) node.setAttribute('aria-describedby', compareEmpty.id); else node.removeAttribute('aria-describedby');
+      if (none) node.setAttribute('aria-describedby', choiceNote.id); else node.removeAttribute('aria-describedby');
+    });
+    // With the handcuff knot itself chosen, the note in the panel says the same.
+    choiceNote.hidden = !knotButtons.some(node => !KNOT_UI[node.dataset.knot].shapes.length);
+    if (!ui().shapes.length) knotButtons.forEach(node => {
+      if (node.getAttribute('aria-disabled') === 'true') node.setAttribute('aria-describedby', compareEmpty.id);
     });
     if (active === 'steps') renderSteps();
     if (active === 'compare') renderCompare();
@@ -970,10 +1035,14 @@
   // The parts of the page that follow the chosen knot.
   function renderKnotText() {
     knotButtons.forEach(node => node.setAttribute('aria-pressed', String(node.dataset.knot === knot.id)));
+    let closing = [];
     aboutSections.forEach(({ name, body }) => {
-      const key = knot.about[name];
-      bulletList(body, M.t(key, {}, lang), M.has(key + 'Note') ? M.t(key + 'Note', {}, lang) : []);
+      const key = knot.about[name], notes = M.has(key + 'Note') ? M.t(key + 'Note', {}, lang) : [];
+      if (name === 'cautions') closing = notes;
+      bulletList(body, M.t(key, {}, lang), name === 'cautions' ? [] : notes);
     });
+    paragraphs(aboutEnd, closing);
+    aboutEnd.hidden = !closing.length;
     referenceLink.hidden = !knot.about.genre;
     caution.hidden = !ui().caution;
     if (ui().caution) paragraphs(caution, M.t(ui().caution, {}, lang));
@@ -1032,7 +1101,7 @@
     }
   }
   const extraPanels = setupPanels({ words, text, paragraphs, el, button, svg, M, I, F,
-    keepDisclosurePosition, selectTab, openCompareWith, getLang: () => lang });
+    keepDisclosurePosition, selectTab, openCompareWith, reveal, getLang: () => lang });
   renderLanguage();
   document.querySelectorAll('details > summary').forEach(summary => {
     summary.parentElement.classList.add('accordion');
@@ -1250,6 +1319,7 @@ function setupPanels(ctx) {
     painted = !painted;
     renderCheck();
     queuePaint();
+    ctx.reveal(stageWrap);
   }, 'freehand-paint-toggle');
   paintButton.id = 'freehand-paint';
   const paintNote = el('div', 'panel-prose freehand-paint-note', paintTools);
@@ -1325,8 +1395,8 @@ function setupPanels(ctx) {
     if (result.moves.length) {
       const list = result.moves.map(move => tr(move.type === 'twist' ? 'detailsMoveTwist' : 'detailsMovePull',
         { a: move.crossings[0], b: move.crossings[1] })).join(' → ');
-      items.push([['detailsSteps', { list }]]);
-    } else items.push([['detailsNone']]);
+      items.push([['detailsSteps', { list }], ['detailsStepsMeaning']]);
+    } else items.push([['detailsNone'], ['detailsStepsMeaning']]);
     if (result.enclosed) return { notes: [['detailsEnclosed']], items };
     items.push([['detailsRemaining', { n: result.remaining }]], [['detailsDeterminant', { det: result.determinant }]],
       [[result.tricolor ? 'detailsTricolorYes' : 'detailsTricolorNo'], ['detailsTricolorRule'], ['detailsTricolorMeaning']]);
@@ -1388,6 +1458,7 @@ function setupPanels(ctx) {
     painted = false;
     renderCheck();
     queuePaint();
+    ctx.reveal(stageWrap);
   }
 
   // Drawing, swapping, undoing, clearing or loading an example starts the
@@ -1422,6 +1493,7 @@ function setupPanels(ctx) {
     notice = [];
     changed();
     update();
+    ctx.reveal(stageWrap);
   }
 
   function updateList() {
@@ -2207,13 +2279,6 @@ function setupReferenceFigures(ctx) {
     });
     return item;
   }
-  function photoPending(parent, label, message) {
-    const item = el('figure', 'reference-figure reference-photo', parent);
-    bind(el('p', '', el('div', 'reference-photo-pending', item)), ...message);
-    const caption = el('figcaption', '', item);
-    bind(el('span', 'reference-photo-label', caption), ...label);
-    return item;
-  }
   function path(parent, d, className = 'ref-shape') { return svg('path', { d, class: className }, parent); }
   function rope(parent, d, highlight = false, name = '') {
     path(parent, d, 'ref-rope');
@@ -2790,6 +2855,17 @@ function setupReferenceFigures(ctx) {
       const result = el('td', '', tr);
       bind(result, row[3], row[4]);
     });
+    // What the column names and the results mean, and where each choice is made in the steps.
+    const key = el('ul', 'ref-combinations-key', panel);
+    [['ひねり：小さなループのひねり方（手順1の交点1）', 'Twist: which way the small loop is twisted (crossing 1 in step 1)'],
+      ['通し：動端の通し方（手順2の交点2と3）',
+        'Pass: from which side the working end goes through the small loop (crossings 2 and 3 in step 2)'],
+      ['回り：固定端の回り方（手順3と4の交点4と5）',
+        'Path: which way the working end goes around the standing part (crossings 4 and 5 in steps 3 and 4)'],
+      ['手順：手順のとおり、逆：手順と反対', 'As steps: as in the steps; reverse: the other way'],
+      ['標準の裏・カウボーイの裏：その形を左右逆に結んだ形（鏡写し）', 'Mirror: that form tied with left and right reversed'],
+      ['開く：大きなループに力をかけると開くと考えられる形', 'Main loop opens: a form whose main loop appears to open under load']]
+      .forEach(([ja, en]) => bind(el('li', '', key), ja, en));
     // Keep the list and the pair of twist SVGs from both appearing at once.
     list.hidden = true;
   }
@@ -2898,9 +2974,7 @@ function setupReferenceFigures(ctx) {
     leader(ruler, 'M194 264', 193.6, 228.5);
   }
   function materials(parent) {
-    // No suitable photo of Kuremona (vinylon) rope yet: keep its place with words only.
-    photoPending(parent, ['クレモナ', 'Kuremona'],
-      ['クレモナ（ビニロン）の写真は準備中です。', 'A photo of Kuremona (vinylon) rope is being prepared.']);
+    // Kuremona (vinylon) has no photo: the card shows the three materials that do.
     [photos.nylon, photos.polyester, photos.manila].forEach(photo => photoFigure(parent, photo));
   }
   function damage(parent) {

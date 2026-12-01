@@ -35,9 +35,12 @@ test('カード27は資料で確かめた数と名前を使い、資料の強さ
     && /100日の手鎖は1日おき/.test(line) && /30日と50日の手鎖は5日目ごと/.test(line)));
   assert.ok(ja.every(line => !/日本大百科全書によると/.test(line)));
   // The 1879 patent's purpose, and the 1982 standard's meaning of a double lock, stay in separate sentences.
-  assert.ok(ja.some(line => /^1879年には、止め金を道具で押し戻されないようにする錠の特許/.test(line)));
+  // Each sentence keeps one subject: Tower and others took the patent; the standard sets a test.
+  assert.ok(ja.some(line => /^1879年には、Towerらが、止め金を道具で押し戻されないようにする錠の特許を取っています。$/.test(line)));
   assert.ok(ja.every(line => !/1878年/.test(line)));
-  assert.ok(ja.some(line => /^米国司法省の研究所（NIJ）の規格（1982年）は、二重ロックを、それ以上閉じない/.test(line)));
+  assert.ok(ja.some(line => /^米国司法省の研究所（NIJ）の規格（1982年）は、二重ロックを、それ以上閉じない/.test(line)
+    && /目で確かめる試験を決めています。$/.test(line)));
+  assert.ok(ja.every(line => !/特許が、Towerらに出ています|かかるかどうかを目で調べます/.test(line)));
   // The shared key is limited to the countries English Wikipedia names.
   assert.ok(ja.some(line => /^英語版Wikipediaによると、米国・英国・中南米/.test(line)));
   assert.ok(ja.some(line => /刑法220条/.test(line)));

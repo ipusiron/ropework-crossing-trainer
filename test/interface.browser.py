@@ -619,6 +619,7 @@ def run(args):
                             page.screenshot(path=str(args.output/f'{engine}-390-en-dark-help.png'),caret='initial')
                             report.setdefault('screenshotMessages',[]).append({'case':key,'messages':errors[before_shots:]})
                         page.close()
+            check_motion(browser,engine,check)
             browser.close()
     report['hashesAfter'] = source_hashes()
     report['sourceChangedDuringRun'] = report['hashesBefore'] != report['hashesAfter']
@@ -1150,6 +1151,75 @@ CANNOT_DECIDE = {
 }
 
 
+FIGURE_IN_VIEW = """(selector) => { const r = document.querySelector(selector).getBoundingClientRect();
+  return r.bottom > 0 && r.top < innerHeight; }"""
+
+
+def frame_click(page,selector,name,check):
+    # A Freehand button that changes the drawing does not move the page while any of
+    # the frame shows; when the frame is off the screen, it brings it back into view.
+    page.locator(selector).scroll_into_view_if_needed()
+    shown, before = page.evaluate(FIGURE_IN_VIEW,'.freehand-frame'), page.evaluate('scrollY')
+    page.locator(selector).click()
+    page.wait_for_timeout(60)
+    check(name+'/scroll',page.evaluate('scrollY') == before if shown else page.evaluate(FIGURE_IN_VIEW,'.freehand-frame'))
+
+
+def check_motion(browser,engine,check):
+    # With motion on: "Next" pressed while the rope moves finishes that move and goes on,
+    # and "Play through" stays as it is. A button that changes a figure wholly off the
+    # screen brings it back into view; a figure partly in view stays where it is.
+    key = engine + '/motion'
+    page = browser.new_page(viewport={'width':390,'height':844},locale='ja',reduced_motion='no-preference')
+    errors = []
+    page.on('pageerror',lambda error:errors.append(str(error)))
+    page.on('console',lambda msg:errors.append(msg.text) if msg.type == 'error' else None)
+    page.goto((ROOT/'index.html').as_uri()+'?lang=ja')
+    page.wait_for_timeout(300)
+    stage = page.locator('#panel-steps .knot-stage')
+    page.locator('#step-first').click()
+    page.wait_for_timeout(100)
+    page.locator('#step-next').click()
+    page.wait_for_timeout(250)
+    moving = float(stage.get_attribute('data-position'))
+    check(key+'/next moves',0 < moving < 1,True)
+    check(key+'/play label kept',page.locator('#step-play .action-label').inner_text(),'続けて再生')
+    page.locator('#step-next').click()
+    page.wait_for_timeout(100)
+    check(key+'/second next goes on',[stage.get_attribute('data-step'),float(stage.get_attribute('data-position')) > 1],['2',True])
+    for _ in range(60):
+        if stage.get_attribute('data-position') == '2': break
+        page.wait_for_timeout(100)
+    check(key+'/settles at step 2',stage.get_attribute('data-position'),'2')
+    shell = '#panel-steps .stage-shell'
+    tile = page.locator('#panel-steps .sequence-tile').first
+    page.evaluate("()=>window.scrollTo(0,document.querySelector('#panel-steps .sequence-tile').getBoundingClientRect().top+scrollY-20)")
+    page.wait_for_timeout(100)
+    check(key+'/figure off screen before tile',page.evaluate(FIGURE_IN_VIEW,shell),False)
+    tile.click()
+    page.wait_for_timeout(900)
+    check(key+'/tile brings figure back',page.evaluate(FIGURE_IN_VIEW,shell),True)
+    # Partly in view: no scroll.
+    top = page.evaluate("(s)=>document.querySelector(s).getBoundingClientRect().bottom+scrollY-120",shell)
+    page.evaluate('(y)=>window.scrollTo(0,y)',top)
+    page.wait_for_timeout(100)
+    before = page.evaluate('scrollY')
+    page.locator('#panel-steps [data-preset="back"]').click()
+    page.wait_for_timeout(700)
+    check(key+'/partly visible figure stays',page.evaluate('scrollY'),before)
+    page.locator('#freehand').click()
+    page.locator('[data-example="tangle"]').click()
+    page.wait_for_timeout(200)
+    page.evaluate("()=>window.scrollTo(0,document.querySelector('#freehand-step-next').getBoundingClientRect().top+scrollY-20)")
+    page.wait_for_timeout(100)
+    hidden = not page.evaluate(FIGURE_IN_VIEW,'.freehand-frame')
+    page.locator('#freehand-step-next').click()
+    page.wait_for_timeout(900)
+    check(key+'/freehand step brings frame back',[hidden,page.evaluate(FIGURE_IN_VIEW,'.freehand-frame')],[True,True])
+    check(key+'/console',errors,[])
+    page.close()
+
+
 def check_freehand(page,key,check,stable_click):
     page.locator('#freehand').click()
     page.wait_for_timeout(60)
@@ -1161,7 +1231,7 @@ def check_freehand(page,key,check,stable_click):
     check(key+'/tangle steps',page.locator('#freehand-steps').is_visible())
     check(key+'/tangle marks',page.evaluate("document.querySelectorAll('#freehand-stage .freehand-step-ring').length"),2)
     check(key+'/tangle clear/1',page.evaluate(FREEHAND_CLEAR),[])
-    stable_click(page,'#freehand-step-next',key+'/step next')
+    frame_click(page,'#freehand-step-next',key+'/step next',check)
     page.wait_for_timeout(60)
     check(key+'/last step marks',page.evaluate("""[document.querySelectorAll('#freehand-stage .freehand-step-ring').length,
       document.querySelectorAll('#freehand-stage .freehand-number.is-faded').length]"""),[1,2])
@@ -1179,7 +1249,7 @@ def check_freehand(page,key,check,stable_click):
     # "Paint in three colors" is in view without opening "Details".
     check(key+'/paint outside details',[page.locator('#freehand-details').get_attribute('open'),
         page.locator('#freehand-paint').is_visible()],[None,True])
-    stable_click(page,'#freehand-paint',key+'/paint')
+    frame_click(page,'#freehand-paint',key+'/paint',check)
     page.wait_for_timeout(60)
     check(key+'/paint pressed',page.locator('#freehand-paint').get_attribute('aria-pressed'),'true')
     check(key+'/paint colors',page.evaluate("[...new Set([...document.querySelectorAll('#freehand-stage .freehand-paint')].map(n => getComputedStyle(n).stroke))].length"),3)
@@ -1233,10 +1303,12 @@ def exercise(page,key,check,stable_click):
     swap.focus()
     identity = swap.element_handle()
     before = page.evaluate('scrollY')
+    shown = page.evaluate(FIGURE_IN_VIEW,'.freehand-frame')
     page.keyboard.press('Enter')
     check(key+'/keyboard swap',page.locator('.freehand-crossing-row').get_attribute('data-over'),'a')
     check(key+'/swap focus',identity.evaluate('(node)=>document.activeElement===node'))
-    check(key+'/swap scroll',page.evaluate('scrollY'),before)
+    # The frame stays put while any of it shows; when it is off the screen, it comes back into view.
+    check(key+'/swap scroll',page.evaluate('scrollY') == before if shown else page.evaluate(FIGURE_IN_VIEW,'.freehand-frame'))
     page.locator('#language').dispatch_event('click')
     check(key+'/language row focus',identity.evaluate('(node)=>node.isConnected && document.activeElement===node'))
     check(key+'/language points',counts(page)['points'],original)

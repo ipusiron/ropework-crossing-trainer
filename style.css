@@ -60,7 +60,9 @@ h3 { font-size: 16px; }
 .wrap { width: min(1184px, 100%); margin-inline: auto; padding-inline: 16px; }
 .site-header { padding-block: 8px 8px; }
 h1 { font-size: clamp(25px, 3.2vw, 36px); font-weight: 800; line-height: 1.17; letter-spacing: -.025em; }
-.subtitle { margin-top: 6px; color: var(--muted); font-size: 14px; }
+.subtitle { margin-top: 6px; color: var(--muted); font-size: 14px; text-wrap: balance; }
+/* A reason line does not leave a short phrase alone on its last line. */
+#freehand-reason .sentence { text-wrap: pretty; }
 .header-content { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .header-title { min-width: 0; text-align: center; }
 .header-buttons { display: flex; justify-content: center; gap: 6px; }
@@ -188,6 +190,7 @@ summary { min-height: 44px; cursor: pointer; font-weight: 600; }
 .about-list { margin: 4px 0 0; padding-inline-start: 1.25em; line-height: 1.7; }
 .about-list ul { margin: 0; padding-inline-start: 1.25em; list-style: circle; }
 .knot-about-body .about-note { margin-top: 8px; }
+.knot-about-body .about-end { margin-top: 14px; }
 .about-reference { display: inline-block; min-height: 44px; padding-block: 10px; }
 .small-label { font-size: 14px; color: var(--muted); font-weight: 600; }
 /* Step tools: Next is the primary action (filled), Play is outlined, First
@@ -237,6 +240,11 @@ summary { min-height: 44px; cursor: pointer; font-weight: 600; }
 .step-info > div { grid-area: 1 / 1; }
 .step-info-measure { visibility: hidden; pointer-events: none; }
 .step-info h2 { margin-bottom: 5px; }
+/* The step number, with a link to the longer text under the tiles. */
+.step-head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; }
+.step-body-link, .step-body-back { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; }
+.step-body-link { margin-left: auto; }
+.knot-choice-note { margin: 0 0 8px; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .crossing-copy, .crossing-copy-measure { font-size: 14px; line-height: 1.5; }
 .crossing-copy .is-current { background: var(--soft); box-shadow: inset 3px 0 var(--accent); padding-left: 7px; }
 .figure-column { min-width: 0; }
@@ -1013,6 +1021,7 @@ noscript { display: block; padding: 24px; }
 .ref-combinations-table thead th, .ref-combinations-table tbody th { background: var(--soft); }
 .ref-combinations-table .ref-combination-a td:last-child { color: var(--accent); font-weight: 700; }
 .ref-combinations-table .ref-combination-b td:last-child { color: var(--muted); }
+.ref-combinations-key { margin: .5rem 0 0; padding-inline-start: 1.1em; font-size: .8rem; line-height: 1.6; }
 @media (max-width: 599px) {
   .ref-combinations { display: block; }
   }
@@ -1067,14 +1076,10 @@ noscript { display: block; padding: 24px; }
    two never blend together. Light theme: medium gray; dark theme: light gray. */
 /* Photos share one frame size; the whole photo shows inside it (no cropping). */
 .reference-photo { max-width: 420px; }
-.reference-photo-image, .reference-photo-pending {
+.reference-photo-image {
   display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 6px; background: var(--figure-bg);
 }
 .reference-photo-image { object-fit: contain; }
-.reference-photo-pending {
-  display: grid; place-items: center; margin: 0; padding: 1rem; border: 1px dashed var(--line);
-  color: var(--muted); text-align: center; line-height: 1.7;
-}
 .reference-photo figcaption { margin-block-start: .4rem; }
 .reference-photo-label { display: block; font-weight: 700; }
 .reference-photo-detail { display: block; line-height: 1.8; }
@@ -1111,6 +1116,8 @@ noscript { display: block; padding: 24px; }
   font-size: 1rem;
   margin-block: 0 .5rem;
   }
+/* A book without a link is cited on its own line, like the links. */
+.card-sources .card-source-citation { display: block; padding-block: .5rem; }
 .card-sources a {
   display: block;
   min-height: 44px;
