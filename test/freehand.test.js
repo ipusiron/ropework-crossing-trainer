@@ -123,3 +123,113 @@ test('ブラウザーの通常スクリプトとしてFreehandCoreだけを公�
   assert.deepEqual(Object.keys(context), ['FreehandCore']);
   assert.equal(context.FreehandCore.classify, undefined);
 });
+
+test('判定の順：線が短い、交点がない、重ねただけ、端が囲まれている、数えられない', () => {
+  assert.equal(F.analyze([[0, 0], [20, 0]]).order, '0a');
+  assert.deepEqual([F.analyze([[0, 0], [300, 0]]).order, F.analyze([[0, 0], [300, 0]]).verdict], ['0b', 'untied']);
+  assert.deepEqual([F.analyze(crossed).order, F.analyze(crossed).layering], ['2', 'later']);
+  // The end stops inside the square that the line closes in.
+  const boxed = [[50, 300], [600, 300], [600, 100], [300, 100], [300, 500], [450, 500], [450, 200]];
+  const layered = F.analyze(boxed);
+  assert.deepEqual([layered.order, layered.verdict, layered.enclosed, layered.determinant], ['2', 'untied', 'end', null]);
+  const swapped = F.analyze(boxed, F.toggleCrossing({}, F.findCrossings(boxed)[0].id));
+  assert.deepEqual([swapped.order, swapped.verdict, swapped.enclosed, swapped.tricolor], ['3', 'unknown', 'end', null]);
+  // Three lines through one point cannot be counted.
+  const triple = [[100, 100], [500, 500], [500, 100], [100, 500], [300, 50], [300, 550]];
+  const trouble = F.analyze(triple);
+  assert.deepEqual([trouble.order, trouble.verdict], ['1', 'unknown']);
+  assert.ok(trouble.trouble.length >= 1);
+});
+
+test('例：止め結びは行列式3で三色彩色でき、8の字結びは行列式5、ほどける絡まりは2つの動かし方で交点がなくなる', () => {
+  const overhand = F.example('overhand'), eight = F.example('figure-eight'), tangle = F.example('tangle');
+  const a = F.analyze(overhand.points, overhand.flips);
+  assert.deepEqual([a.order, a.verdict, a.crossings, a.determinant, a.tricolor, a.name], ['5', 'knot', 3, 3, true, 'trefoil']);
+  const b = F.analyze(eight.points, eight.flips);
+  assert.deepEqual([b.order, b.verdict, b.crossings, b.determinant, b.tricolor, b.name], ['5', 'knot', 4, 5, false, 'figure-eight']);
+  const c = F.analyze(tangle.points, tangle.flips);
+  assert.deepEqual([c.order, c.verdict, c.remaining], ['4', 'untied', 0]);
+  assert.deepEqual(c.moves.map(move => [move.type, move.crossings]), [['pull', [1, 2]], ['twist', [3]]]);
+  // The tangle is the overhand knot with one crossing swapped.
+  assert.deepEqual(tangle.points, overhand.points);
+  const ids = new Set([...Object.keys(tangle.flips), ...Object.keys(overhand.flips)]);
+  assert.equal([...ids].filter(id => Boolean(tangle.flips[id]) !== Boolean(overhand.flips[id])).length, 1);
+  assert.equal(F.example('bowline'), null);
+});
+
+// Every combination of over and under on the two knotted examples.
+function variants() {
+  const out = [];
+  for (const name of ['overhand', 'figure-eight']) {
+    const { points } = F.example(name), crossings = F.findCrossings(points);
+    for (let mask = 0; mask < 2 ** crossings.length; mask++) {
+      const flips = {};
+      crossings.forEach((item, index) => { if (mask & (1 << index)) flips[item.id] = true; });
+      out.push({ name, points, flips });
+    }
+  }
+  return out;
+}
+
+test('1手ずつ見る：各手の交点と区間は、計算部の消した順と同じで、その時点でとなり合う通り道を指す', () => {
+  let shown = 0;
+  for (const { points, flips } of [F.example('tangle'), ...variants()]) {
+    const result = F.analyze(points, flips), steps = F.stepsOf(result);
+    if (!['4', '6'].includes(result.order)) {
+      assert.deepEqual(steps, []);
+      continue;
+    }
+    assert.equal(steps, result.moves);
+    if (!steps.length) continue;
+    shown += 1;
+    const crossings = F.findCrossings(points, flips);
+    let rest = F.passesOf(crossings);
+    steps.forEach(move => {
+      const passes = rest.filter(pass => move.ids.includes(pass.id));
+      assert.equal(passes.length, move.type === 'twist' ? 2 : 4);
+      assert.deepEqual(move.crossings, move.ids.map(id => crossings.find(item => item.id === id).number).sort((x, y) => x - y));
+      move.spans.forEach(([from, to]) => {
+        assert.ok(from < to);
+        // Both ends are passes of the move; nothing still on the line lies between them.
+        assert.ok([from, to].every(length => passes.some(pass => pass.length === length)));
+        assert.ok(!rest.some(pass => pass.length > from && pass.length < to));
+      });
+      if (move.type === 'pull') {
+        const overs = move.spans.map(([from]) => passes.find(pass => pass.length === from).over);
+        assert.notEqual(overs[0], overs[1]);
+      }
+      rest = rest.filter(pass => !move.ids.includes(pass.id));
+    });
+    if (result.order === '4') assert.equal(rest.length, 0);
+  }
+  assert.ok(shown >= 4, `steps shown for ${shown} shapes`);
+});
+
+function arcColour(colouring, length) {
+  return colouring.arcs.find(arc => arc.spans.some(([from, to]) => length > from && length < to)).colour;
+}
+
+test('三色で塗る：どの交点でも3つの区間が同じ色か全部違う色で、3色を使い、同じ線ではいつも同じ塗り方になる', () => {
+  for (const { points, flips } of [F.example('overhand'), ...variants()]) {
+    const result = F.analyze(points, flips), colouring = F.colouring(points, flips);
+    assert.equal(colouring !== null, result.tricolor === true);
+    if (!colouring) continue;
+    assert.deepEqual(F.colouring(points, flips), colouring);
+    assert.deepEqual(new Set(colouring.arcs.map(arc => arc.colour)), new Set([0, 1, 2]));
+    for (const item of F.findCrossings(points, flips)) {
+      const under = item[item.under].length, over = item[item.over].length;
+      const set = new Set([arcColour(colouring, over), arcColour(colouring, under - 1e-6), arcColour(colouring, under + 1e-6)]);
+      assert.notEqual(set.size, 2, item.id);
+    }
+  }
+  const eight = F.example('figure-eight');
+  assert.equal(F.colouring(eight.points, eight.flips), null);
+  assert.equal(F.analyze(eight.points, eight.flips).tricolor, false);
+});
+
+test('三色で塗る色は、カード35の3本のひもと同じ変数を使う', () => {
+  const css = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
+  assert.match(css, /\.freehand-paint-1 \{ stroke: var\(--rope-standing\); \}/);
+  assert.match(css, /\.freehand-paint-2 \{ stroke: var\(--rope-working\); \}/);
+  assert.match(css, /\.freehand-paint-3 \{ stroke: var\(--ref-strand-3\); \}/);
+});

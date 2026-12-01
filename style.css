@@ -609,6 +609,86 @@ noscript { display: block; padding: 24px; }
 .freehand-swap {
   flex: 0 1 auto;
   }
+.freehand-examples {
+  justify-content: flex-start;
+  align-items: center;
+  }
+.freehand-examples-label {
+  font-weight: 700;
+  }
+.freehand-example-note[hidden], .freehand-check [hidden] {
+  display: none;
+  }
+/* Three colours as in card 35; the rope's own colour gives way to its outline. */
+.freehand-rope.is-painted {
+  stroke: var(--rope-outline);
+  }
+.freehand-paint {
+  fill: none;
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+  }
+.freehand-paint-1 { stroke: var(--rope-standing); }
+.freehand-paint-2 { stroke: var(--rope-working); }
+.freehand-paint-3 { stroke: var(--ref-strand-3); }
+.freehand-step-span {
+  fill: none;
+  stroke: var(--focus);
+  stroke-opacity: .35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  }
+.freehand-step-ring {
+  fill: none;
+  stroke: var(--focus);
+  }
+.freehand-faded {
+  fill: var(--panel);
+  fill-opacity: .7;
+  }
+.freehand-number.is-faded {
+  opacity: .35;
+  }
+.freehand-trouble {
+  fill: none;
+  stroke: var(--warning);
+  }
+.freehand-enclosed {
+  fill: none;
+  stroke: var(--warning);
+  }
+.freehand-check {
+  margin-block: 1.25rem;
+  }
+.freehand-verdict {
+  padding: .65rem .85rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: var(--soft);
+  font-weight: 700;
+  }
+.freehand-verdict[data-verdict="knot"] {
+  border: 2px solid var(--ink);
+  }
+.freehand-verdict[data-verdict="unknown"] {
+  border: 2px solid var(--warning);
+  background: var(--panel);
+  }
+.freehand-step-tools, .freehand-paint-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+  margin-block: .5rem;
+  }
+.freehand-paint-tools {
+  flex-direction: column;
+  align-items: flex-start;
+  }
+.freehand-caveat {
+  margin-block-start: 1rem;
+  color: var(--muted);
+  }
 .reference-tools {
   justify-content: flex-end;
   gap: 0 12px;

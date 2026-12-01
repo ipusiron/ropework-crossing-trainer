@@ -912,17 +912,36 @@ function setupPanels(ctx) {
   };
   const freehand = document.getElementById('panel-freehand');
   label('h2', 'panel-heading', freehand, 'tabFreehand');
+  const question = el('div', 'panel-prose freehand-question', freehand);
+  label('span', 'sentence', question, 'freehandQuestion');
+  const exampleRow = el('div', 'panel-actions freehand-examples', freehand);
+  label('span', 'freehand-examples-label', exampleRow, 'freehandExamples');
+  const exampleKeys = { overhand: 'exampleOverhand', 'figure-eight': 'exampleFigureEight', tangle: 'exampleTangle' };
+  F.EXAMPLE_NAMES.forEach(name => {
+    const node = control(exampleRow, exampleKeys[name], () => loadExample(name), 'freehand-example');
+    node.dataset.example = name;
+  });
+  const tangleNote = el('div', 'panel-prose freehand-example-note', freehand);
+  label('span', 'sentence', tangleNote, 'exampleTangleNote');
   const tools = el('div', 'panel-actions freehand-tools', freehand);
   let state = F.createState();
   let selected = null;
   let gesture = null;
   let frame = 0;
   let notice = [];
+  // What the check shows besides the line: the example just loaded (until the
+  // line changes), the move shown step by step, and the three-colour paint.
+  let loaded = null;
+  let stepIndex = 0;
+  let painted = false;
+  let lastScale = 1;
+  let cache = { state: null, scale: 0, result: null };
   const undo = control(tools, 'freehandUndo', () => {
     if (!state.history.length) return;
     cancel();
     state = F.undo(state);
     notice = [];
+    changed();
     update();
   });
   undo.id = 'freehand-undo';
@@ -933,6 +952,7 @@ function setupPanels(ctx) {
     state = F.clear(state);
     notice = [];
     selected = null;
+    changed();
     update();
   });
   clear.id = 'freehand-clear';
@@ -961,6 +981,152 @@ function setupPanels(ctx) {
   const list = el('ol', 'freehand-crossings', freehand);
   list.id = 'freehand-crossings';
   const rows = [];
+  const check = el('section', 'freehand-check', freehand);
+  check.id = 'freehand-check';
+  label('h3', '', check, 'checkTitle');
+  const verdict = el('p', 'freehand-verdict', check);
+  verdict.id = 'freehand-verdict';
+  verdict.setAttribute('role', 'status');
+  const reasonBox = el('div', 'freehand-reason', check);
+  label('h4', '', reasonBox, 'reasonTitle');
+  const reasonText = el('div', 'panel-prose', reasonBox);
+  reasonText.id = 'freehand-reason';
+  const stepsBox = el('div', 'freehand-steps', check);
+  stepsBox.id = 'freehand-steps';
+  label('h4', '', stepsBox, 'stepsTitle');
+  const stepsLead = el('div', 'panel-prose', stepsBox);
+  label('span', 'sentence', stepsLead, 'stepsLead');
+  const stepText = el('div', 'panel-prose freehand-step-text', stepsBox);
+  stepText.id = 'freehand-step-text';
+  stepText.setAttribute('aria-live', 'polite');
+  const stepTools = el('div', 'freehand-step-tools', stepsBox);
+  const previousStep = control(stepTools, 'stepsPrevious', () => moveStep(-1));
+  previousStep.id = 'freehand-step-previous';
+  const stepCount = el('span', 'freehand-step-count', stepTools);
+  stepCount.id = 'freehand-step-count';
+  const nextStep = control(stepTools, 'stepsNext', () => moveStep(1));
+  nextStep.id = 'freehand-step-next';
+  const details = el('details', 'freehand-details', check);
+  details.id = 'freehand-details';
+  label('h3', '', el('summary', '', details), 'detailsTitle');
+  const detailsBody = el('div', 'freehand-details-body', details);
+  const detailsText = el('div', 'panel-prose', detailsBody);
+  detailsText.id = 'freehand-details-text';
+  const paintTools = el('div', 'freehand-paint-tools', detailsBody);
+  const paintButton = control(paintTools, 'paintToggle', () => {
+    painted = !painted;
+    renderCheck();
+    queuePaint();
+  }, 'freehand-paint-toggle');
+  paintButton.id = 'freehand-paint';
+  const paintNote = el('div', 'panel-prose freehand-paint-note', paintTools);
+  label('span', 'sentence', paintNote, 'paintNote');
+  const caveat = el('div', 'panel-prose freehand-caveat', check);
+  ['freehandCaveat1', 'freehandCaveat2', 'freehandCaveat3', 'freehandCaveat4'].forEach(key => label('span', 'sentence', caveat, key));
+
+  function sentences(host, values) {
+    host.replaceChildren();
+    values.forEach(value => ctx.text(el('span', 'sentence', host), value));
+  }
+
+  function analysis() {
+    const rect = stage.getBoundingClientRect();
+    if (rect.width > 0) lastScale = Math.round(rect.width / 8) / 100;
+    if (cache.state !== state || cache.scale !== lastScale) {
+      cache = { state, scale: lastScale, result: F.analyze(state.points, state.flips, { scale: lastScale }) };
+    }
+    return cache.result;
+  }
+
+  function reasonKeys(result) {
+    const keys = {
+      '0b': [['reason0b']],
+      1: [['reason1a'], ['reason1b']],
+      2: result.layering === 'earlier' ? [['reason2Earlier'], ['reason2EarlierOut']]
+        : result.enclosed ? [['reason2Later'], ['reason2LaterIn1'], ['reason2LaterIn2']] : [['reason2Later'], ['reason2LaterOut']],
+      3: result.enclosed === 'end' ? [['reason3End1'], ['reason3End2'], ['reason3End3']] : [['reason3Start1'], ['reason3Start2']],
+      4: [['reason4']],
+      5: [['reason5a', { det: result.determinant }], ['reason5b']],
+      6: [[result.moves.length ? 'reason6a' : 'reason6Kept', { n: result.remaining }], ['reason6b'], ['reason6c']],
+      7: [['reason7a', { n: result.remaining }], ['reason7b']]
+    }[result.order] || [];
+    if (result.name && !result.enclosed) keys.push([result.name === 'trefoil' ? 'reasonTrefoil' : 'reasonFigureEight']);
+    return keys;
+  }
+
+  function detailKeys(result) {
+    const keys = [['detailsLead1'], ['detailsLead2']];
+    if (result.order === '0b') return [...keys, ['detailsNoCrossing']];
+    if (result.order === '1') return [...keys, ['detailsTrouble']];
+    if (result.moves.length) {
+      const list = result.moves.map(move => tr(move.type === 'twist' ? 'detailsMoveTwist' : 'detailsMovePull',
+        { a: move.crossings[0], b: move.crossings[1] })).join(getLang() === 'en' ? ', ' : '、');
+      keys.push(['detailsSteps', { list }]);
+    } else keys.push(['detailsNone']);
+    if (result.enclosed) return [...keys, ['detailsEnclosed']];
+    keys.push(['detailsRemaining', { n: result.remaining }], ['detailsDeterminant', { det: result.determinant }],
+      [result.tricolor ? 'detailsTricolorYes' : 'detailsTricolorNo'], ['detailsTricolorRule']);
+    if (result.name) keys.push([result.name === 'trefoil' ? 'detailsNameTrefoil' : 'detailsNameFigureEight']);
+    return keys;
+  }
+
+  function renderCheck() {
+    const result = analysis(), drawingNow = Boolean(gesture && gesture.drawing);
+    const verdictKeys = { none: 'reason0a', untied: 'verdictUntied', knot: 'verdictKnot', unknown: 'verdictUnknown' };
+    verdict.dataset.verdict = drawingNow ? 'drawing' : result.verdict;
+    ctx.words(verdict, drawingNow ? 'verdictDrawing' : verdictKeys[result.verdict]);
+    const reasons = drawingNow || result.verdict === 'none' ? [] : reasonKeys(result);
+    reasonBox.hidden = !reasons.length;
+    sentences(reasonText, reasons.map(([key, values]) => tr(key, values)));
+    details.hidden = drawingNow || result.order === '0a';
+    sentences(detailsText, details.hidden ? [] : detailKeys(result).map(([key, values]) => tr(key, values)));
+    // Painting is offered only when the line can be three-coloured.
+    const paintable = !details.hidden && result.tricolor === true && !result.enclosed;
+    if (!paintable) painted = false;
+    paintTools.hidden = !paintable;
+    paintButton.setAttribute('aria-pressed', String(painted));
+    paintNote.hidden = !painted;
+    const steps = drawingNow ? [] : F.stepsOf(result);
+    stepsBox.hidden = !steps.length;
+    if (stepIndex >= steps.length) stepIndex = 0;
+    if (steps.length) {
+      const move = steps[stepIndex];
+      sentences(stepText, [tr(move.type === 'twist' ? 'stepTwist' : 'stepPull',
+        { n: stepIndex + 1, a: move.crossings[0], b: move.crossings[1] })]);
+      ctx.words(stepCount, 'stepsCount', { n: stepIndex + 1, m: steps.length });
+      previousStep.setAttribute('aria-disabled', String(stepIndex === 0));
+      nextStep.setAttribute('aria-disabled', String(stepIndex === steps.length - 1));
+    }
+    tangleNote.hidden = loaded !== 'tangle';
+  }
+
+  function moveStep(delta) {
+    const steps = F.stepsOf(analysis()), next = stepIndex + delta;
+    if (next < 0 || next >= steps.length) return;
+    stepIndex = next;
+    // The two views are not shown together.
+    painted = false;
+    renderCheck();
+    queuePaint();
+  }
+
+  // Drawing, swapping, undoing, clearing or loading an example starts the
+  // step view again from move 1 and takes the paint off.
+  function changed() {
+    stepIndex = 0;
+    painted = false;
+    loaded = null;
+  }
+
+  function loadExample(name) {
+    cancel();
+    state = F.loadExample(state, name);
+    changed();
+    loaded = name;
+    selected = null;
+    notice = [];
+    update();
+  }
 
   function updateNotice() {
     noticeLines.forEach((line, index) => {
@@ -974,6 +1140,7 @@ function setupPanels(ctx) {
     state = F.flipCrossing(state, id);
     selected = id;
     notice = [];
+    changed();
     update();
   }
 
@@ -1017,6 +1184,7 @@ function setupPanels(ctx) {
     numberHelp.hidden = !state.points.length;
     updateNotice();
     updateList();
+    renderCheck();
     queuePaint();
   }
 
@@ -1073,20 +1241,42 @@ function setupPanels(ctx) {
       if (previous && previous[1] >= cut[0]) previous[1] = Math.max(previous[1], cut[1]);
       else merged.push(cut.slice());
     });
-    const segments = [];
+    const piece = (from, to) => {
+      const a = along(from), b = along(to);
+      let d = `M${a.x},${a.y}`;
+      points.forEach((point, index) => {
+        if (lengths[index] > from && lengths[index] < to) d += `L${point.x},${point.y}`;
+      });
+      return d + `L${b.x},${b.y}`;
+    };
+    // The stretches of rope left between the gaps at the crossings.
+    const runs = [];
     let cursor = 0;
     merged.concat([[total, total]]).forEach(cut => {
-      if (cut[0] > cursor) {
-        const a = along(cursor), b = along(cut[0]);
-        let d = `M${a.x},${a.y}`;
-        points.forEach((point, index) => {
-          if (lengths[index] > cursor && lengths[index] < cut[0]) d += `L${point.x},${point.y}`;
-        });
-        segments.push(d + `L${b.x},${b.y}`);
-      }
+      if (cut[0] > cursor) runs.push([cursor, cut[0]]);
       cursor = Math.max(cursor, cut[1]);
     });
-    svg('path', { d: segments.join(''), class: 'freehand-rope', 'stroke-width': unit(12) }, drawing);
+    const result = active ? null : analysis();
+    const steps = result && !painted ? F.stepsOf(result) : [];
+    const move = steps[stepIndex] || null;
+    const removed = new Set(steps.slice(0, stepIndex).flatMap(item => item.ids));
+    // The stretches the move acts on are marked under the rope.
+    if (move) {
+      move.spans.forEach(([from, to]) => svg('path', { d: piece(Math.max(0, from), Math.min(total, to)),
+        class: 'freehand-step-span', 'stroke-width': unit(24) }, drawing));
+    }
+    const colours = result && painted ? F.colouring(state.points, state.flips) : null;
+    svg('path', { d: runs.map(([from, to]) => piece(from, to)).join(''),
+      class: colours ? 'freehand-rope is-painted' : 'freehand-rope', 'stroke-width': unit(12) }, drawing);
+    if (colours) {
+      // Each arc runs from one pass under to the next; the one through the ends
+      // wraps round. Only the parts outside the gaps are painted.
+      colours.arcs.forEach(arc => arc.spans.forEach(([from, to]) => {
+        const d = runs.map(([start, end]) => [Math.max(start, from), Math.min(end, to, total)])
+          .filter(([start, end]) => end - start > 1e-6).map(([start, end]) => piece(start, end)).join('');
+        if (d) svg('path', { d, class: `freehand-paint freehand-paint-${arc.colour + 1}`, 'stroke-width': unit(7) }, drawing);
+      }));
+    }
     for (let distance = unit(36); distance < total - unit(24); distance += unit(72)) {
       if (cuts.some(cut => distance >= cut[0] - unit(5) && distance <= cut[1] + unit(5))) continue;
       const p = along(distance), length = Math.hypot(p.dx, p.dy);
@@ -1097,14 +1287,29 @@ function setupPanels(ctx) {
       svg('path', { d: `M${a}L${p.x},${p.y}L${b}`,
         class: 'freehand-chevron', 'stroke-width': unit(1.5) }, drawing);
     }
+    if (result && result.order === '1') {
+      result.trouble.forEach(spot => svg('circle', { cx: spot.x, cy: spot.y, r: unit(16), class: 'freehand-trouble',
+        'stroke-width': unit(3) }, drawing));
+    }
+    if (result && result.enclosed && ['2', '3'].includes(result.order)) {
+      const end = result.enclosed === 'end' ? points[points.length - 1] : points[0];
+      svg('circle', { cx: end.x, cy: end.y, r: unit(28), class: 'freehand-enclosed', 'stroke-width': unit(3),
+        'stroke-dasharray': `${unit(7)} ${unit(5)}` }, drawing);
+    }
     crossings.forEach(crossing => {
       svg('circle', { cx: crossing.x, cy: crossing.y, r: unit(22), class: 'freehand-hit' }, drawing);
+      // Crossings removed by earlier moves fade; those of the move shown are ringed.
+      if (removed.has(crossing.id)) svg('circle', { cx: crossing.x, cy: crossing.y, r: unit(9), class: 'freehand-faded' }, drawing);
+      if (move && move.ids.includes(crossing.id)) {
+        svg('circle', { cx: crossing.x, cy: crossing.y, r: unit(15), class: 'freehand-step-ring', 'stroke-width': unit(3) }, drawing);
+      }
       if (active) {
         svg('circle', { cx: crossing.x, cy: crossing.y, r: unit(9), class: 'freehand-preview-crossing', 'stroke-width': unit(1.5) }, drawing);
       } else {
         const x = Math.min(800 - unit(11), crossing.x + unit(12));
         const y = Math.max(unit(11), crossing.y - unit(12));
-        const group = svg('g', { class: 'freehand-number' + (crossing.id === selected ? ' is-picked' : '') }, drawing);
+        const group = svg('g', { class: 'freehand-number' + (crossing.id === selected ? ' is-picked' : '')
+          + (removed.has(crossing.id) ? ' is-faded' : '') }, drawing);
         svg('path', { d: `M${crossing.x},${crossing.y}L${x},${y}`, class: 'freehand-number-leader', 'stroke-width': unit(1) }, group);
         svg('circle', { cx: x, cy: y, r: unit(10), 'stroke-width': unit(1.5) }, group);
         const number = svg('text', { x, y, 'font-size': unit(12), 'text-anchor': 'middle', 'dominant-baseline': 'central' }, group);
@@ -1153,7 +1358,10 @@ function setupPanels(ctx) {
     const distance = Math.hypot(event.clientX - gesture.startX, event.clientY - gesture.startY);
     if (distance >= gesture.threshold) gesture.moved = true;
     if (!gesture.append) return;
-    if (gesture.moved) gesture.drawing = true;
+    if (gesture.moved && !gesture.drawing) {
+      gesture.drawing = true;
+      renderCheck();
+    }
     if (!gesture.drawing) return;
     const samples = typeof event.getCoalescedEvents === 'function' ? event.getCoalescedEvents() : [];
     (samples.length ? samples : [event]).forEach(sample => {
@@ -1168,6 +1376,7 @@ function setupPanels(ctx) {
     const ended = gesture;
     gesture = null;
     if (stage.hasPointerCapture(event.pointerId)) stage.releasePointerCapture(event.pointerId);
+    const before = state;
     if (ended.drawing) {
       state = F.appendStroke(state, ended.points, { scale: ended.scale, minStrokePx: 15 });
       notice = state.notice === 'point-limit' ? ['freehandLimit', 'freehandLimitHelp']
@@ -1177,6 +1386,7 @@ function setupPanels(ctx) {
       selected = ended.crossing.id;
       notice = [];
     }
+    if (state.points !== before.points || state.flips !== before.flips) changed();
     update();
   }
   stage.addEventListener('pointerup', finish);
@@ -1187,6 +1397,7 @@ function setupPanels(ctx) {
     gesture = null;
     if (stage.hasPointerCapture(id)) stage.releasePointerCapture(id);
     empty.hidden = state.points.length > 0;
+    renderCheck();
     queuePaint();
   }
   window.addEventListener('blur', cancel);

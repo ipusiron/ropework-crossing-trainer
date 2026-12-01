@@ -551,6 +551,8 @@ def run(args):
                             check_numbers_turned(page,key,check)
                             check_labels_turned(page,key,check)
                             page.locator('#reference').click()
+                        if width in (320, 390, 1280):
+                            check_freehand(page,key,check,stable_click)
                         if width in (900, 1280):
                             check_pick_heights(page,key,check)
                             page.locator('#reference').click()
@@ -843,6 +845,68 @@ def check_pick_heights(page,key,check):
         now = page.evaluate(sizes)
         if any(abs(a-b) > 1 for a, b in zip(now,steps_start)): steps_moved.append({'after':'view '+view,'heights':now})
     check(key+'/steps-heights/steady',steps_moved,[])
+
+
+# The freehand drawing: the "End" label keeps clear of the rope (its box does
+# not come within half the rope's width of the centre line), and the marks of
+# the move shown (rings and stretches) stay inside the frame.
+FREEHAND_CLEAR = r"""() => {
+  const stage = document.querySelector('#freehand-stage'), out = [];
+  const rope = stage.querySelector('.freehand-rope'), label = stage.querySelector('.freehand-end-label');
+  if (rope && label) {
+    const box = label.getBBox(), half = parseFloat(rope.getAttribute('stroke-width')) / 2, total = rope.getTotalLength();
+    for (let i = 0; i <= 600; i++) {
+      const p = rope.getPointAtLength(total * i / 600);
+      const dx = Math.max(box.x - p.x, 0, p.x - box.x - box.width), dy = Math.max(box.y - p.y, 0, p.y - box.y - box.height);
+      if (Math.hypot(dx, dy) < half) { out.push({type: 'end-label-on-rope', at: [Math.round(p.x), Math.round(p.y)]}); break; }
+    }
+  }
+  const frame = stage.getBoundingClientRect();
+  for (const node of stage.querySelectorAll('.freehand-step-ring, .freehand-step-span')) {
+    const r = node.getBoundingClientRect();
+    if (r.left < frame.left - 1 || r.right > frame.right + 1 || r.top < frame.top - 1 || r.bottom > frame.bottom + 1) {
+      out.push({type: 'mark-outside', cls: node.getAttribute('class')});
+    }
+  }
+  return out;
+}"""
+
+
+def check_freehand(page,key,check,stable_click):
+    page.locator('#freehand').click()
+    stable_click(page,'[data-example="tangle"]',key+'/example tangle')
+    page.wait_for_timeout(60)
+    check(key+'/tangle verdict',page.locator('#freehand-verdict').get_attribute('data-verdict'),'untied')
+    check(key+'/tangle steps',page.locator('#freehand-steps').is_visible())
+    check(key+'/tangle marks',page.evaluate("document.querySelectorAll('#freehand-stage .freehand-step-ring').length"),2)
+    check(key+'/tangle clear/1',page.evaluate(FREEHAND_CLEAR),[])
+    stable_click(page,'#freehand-step-next',key+'/step next')
+    page.wait_for_timeout(60)
+    check(key+'/last step marks',page.evaluate("""[document.querySelectorAll('#freehand-stage .freehand-step-ring').length,
+      document.querySelectorAll('#freehand-stage .freehand-number.is-faded').length]"""),[1,2])
+    check(key+'/tangle clear/2',page.evaluate(FREEHAND_CLEAR),[])
+    check(key+'/next disabled at end',page.locator('#freehand-step-next').get_attribute('aria-disabled'),'true')
+    for selector in ['#freehand-step-previous','#freehand-step-next']:
+        box = page.locator(selector).bounding_box()
+        check(key+'/height '+selector,box['height']>=43.9)
+    stable_click(page,'[data-example="tangle"]',key+'/example again')
+    check(key+'/example resets steps',page.locator('#freehand-step-count').text_content().startswith(('いま1','Move 1')))
+    stable_click(page,'[data-example="overhand"]',key+'/example overhand')
+    check(key+'/no steps for a knot',page.locator('#freehand-steps').is_visible(),False)
+    page.locator('#freehand-details > summary').click()
+    stable_click(page,'#freehand-paint',key+'/paint')
+    page.wait_for_timeout(60)
+    check(key+'/paint pressed',page.locator('#freehand-paint').get_attribute('aria-pressed'),'true')
+    check(key+'/paint colours',page.evaluate("[...new Set([...document.querySelectorAll('#freehand-stage .freehand-paint')].map(n => getComputedStyle(n).stroke))].length"),3)
+    check(key+'/paint clear',page.evaluate(FREEHAND_CLEAR),[])
+    check(key+'/paint height',page.locator('#freehand-paint').bounding_box()['height']>=43.9)
+    stable_click(page,'[data-example="figure-eight"]',key+'/example eight')
+    check(key+'/eight no paint',[page.locator('#freehand-paint').is_visible(),
+        page.evaluate("document.querySelectorAll('#freehand-stage .freehand-paint').length")],[False,0])
+    issues = page.evaluate(MEASURE)
+    check(key+'/freehand check layout',all(not value for value in issues.values()))
+    page.locator('#freehand-clear').click()
+    page.locator('#reference').click()
 
 
 def exercise(page,key,check,stable_click):
