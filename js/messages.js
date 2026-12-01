@@ -679,13 +679,15 @@
       '2回目の片結びの3つの交点（交点4〜6）は、上下がすべて逆になっています。',
       '2つの端が真ん中で重なる所（交点1と交点4）では、1回目は端A、2回目は端Bが上を通っています。',
       '2回目の重ね方を取り違えると、この形になります。',
-      '英語版Wikipediaによると、強い力がかかるとすべることがあり、締まると固くなってほどきにくい、とされます。'
+      '英語版Wikipediaによると、強い力がかかるとすべることがあり、締まると固くなってほどきにくい、とされます。',
+      '結びの事典『The Ashley Book of Knots』（ABoK）も、#1405（p.258）で、2本のロープをつなぐのに使った縦結びはすべる、と書いています。'
     ], [
       'The first half knot (crossings 1–3) is the same as in the square knot.',
       'In the second half knot, all three\u00a0crossings (crossings 4–6) are reversed.',
       'Where the two ends cross in the middle (crossings 1 and 4), end A passes over the first time and end B the second time.',
       'Crossing the ends the wrong way the second time gives this form.',
-      'According to the English Wikipedia, it can slip under a heavy load, and once tight it can jam and be harder to untie.'
+      'According to the English Wikipedia, it can slip under a heavy load, and once tight it can jam and be harder to untie.',
+      'The Ashley Book of Knots (ABoK) also says, under #1405 (p.258), that a granny knot used to join two ropes will slip.'
     ]],
     reefLookThief: [[
       '6つの交点の上下は、この図では本結びとすべて同じです。',

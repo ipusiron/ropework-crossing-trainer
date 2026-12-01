@@ -191,3 +191,14 @@ test('泥棒結びの言い伝えは、ABoKの番号とページを添え、言�
   assert.match(app, /related\.forEach\(\(\[key, href\]\) => \{[\s\S]*?link\.target = '_blank';\s*link\.rel = 'noopener noreferrer';/);
   assert.match(M.ja.relatedSeal, /^Day061 Seal Tamper Lab（/);
 });
+
+test('縦結びがすべることはABoK #1405（p.258）でも示し、泥棒結びのほどけやすさはABoKに頼らない', () => {
+  assert.equal(M.ja.reefLookGranny.at(-1),
+    '結びの事典『The Ashley Book of Knots』（ABoK）も、#1405（p.258）で、2本のロープをつなぐのに使った縦結びはすべる、と書いています。');
+  assert.equal(M.en.reefLookGranny.at(-1),
+    'The Ashley Book of Knots (ABoK) also says, under #1405 (p.258), that a granny knot used to join two ropes will slip.');
+  assert.match(M.ja.reefLookGranny.at(-2), /^英語版Wikipediaによると/);
+  // ABoK #1207 says nothing on how easily the thief knot comes undone; that line stays with Wikipedia.
+  assert.doesNotMatch(M.ja.reefLookThief.join(''), /ABoK/);
+  assert.match(M.ja.reefLookThief.at(-1), /^英語版Wikipediaによると、本結びよりさらにほどけやすい/);
+});
