@@ -578,7 +578,7 @@
       '英語版Wikipediaによると、本結びよりさらにほどけやすい、とされます。'
     ], [
       'In this diagram, all six\u00a0crossings have the same over and under as in the square knot.',
-      'What differs is which end of end A is the tail.',
+      'The difference is which of the two tips of end A is the tail.',
       'So the two tails come out at opposite corners of the knot.',
       'In this diagram, the standing part of end A leaves the top right of the screen.',
       'The over and under at each crossing cannot tell it from the square knot.',

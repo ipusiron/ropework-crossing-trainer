@@ -14,6 +14,7 @@ Before practical use, take training and have an experienced person check your kn
 
 Each crossing of the knot has a number, and you read, one at a time along the steps, which rope passes over at each.
 You check whether the knot is tied by its order of over and under (for the bowline, over, under, under, over, over, under, under, over, under, over, under, over, over, under), not by how the shape looks.
+For the square knot, the two ends of the cord (end A and end B) are each followed from the standing part to the tip: end A reads under, over, under, under, over, under, and end B over, under, over, over, under, over.
 
 ![Step 4 of the Steps tab: the diagram with crossings 1 to 7 and the over-and-under tiles in the order the rope is followed](img/readme-unique-1-en.png)
 
@@ -23,6 +24,13 @@ The standard bowline and the cowboy bowline, which looks very like it, are shown
 You can see, crossing by crossing, that every crossing has the same over and under, while the order in which the crossings form when tying (1→7→6→5→4→3→2) and the side the tail comes out differ.
 
 ![The Compare tab with the standard bowline and the cowboy bowline side by side](img/readme-unique-2-en.png)
+
+The square knot is shown beside the granny knot and the thief knot.
+In the granny knot, crossings 4 to 6 of the second half knot are all reversed.
+In the thief knot, all six crossings have the same over and under as in the square knot, but the standing part and the tip of end A trade places, so the two tails come out at opposite corners.
+The two sets show that some forms cannot be told apart by over and under alone.
+
+![The Compare tab with the square knot and the thief knot side by side](img/readme-unique-3-en.png)
 
 ### Your own line, checked by mathematics
 
@@ -40,6 +48,10 @@ Cards 13, “Decide what to check, then check it”, and 14, “A knot that was 
 
 ## Features
 
+- Knot: use “Knot” under the tabs to switch between the bowline and the square knot. The choice applies to both the Steps and Compare tabs and stays in the address (`?knot=reef` for the square knot).
+- Steps (square knot): the two ends of one cord bind a parcel, in the order preparation, first half knot, second half knot, tighten. The tip of end A has stripes and the tip of end B has dots.
+- Compare (square knot): the square knot is shown beside the granny knot and the thief knot. How to tie those two is not shown.
+- About this knot (square knot): its true purpose is binding; on using it to join two ropes, the sources differ, and both are given as they are written.
 - Freehand: for a drawn line or an example line, the page checks whether a knot remains when both ends are pulled.
 - Freehand: when two moves undo the line, “Step by step” shows, move by move on the drawn line, which crossings disappear and which stretches move.
 - Freehand: when the line can be three-coloured, “Paint in three colours”, right under the reason, shows it coloured in three colours.
