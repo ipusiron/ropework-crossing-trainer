@@ -439,7 +439,7 @@
     const trefoil = [];
     for (let i = 0; i < 360; i += 1) {
       const t = 2 * Math.PI * (i + .5) / 360;
-      trefoil.push([400 + 78 * (Math.sin(t) + 2 * Math.sin(2 * t)), 400 + 78 * (Math.cos(t) - 2 * Math.cos(2 * t))]);
+      trefoil.push([400 + 74 * (Math.sin(t) + 2 * Math.sin(2 * t)), 380 + 74 * (Math.cos(t) - 2 * Math.cos(2 * t))]);
     }
     // The top of the curve (t = pi) is on the outside; the ends leave upwards.
     const overhand = normalizePoints(openCurve(trefoil, 180, [0, -1], 14, 60));
