@@ -47,6 +47,36 @@ test('Tracked source candidates contain no private working labels or local paths
   }
 });
 
+test('Help pauses continuous playback and preserves its opener through section changes', () => {
+  const app = read('app.js');
+  const start = app.indexOf('  let helpOpener');
+  const source = app.slice(start, app.indexOf('  function render()', start));
+  const events = {};
+  const focus = [];
+  const button = id => ({ focus: () => focus.push(id), addEventListener: (name, fn) => { events[name] = fn; } });
+  const heading = { ...button('heading'), getBoundingClientRect: () => ({ top: 0 }) };
+  const context = vm.createContext({
+    helpButton: button('header'), helpHeading: heading, helpProse: { scrollTop: 0, getBoundingClientRect: () => ({ top: 0 }) },
+    help: { ...button('dialog'), open: false, showModal() { this.open = true; } },
+    document: { getElementById: () => heading },
+    playingThrough: () => true, pause: () => focus.push('pause')
+  });
+  vm.runInContext('let tabAfterHelp = null; ' + source, context);
+  const diagram = button('diagram');
+  context.openHelp('help-diagram', diagram);
+  context.openHelp('help-tabs');
+  context.help.open = false;
+  events.close();
+  assert.deepEqual(focus, ['pause', 'heading', 'heading', 'diagram']);
+  focus.length = 0;
+  context.playingThrough = () => false;
+  events.click();
+  context.help.open = false;
+  events.close();
+  assert.deepEqual(focus, ['heading', 'header']);
+  assert.match(app, /extraPanels\.openHelp\('help-diagram', link\)/);
+});
+
 test('The package is dependency-free and executes the local Node test runner', () => {
   const pkg = JSON.parse(read('package.json'));
   assert.equal(pkg.name, 'ropework-crossing-trainer');

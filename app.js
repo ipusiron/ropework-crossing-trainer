@@ -208,7 +208,7 @@
     link.href = '#help-diagram';
     link.setAttribute('aria-haspopup', 'dialog');
     link.setAttribute('aria-controls', 'help-dialog');
-    link.addEventListener('click', event => { event.preventDefault(); extraPanels.openHelp('help-diagram'); });
+    link.addEventListener('click', event => { event.preventDefault(); extraPanels.openHelp('help-diagram', link); });
     const host = el('div', 'knot-stage', shell);
     host.tabIndex = 0;
     host.setAttribute('role', 'img');
@@ -2126,8 +2126,14 @@ function setupPanels(ctx) {
   ]);
   const helpClose = control(help, 'close', () => help.close(), 'help-close');
   helpClose.id = 'help-close';
-  function openHelp(id) {
-    if (!help.open) help.showModal();
+  let helpOpener = helpButton;
+  function openHelp(id, opener = helpButton) {
+    // Navigating the contents inside the dialog must not replace its opener.
+    if (!help.open) {
+      if (playingThrough()) pause();
+      helpOpener = opener;
+      help.showModal();
+    }
     const heading = id ? document.getElementById(id) : helpHeading;
     help.scrollTop = 0;
     helpProse.scrollTop = id
@@ -2142,7 +2148,7 @@ function setupPanels(ctx) {
       ctx.selectTab(target);
       document.getElementById(target).focus({ preventScroll: true });
       document.getElementById('tabs').scrollIntoView({ block: 'nearest' });
-    } else helpButton.focus({ preventScroll: true });
+    } else helpOpener.focus({ preventScroll: true });
   });
 
 
