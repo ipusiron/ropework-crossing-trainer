@@ -306,8 +306,22 @@ test('強調の7番号は正面イラストと回した図で文が替わる', (
     assert.ok(picked.includes(lang === 'ja' ? `交点${n}の2本を濃くしています。`
       : `The two ropes at crossing ${n} are shown darker.`));
   }
-  for (const picked of [-1, 0, 8, 1.5, '1']) {
+  for (const picked of [-1, 0, 1.5, '1']) {
     assert.deepEqual(M.describeDisplay({ view: 'front', picked }), M.describeDisplay({ view: 'front' }));
+  }
+});
+
+test('ハンドカフノットの交点8を選んだときも、強調の文を読み上げる', () => {
+  // The handcuff knot has eight crossings; its tiles let the reader pick crossing 8.
+  const D = require('../js/knots.js');
+  const most = Math.max(...D.knotIds.map(id => D.get(id).crossings.length));
+  assert.equal(most, 8);
+  for (const lang of M.LANGS) for (let n = 1; n <= most; n++) {
+    const circle = M.describeDisplay({ view: 'front', draw: 'illust', picked: n }, lang);
+    assert.equal(circle.at(-1), lang === 'ja' ? `交点${n}に丸を付けています。` : `Crossing ${n} is circled.`);
+    const picked = M.describeDisplay({ view: 'right', draw: 'illust', picked: n }, lang);
+    assert.ok(picked.includes(lang === 'ja' ? `交点${n}の2本を濃くしています。`
+      : `The two ropes at crossing ${n} are shown darker.`));
   }
 });
 

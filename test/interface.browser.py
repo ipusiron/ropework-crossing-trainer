@@ -620,6 +620,7 @@ def run(args):
                             report.setdefault('screenshotMessages',[]).append({'case':key,'messages':errors[before_shots:]})
                         page.close()
             check_motion(browser,engine,check)
+            check_freehand_resize(browser,engine,check)
             browser.close()
     report['hashesAfter'] = source_hashes()
     report['sourceChangedDuringRun'] = report['hashesBefore'] != report['hashesAfter']
@@ -1195,6 +1196,27 @@ def frame_click(page,selector,name,check):
     page.locator(selector).click()
     page.wait_for_timeout(60)
     check(name+'/scroll',page.evaluate('scrollY') == before if shown else page.evaluate(FIGURE_IN_VIEW,'.freehand-frame'))
+
+
+def check_freehand_resize(browser,engine,check):
+    # The check reads the line at the size it is drawn: two crossings 10 units
+    # apart are far enough apart in a wide frame, but too close in a 320px one.
+    # When the frame changes size, the verdict follows the circles in the drawing.
+    key = engine + '/freehand resize'
+    page = browser.new_page(viewport={'width':1280,'height':900},locale='ja')
+    page.goto((ROOT/'index.html').as_uri()+'?lang=ja')
+    page.locator('#freehand').click()
+    mouse_stroke(page,[(100,100),(400,100),(400,300),(200,300),(200,50),(210,50),(210,350)])
+    read = """() => [document.querySelector('#freehand-verdict').dataset.verdict,
+      document.querySelectorAll('#freehand-stage .freehand-trouble').length > 0]"""
+    check(key+'/wide',page.evaluate(read),['untied',False])
+    page.set_viewport_size({'width':320,'height':900})
+    page.wait_for_timeout(300)
+    check(key+'/narrow',page.evaluate(read),['unknown',True])
+    page.set_viewport_size({'width':1280,'height':900})
+    page.wait_for_timeout(300)
+    check(key+'/wide again',page.evaluate(read),['untied',False])
+    page.close()
 
 
 def check_motion(browser,engine,check):

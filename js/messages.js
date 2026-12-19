@@ -2091,7 +2091,8 @@
       if (compare) keys.push('statusCompare');
       else if (state.numbers !== false && !state.tightened) keys.push('statusNumbers');
     } else keys.push('status' + view[0].toUpperCase() + view.slice(1));
-    const picked = Number.isInteger(state.picked) && state.picked >= 1 && state.picked <= 7;
+    // Any crossing number the knots have (the handcuff knot has eight).
+    const picked = Number.isInteger(state.picked) && state.picked >= 1;
     if (state.tightened) keys.push('statusTight');
     else if (state.spread) keys.push('statusSpread');
     else if (state.nearSide) keys.push('statusSide');
