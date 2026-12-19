@@ -1290,6 +1290,8 @@ function setupPanels(ctx) {
   let painted = false;
   let lastScale = 1;
   let cache = { state: null, scale: 0, result: null };
+  // The result the check was last written from.
+  let checked = null;
   const undo = control(tools, 'freehandUndo', () => {
     if (!state.history.length) return;
     cancel();
@@ -1471,6 +1473,7 @@ function setupPanels(ctx) {
 
   function renderCheck() {
     const result = analysis(), drawingNow = Boolean(gesture && gesture.drawing);
+    checked = result;
     const verdictKeys = { none: 'reason0a', untied: 'verdictUntied', knot: 'verdictKnot', unknown: 'verdictUnknown' };
     verdict.dataset.verdict = drawingNow ? 'drawing' : result.verdict;
     ctx.words(verdict, drawingNow ? 'verdictDrawing' : verdictKeys[result.verdict]);
@@ -1624,6 +1627,9 @@ function setupPanels(ctx) {
         dx: points[i].x - points[i - 1].x, dy: points[i].y - points[i - 1].y };
     };
     const result = active ? null : analysis();
+    // The check depends on the size drawn (a resize or a turned phone changes
+    // it); the words follow the same result as the marks drawn here.
+    if (result && result !== checked) renderCheck();
     const colors = result && painted ? F.coloring(state.points, state.flips) : null;
     // A painted rope is wider (12 px of color inside a 1.5 px edge), so the
     // gap where it passes under is wider too.
